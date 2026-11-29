@@ -4,10 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "npm run build:data",
+    "predev": "npm run build:data && npm run build:api",
     "dev": "vite",
     "build:data": "tsx scripts/buildData.ts",
-    "prebuild": "npm run build:data",
+    "build:api": "tsx scripts/buildApi.ts",
+    "prebuild": "npm run build:data && npm run build:api",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

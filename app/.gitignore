@@ -15,6 +15,9 @@ dist-ssr
 # generated from top25/csv/**/*.csv by `npm run build:data` (predev/prebuild)
 src/data/data.json
 
+# generated from src/data/data.json by `npm run build:api` (predev/prebuild)
+public/api/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

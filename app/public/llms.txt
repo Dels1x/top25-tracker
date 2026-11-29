@@ -1,0 +1,15 @@
+# top25tracker
+
+A stats/visualization site tracking a recurring game: each month, a small group of friends each
+picks their top 25 favorite songs, ranked 1 (best) to 25 (least, but still a favorite). The site
+rendered at this domain is a client-rendered JavaScript app - fetch the JSON endpoints below for
+machine-readable data instead of trying to parse the rendered HTML.
+
+## Data
+
+- /api/index.html - human-readable docs for every endpoint below (parameters, response shape).
+- /api/index.json - the same docs as machine-readable JSON, plus the list of tracked people.
+- /api/data.json - the full dataset: every person's monthly top-25 lists and tracks.
+- /api/leaderboard/<person>.json - one file per person, all-time songs-per-artist totals.
+
+These are plain static files, not a server - none take query parameters.
