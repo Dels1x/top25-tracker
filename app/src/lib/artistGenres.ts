@@ -722,6 +722,8 @@ export const ARTIST_GENRES: Record<string, Genre[]> = {
   "Kero Kero Bonito": ["Synthpop", "Indietronica", "Noise Pop", "Indie Pop"],
   "Magdalena Bay": ["Synthpop"],
   "Depeche Mode": ["Synthpop", "Darkwave"],
+  "Steins;Gate": ["Electronic"],
+  "Steins;Gate 0": ["Electronic"],
 
   // ===== Pop / misc =====
   "Billie Essco": ["Pop"],
