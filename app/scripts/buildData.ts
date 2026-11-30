@@ -26,10 +26,24 @@ function stripBom(text: string): string {
 }
 
 /**
+ * A small number of real artist names contain a literal ';' as part of the
+ * name itself, which collides with the Spotify/Exportify schema's own use of
+ * ';' to delimit multiple artists - splitArtists must check this list before
+ * splitting, or a single-artist credit gets incorrectly split into two bogus
+ * artists. "Steins;Gate"/"Steins;Gate 0" are the visual novel/anime
+ * franchise's (and its spinoff's) actual artist credit on their
+ * soundtracks - not two artists named "Steins" and "Gate"/"Gate 0".
+ */
+const ARTIST_NAMES_WITH_SEMICOLON = new Set(["Steins;Gate", "Steins;Gate 0"]);
+
+/**
  * Split an "Artist Name(s)" field from the Spotify/Exportify schema.
  * That schema delimits multiple artists with ';'.
  */
 function splitArtists(raw: string): string[] {
+  if (ARTIST_NAMES_WITH_SEMICOLON.has(raw.trim())) {
+    return [raw.trim()];
+  }
   return raw
     .split(";")
     .map((s) => s.trim())

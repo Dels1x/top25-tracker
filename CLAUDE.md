@@ -1248,6 +1248,23 @@ not a column. Multi-artist credits are **semicolon**-separated in `Artist Name(s
 `"Eminem;Dido"`) — parse with a real CSV parser regardless, since other fields (Genres, Track Name)
 can contain commas.
 
+- **A small number of real artist names contain a literal `;` as part of the name itself**, which
+  collides with that same delimiter — `buildData.ts`'s `ARTIST_NAMES_WITH_SEMICOLON` is a
+  hand-maintained exception set (same discipline as `SPOTIFY_MISSPELLINGS`/`ARTIST_ALIASES`/
+  `GROUP_MEMBERS`, but checked by `splitArtists` itself, before the `;`-split, rather than after —
+  this is about preventing an incorrect split, not correcting a name once one's already been
+  isolated) matched against the raw `Artist Name(s)` field exactly, before splitting. Current cases:
+  "Steins;Gate" and "Steins;Gate 0" (the visual novel/anime franchise and its spinoff's actual artist
+  credit on their soundtracks) — without this, they silently split into two bogus artists each
+  ("Steins" + "Gate", "Steins" + "Gate 0"). Only add a name here when it's confirmed to be the WHOLE
+  credited string for that row (never combined with another artist in the same field) — this is an
+  exact-match check, not a prefix/suffix one, so a future case where this name is credited alongside
+  someone else would need a different fix. Both are classified `["Electronic"]` in `ARTIST_GENRES`
+  (`artistGenres.ts`) — the OST (composer Takeshi Abo) is consistently described as electronic/techno
+  with orchestral elements (e.g. Discogs files it under Electronic/Score/Soundtrack), and "Gate of
+  Steiner" specifically, the one track of theirs in this dataset, is described the same way — no
+  more specific subgenre here fit well enough to justify adding one over the existing "Electronic"
+  major genre.
 - Can contain `spotify:local:...` URI rows for locally-matched files (no streaming ISRC) — these rows
   have empty ISRC and empty audio-feature columns; handle as valid tracks with missing metadata, not
   as errors.
