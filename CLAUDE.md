@@ -1189,7 +1189,13 @@ There is no test runner configured yet.
   wrong about (`row["Release Date"]` is empty) - corrected to the album's true 2014-01-16 release
   date, keyed on the raw local-file credit "BLACK KRAY AKA SICKBOYRARI" (not the canonical "Black
   Kray" that credit resolves to via `SPOTIFY_MISSPELLINGS`), same pre-resolution keying convention as
-  the "NSB Archive" case.
+  the "NSB Archive" case; al.divino's "Monumentality"/"Facemelt"/"KING MIDAS" - same situation as
+  "GOTH LUV" (every track on these three albums on Kazimir UH2O's Nov 2026 list is a
+  `spotify:local:...` row with no streaming match, so there's no release date to be wrong about) -
+  corrected to each album's true release date (Monumentality 2018-04-12, Facemelt 2020-07-18, KING
+  MIDAS 2019-06-19), keyed on the raw credited spelling each album's rows actually use ("Al.Divino"
+  for Monumentality/Facemelt, "al.divino" for KING MIDAS - both resolve to the same canonical
+  "al.divino" via `SPOTIFY_MISSPELLINGS`, but this correction lookup runs before that resolution).
   `formatReleaseDate`/`releaseYear` (`releaseEra.ts`) both already handle a `"YYYY-MM"` value with no
   day (same lower-precision convention Spotify's own catalog uses for some releases), so this needed
   no further code changes - "Dec 2004" renders correctly and it still buckets into the "2000s" decade.

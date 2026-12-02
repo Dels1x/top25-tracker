@@ -40,11 +40,25 @@
  *   pre-attribution-resolution - same convention as the "NSB Archive" case
  *   above), not the canonical "Black Kray" SPOTIFY_MISSPELLINGS resolves it
  *   to.
+ * - al.divino's "Monumentality"/"Facemelt"/"KING MIDAS" - every track from
+ *   these three albums on Kazimir UH2O's Nov 2026 list is a
+ *   `spotify:local:...` row with no streaming match, so (same as "GOTH LUV"
+ *   above) there's no release date to even be wrong about. Corrected to each
+ *   album's true release date (Monumentality: 2018-04-12, Facemelt:
+ *   2020-07-18, KING MIDAS: 2019-06-19). Keyed on the raw credited spelling
+ *   each album's rows actually use - "Al.Divino" for Monumentality/Facemelt,
+ *   "al.divino" for KING MIDAS (both resolve to the same canonical
+ *   "al.divino" via SPOTIFY_MISSPELLINGS, but correction lookup itself runs
+ *   before that resolution, same pre-attribution-resolution convention as
+ *   every other entry here).
  */
 const RELEASE_DATE_CORRECTIONS: Record<string, string> = {
   "Bark Psychosis\u0000Codename: Dustsucker": "2004-09-01",
   "NSB Archive\u0000The Winter Ray": "2004-12",
   "BLACK KRAY AKA SICKBOYRARI\u0000GOTH LUV": "2014-01-16",
+  "Al.Divino\u0000Monumentality": "2018-04-12",
+  "Al.Divino\u0000Facemelt": "2020-07-18",
+  "al.divino\u0000KING MIDAS": "2019-06-19",
   // Add more here as "artist\u0000album" -> "YYYY-MM-DD" (or "YYYY-MM" when
   // only the month is known), e.g.:
   // "Some Artist\u0000Some Album": "1999-01-01",
