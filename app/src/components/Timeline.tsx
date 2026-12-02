@@ -11,6 +11,7 @@ import {
 import type { Dataset } from "../data/types";
 import {
   albumTotals,
+  allTracks,
   artistTotals,
   cumulativeAlbumSeries,
   cumulativeArtistRankSeries,
@@ -26,11 +27,17 @@ import {
   type StatsOptions,
 } from "../lib/stats";
 import { buildArtistColorMap } from "../lib/colors";
+import { yearBucketForTrack, decadeBucketForTrack } from "../lib/releaseEra";
 import { usePersistedSetState, usePersistedState } from "../lib/usePersistedState";
 import { useMonthRange } from "../lib/useMonthRange";
 import { useGenreFilter } from "../lib/useGenreFilter";
+import { useRankFilter } from "../lib/useRankFilter";
+import { useEraFilter } from "../lib/useEraFilter";
 import { RangePicker } from "./RangePicker";
 import { GenreFilter } from "./GenreFilter";
+import { RankFilter } from "./RankFilter";
+import { EraFilter } from "./EraFilter";
+import { ArtistFilter } from "./ArtistFilter";
 import { ModeSwitch } from "./ModeSwitch";
 import { ToggleCheckbox } from "./ToggleCheckbox";
 import styles from "./Timeline.module.css";
@@ -125,26 +132,114 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
     selectAll: selectAllGenres,
     selectNone: selectNoneGenres,
   } = useGenreFilter(`timeline:${person}`);
+  const [maxRank, setMaxRank] = useRankFilter(`timeline:${person}`);
+  const {
+    selectedYears,
+    toggleYear,
+    setSelectedYears,
+    selectedDecades,
+    toggleDecade,
+    setSelectedDecades,
+  } = useEraFilter(`timeline:${person}`);
+  const [selectedArtists, setSelectedArtists] = usePersistedSetState(
+    `top25tracker:artistFilter:timeline:${person}`,
+    () => []
+  );
 
-  // GenreFilter is a per-ARTIST filter (StatsOptions.genreFilter, applied
-  // inside allTracks) - it doesn't care what the chart's lines are grouped
-  // by, so it applies in every mode here too, same precedent Leaderboard/
-  // Shared already established. includeDuplicates/startMonth/endMonth are
-  // meaningful for genres/eras too; only the artist-identity options
-  // (unite/producers/duos) don't apply there, same as before.
+  // GenreFilter/RankFilter/the Year/Decade/Artist filters are all per-TRACK
+  // or per-ARTIST filters (applied inside allTracks) - none of them care
+  // what the chart's lines are grouped by, so they all apply in every mode
+  // here too, same precedent Leaderboard/Shared already established.
+  // includeDuplicates/startMonth/endMonth are meaningful for genres/eras
+  // too; only the artist-identity options (unite/producers/duos) don't
+  // apply there, same as before.
   const genreOptions: StatsOptions = useMemo(
     () => ({
       includeDuplicates: scoringOptions.includeDuplicates,
       ...rangeOptions,
       genreFilter: selectedGenres,
+      maxRank: maxRank === 25 ? undefined : maxRank,
+      yearFilter: selectedYears,
+      decadeFilter: selectedDecades,
+      artistFilter: selectedArtists,
     }),
-    [scoringOptions.includeDuplicates, rangeOptions, selectedGenres]
+    [
+      scoringOptions.includeDuplicates,
+      rangeOptions,
+      selectedGenres,
+      maxRank,
+      selectedYears,
+      selectedDecades,
+      selectedArtists,
+    ]
+  );
+
+  // Option lists for the Year/Decade/Artist filter pickers, derived from
+  // the person's tracks under every filter except those three themselves -
+  // same reasoning as Leaderboard's own filterPickerTracks.
+  const filterPickerTracks = useMemo(
+    () =>
+      allTracks(dataset, person, {
+        ...scoringOptions,
+        ...rangeOptions,
+        genreFilter: selectedGenres,
+        maxRank: maxRank === 25 ? undefined : maxRank,
+      }),
+    [dataset, person, scoringOptions, rangeOptions, selectedGenres, maxRank]
+  );
+  const artistFilterOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of filterPickerTracks) {
+      for (const a of t.creditedArtists) counts.set(a, (counts.get(a) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [filterPickerTracks]);
+  const yearBuckets = useMemo(() => {
+    const set = new Set(filterPickerTracks.map((t) => yearBucketForTrack(t.releaseDate)));
+    return Array.from(set).sort((a, b) => {
+      if (a === "Unknown") return 1;
+      if (b === "Unknown") return -1;
+      return Number(a) - Number(b);
+    });
+  }, [filterPickerTracks]);
+  const decadeBuckets = useMemo(() => {
+    const set = new Set(filterPickerTracks.map((t) => decadeBucketForTrack(t.releaseDate)));
+    return Array.from(set).sort((a, b) => {
+      if (a === "Unknown") return 1;
+      if (b === "Unknown") return -1;
+      return Number(a.replace("s", "")) - Number(b.replace("s", ""));
+    });
+  }, [filterPickerTracks]);
+
+  // Artist-mode-specific options: full scoringOptions (identity toggles
+  // matter here, unlike genreOptions which only keeps includeDuplicates)
+  // plus the same range/genre/rank/year/decade/artist filters.
+  const combinedOptions: StatsOptions = useMemo(
+    () => ({
+      ...scoringOptions,
+      ...rangeOptions,
+      genreFilter: selectedGenres,
+      maxRank: maxRank === 25 ? undefined : maxRank,
+      yearFilter: selectedYears,
+      decadeFilter: selectedDecades,
+      artistFilter: selectedArtists,
+    }),
+    [
+      scoringOptions,
+      rangeOptions,
+      selectedGenres,
+      maxRank,
+      selectedYears,
+      selectedDecades,
+      selectedArtists,
+    ]
   );
 
   const artistTotalsList = useMemo(
-    () =>
-      artistTotals(dataset, person, { ...scoringOptions, ...rangeOptions, genreFilter: selectedGenres }),
-    [dataset, person, scoringOptions, rangeOptions, selectedGenres]
+    () => artistTotals(dataset, person, combinedOptions),
+    [dataset, person, combinedOptions]
   );
   const genreTotalsList = useMemo(
     () => genreTotals(dataset, person, genreOptions),
@@ -300,13 +395,8 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
           : setShownArtists;
 
   const artistSeries = useMemo(
-    () =>
-      cumulativeArtistSeries(dataset, person, allArtists, {
-        ...scoringOptions,
-        ...rangeOptions,
-        genreFilter: selectedGenres,
-      }),
-    [dataset, person, allArtists, scoringOptions, rangeOptions, selectedGenres]
+    () => cumulativeArtistSeries(dataset, person, allArtists, combinedOptions),
+    [dataset, person, allArtists, combinedOptions]
   );
   const genreSeries = useMemo(
     () => cumulativeGenreSeries(dataset, person, allGenres, genreOptions),
@@ -330,13 +420,8 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
   // fundamentally different series shape, computed separately rather than
   // derived from artistSeries.
   const placementSeries = useMemo(
-    () =>
-      cumulativeArtistRankSeries(dataset, person, allArtists, {
-        ...scoringOptions,
-        ...rangeOptions,
-        genreFilter: selectedGenres,
-      }),
-    [dataset, person, allArtists, scoringOptions, rangeOptions, selectedGenres]
+    () => cumulativeArtistRankSeries(dataset, person, allArtists, combinedOptions),
+    [dataset, person, allArtists, combinedOptions]
   );
   const series = isPlacementsMode
     ? placementSeries
@@ -457,11 +542,47 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
         </div>
       )}
 
+      <div className={styles.filterRow}>
+        <RankFilter value={maxRank} onChange={setMaxRank} />
+      </div>
+
       <GenreFilter
         selected={selectedGenres}
         onToggle={toggleGenre}
         onSelectAll={selectAllGenres}
         onSelectNone={selectNoneGenres}
+      />
+
+      <ArtistFilter
+        options={artistFilterOptions}
+        selected={selectedArtists}
+        onToggle={(name) =>
+          setSelectedArtists((prev) => {
+            const next = new Set(prev);
+            if (next.has(name)) next.delete(name);
+            else next.add(name);
+            return next;
+          })
+        }
+        onClear={() => setSelectedArtists(new Set())}
+      />
+
+      <EraFilter
+        label="Filter by release year"
+        buckets={yearBuckets}
+        selected={selectedYears}
+        onToggle={toggleYear}
+        onSelectAll={() => setSelectedYears(new Set(yearBuckets))}
+        onSelectNone={() => setSelectedYears(new Set())}
+      />
+
+      <EraFilter
+        label="Filter by release decade"
+        buckets={decadeBuckets}
+        selected={selectedDecades}
+        onToggle={toggleDecade}
+        onSelectAll={() => setSelectedDecades(new Set(decadeBuckets))}
+        onSelectNone={() => setSelectedDecades(new Set())}
       />
 
       <div className={styles.chartArea}>

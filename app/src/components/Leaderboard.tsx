@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Dataset } from "../data/types";
 import {
   albumTotals,
+  allTracks,
   artistTotals,
   durationTotals,
   eraTotals,
@@ -18,17 +19,20 @@ import {
 } from "../lib/stats";
 import { buildArtistColorMap } from "../lib/colors";
 import { MAIN_GENRES } from "../lib/artistGenres";
-import { formatReleaseDate } from "../lib/releaseEra";
+import { formatReleaseDate, yearBucketForTrack, decadeBucketForTrack } from "../lib/releaseEra";
 import { formatDuration, formatTotalDuration } from "../lib/durationBuckets";
-import { usePersistedState } from "../lib/usePersistedState";
+import { usePersistedState, usePersistedSetState } from "../lib/usePersistedState";
 import { useMonthRange } from "../lib/useMonthRange";
 import { useGenreFilter } from "../lib/useGenreFilter";
 import { useRankFilter } from "../lib/useRankFilter";
+import { useEraFilter } from "../lib/useEraFilter";
 import { useWeightByRank } from "../lib/useWeightByRank";
 import { useWeightByLength } from "../lib/useWeightByLength";
 import { RangePicker } from "./RangePicker";
 import { GenreFilter } from "./GenreFilter";
 import { RankFilter } from "./RankFilter";
+import { EraFilter } from "./EraFilter";
+import { ArtistFilter } from "./ArtistFilter";
 import { ToggleCheckbox } from "./ToggleCheckbox";
 import { ModeSwitch } from "./ModeSwitch";
 import { StatsRow } from "./StatsRow";
@@ -180,6 +184,18 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
     selectNone: selectNoneGenres,
   } = useGenreFilter(person);
   const [maxRank, setMaxRank] = useRankFilter(person);
+  const {
+    selectedYears,
+    toggleYear,
+    setSelectedYears,
+    selectedDecades,
+    toggleDecade,
+    setSelectedDecades,
+  } = useEraFilter(person);
+  const [selectedArtists, setSelectedArtists] = usePersistedSetState(
+    `top25tracker:artistFilter:${person}`,
+    () => []
+  );
   const [weightByRank, setWeightByRankRaw] = useWeightByRank(person);
   const [weightByLength, setWeightByLengthRaw] = useWeightByLength(person);
   // Mutually exclusive - "who ranks highest" and "who has the most
@@ -218,28 +234,95 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
       ...rangeOptions,
       genreFilter: selectedGenres,
       maxRank: maxRank === 25 ? undefined : maxRank,
+      yearFilter: selectedYears,
+      decadeFilter: selectedDecades,
+      artistFilter: selectedArtists,
       weightByRank,
       weightByLength,
     }),
-    [scoringOptions.includeDuplicates, rangeOptions, selectedGenres, maxRank, weightByRank, weightByLength]
+    [
+      scoringOptions.includeDuplicates,
+      rangeOptions,
+      selectedGenres,
+      maxRank,
+      selectedYears,
+      selectedDecades,
+      selectedArtists,
+      weightByRank,
+      weightByLength,
+    ]
   );
 
   // Combined options for the leaderboard list itself and the StatsRow tiles
   // above it (artists mode only - StatsRow has no genre/era equivalent), so
   // "Top artist"/"Unique artists"/etc. always match the currently selected
-  // range + genre + rank filter, never a stale all-time figure independent
-  // of what's visibly displayed below.
+  // range + genre + rank + year/decade/artist filter, never a stale all-time
+  // figure independent of what's visibly displayed below.
   const combinedOptions: StatsOptions = useMemo(
     () => ({
       ...scoringOptions,
       ...rangeOptions,
       genreFilter: selectedGenres,
       maxRank: maxRank === 25 ? undefined : maxRank,
+      yearFilter: selectedYears,
+      decadeFilter: selectedDecades,
+      artistFilter: selectedArtists,
       weightByRank,
       weightByLength,
     }),
-    [scoringOptions, rangeOptions, selectedGenres, maxRank, weightByRank, weightByLength]
+    [
+      scoringOptions,
+      rangeOptions,
+      selectedGenres,
+      maxRank,
+      selectedYears,
+      selectedDecades,
+      selectedArtists,
+      weightByRank,
+      weightByLength,
+    ]
   );
+
+  // Option lists for the new Year/Decade/Artist filter pickers - derived
+  // from the person's tracks under every filter EXCEPT year/decade/artist
+  // themselves (so toggling one of these three doesn't hide the others' own
+  // candidate options), same "derive from the already-narrowed set" pattern
+  // AllSongs.tsx uses for its own identical pickers.
+  const filterPickerTracks = useMemo(
+    () =>
+      allTracks(dataset, person, {
+        ...scoringOptions,
+        ...rangeOptions,
+        genreFilter: selectedGenres,
+        maxRank: maxRank === 25 ? undefined : maxRank,
+      }),
+    [dataset, person, scoringOptions, rangeOptions, selectedGenres, maxRank]
+  );
+  const artistFilterOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of filterPickerTracks) {
+      for (const a of t.creditedArtists) counts.set(a, (counts.get(a) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [filterPickerTracks]);
+  const yearBuckets = useMemo(() => {
+    const set = new Set(filterPickerTracks.map((t) => yearBucketForTrack(t.releaseDate)));
+    return Array.from(set).sort((a, b) => {
+      if (a === "Unknown") return 1;
+      if (b === "Unknown") return -1;
+      return Number(a) - Number(b);
+    });
+  }, [filterPickerTracks]);
+  const decadeBuckets = useMemo(() => {
+    const set = new Set(filterPickerTracks.map((t) => decadeBucketForTrack(t.releaseDate)));
+    return Array.from(set).sort((a, b) => {
+      if (a === "Unknown") return 1;
+      if (b === "Unknown") return -1;
+      return Number(a.replace("s", "")) - Number(b.replace("s", ""));
+    });
+  }, [filterPickerTracks]);
 
   const artistRows = useMemo(
     () => artistTotals(dataset, person, combinedOptions),
@@ -386,7 +469,19 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(
     () => setLimit(PAGE_SIZE),
-    [mode, person, scoringOptions, rangeOptions, selectedGenres, maxRank, weightByRank, weightByLength]
+    [
+      mode,
+      person,
+      scoringOptions,
+      rangeOptions,
+      selectedGenres,
+      maxRank,
+      selectedYears,
+      selectedDecades,
+      selectedArtists,
+      weightByRank,
+      weightByLength,
+    ]
   );
 
   // If the range/mode changes and the expanded row drops out entirely, close
@@ -407,17 +502,21 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
       ? tracksForEra(dataset, eraGranularity, activeExpanded, person, genreOptions)
       : isGenreMode
         ? tracksForGenre(dataset, activeExpanded, person, genreOptions)
-        : // Deliberately includes maxRank (so a song excluded from the
-          // artist's total by the rank filter doesn't show up in their
-          // drill-down either) but not genreFilter - the drill-down has
-          // always shown an artist's full song list regardless of the genre
-          // checkboxes, since genreFilter is a per-ARTIST cutoff (did THIS
-          // artist qualify), not a reason to hide one of their own songs from
-          // them once they're shown at all.
+        : // Deliberately includes maxRank/yearFilter/decadeFilter/artistFilter
+          // (all per-TRACK cutoffs, so a song excluded from the artist's
+          // total by one of these doesn't show up in their drill-down
+          // either) but not genreFilter - the drill-down has always shown an
+          // artist's full song list regardless of the genre checkboxes,
+          // since genreFilter is a per-ARTIST cutoff (did THIS artist
+          // qualify), not a reason to hide one of their own songs from them
+          // once they're shown at all.
           tracksForArtist(dataset, activeExpanded, person, {
             ...scoringOptions,
             ...rangeOptions,
             maxRank: maxRank === 25 ? undefined : maxRank,
+            yearFilter: selectedYears,
+            decadeFilter: selectedDecades,
+            artistFilter: selectedArtists,
           });
     return [...tracks].sort((a, b) => {
       let cmp: number;
@@ -480,6 +579,9 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
     scoringOptions,
     rangeOptions,
     maxRank,
+    selectedYears,
+    selectedDecades,
+    selectedArtists,
     sortKey,
     sortDir,
   ]);
@@ -688,6 +790,38 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
         onToggle={toggleGenre}
         onSelectAll={selectAllGenres}
         onSelectNone={selectNoneGenres}
+      />
+
+      <ArtistFilter
+        options={artistFilterOptions}
+        selected={selectedArtists}
+        onToggle={(name) =>
+          setSelectedArtists((prev) => {
+            const next = new Set(prev);
+            if (next.has(name)) next.delete(name);
+            else next.add(name);
+            return next;
+          })
+        }
+        onClear={() => setSelectedArtists(new Set())}
+      />
+
+      <EraFilter
+        label="Filter by release year"
+        buckets={yearBuckets}
+        selected={selectedYears}
+        onToggle={toggleYear}
+        onSelectAll={() => setSelectedYears(new Set(yearBuckets))}
+        onSelectNone={() => setSelectedYears(new Set())}
+      />
+
+      <EraFilter
+        label="Filter by release decade"
+        buckets={decadeBuckets}
+        selected={selectedDecades}
+        onToggle={toggleDecade}
+        onSelectAll={() => setSelectedDecades(new Set(decadeBuckets))}
+        onSelectNone={() => setSelectedDecades(new Set())}
       />
 
       <div className={styles.jumpSearch}>

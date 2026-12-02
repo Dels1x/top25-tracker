@@ -18,13 +18,18 @@ import {
   type StatsOptions,
 } from "../lib/stats";
 import { buildArtistColorMap } from "../lib/colors";
-import { formatReleaseDate } from "../lib/releaseEra";
+import { formatReleaseDate, yearBucketForTrack, decadeBucketForTrack } from "../lib/releaseEra";
 import { formatDuration, formatTotalDuration } from "../lib/durationBuckets";
 import { useGenreFilter } from "../lib/useGenreFilter";
-import { usePersistedState } from "../lib/usePersistedState";
+import { useRankFilter } from "../lib/useRankFilter";
+import { useEraFilter } from "../lib/useEraFilter";
+import { usePersistedSetState, usePersistedState } from "../lib/usePersistedState";
 import { usePresenceFilter } from "../lib/usePresenceFilter";
 import { useWeightByLength } from "../lib/useWeightByLength";
 import { GenreFilter } from "./GenreFilter";
+import { RankFilter } from "./RankFilter";
+import { EraFilter } from "./EraFilter";
+import { ArtistFilter } from "./ArtistFilter";
 import { ModeSwitch } from "./ModeSwitch";
 import { PresenceFilter } from "./PresenceFilter";
 import { ToggleCheckbox } from "./ToggleCheckbox";
@@ -102,6 +107,19 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
     selectAll: selectAllGenres,
     selectNone: selectNoneGenres,
   } = useGenreFilter("shared");
+  const [maxRank, setMaxRank] = useRankFilter("shared");
+  const {
+    selectedYears,
+    toggleYear,
+    setSelectedYears,
+    selectedDecades,
+    toggleDecade,
+    setSelectedDecades,
+  } = useEraFilter("shared");
+  const [selectedArtists, setSelectedArtists] = usePersistedSetState(
+    "top25tracker:artistFilter:shared",
+    () => []
+  );
   const { requirementFor, cycle: cyclePresence, presenceMap } = usePresenceFilter(dataset.people);
   // "shared" key, same flat (non-per-person) persistence convention
   // useGenreFilter("shared")/showHalfDecades:shared already use for this
@@ -148,13 +166,25 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
               : "artist";
 
   // Which songs qualify changes with the per-person required/any/excluded
-  // buttons (songsByPresence), but never with the identity toggles (that's
-  // keyed by raw trackKey) - those only change WHO gets credited on a
-  // qualifying song, resolved the same way allTracks does, honoring
-  // showLinkedArtists/showProducers/showDuos from the shared options row.
+  // buttons (songsByPresence) and now also the Rank/Year/Decade/Artist
+  // filters below (all per-track cutoffs applied inside songsByPresence
+  // itself) - but never with the identity toggles (that's keyed by raw
+  // trackKey) - those only change WHO gets credited on a qualifying song,
+  // resolved the same way allTracks does, honoring showLinkedArtists/
+  // showProducers/showDuos from the shared options row.
+  const songOptions: StatsOptions = useMemo(
+    () => ({
+      ...scoringOptions,
+      maxRank: maxRank === 25 ? undefined : maxRank,
+      yearFilter: selectedYears,
+      decadeFilter: selectedDecades,
+      artistFilter: selectedArtists,
+    }),
+    [scoringOptions, maxRank, selectedYears, selectedDecades, selectedArtists]
+  );
   const songs = useMemo(
-    () => songsByPresence(dataset, presenceMap, scoringOptions),
-    [dataset, presenceMap, scoringOptions]
+    () => songsByPresence(dataset, presenceMap, songOptions),
+    [dataset, presenceMap, songOptions]
   );
   const allRequired = useMemo(
     () => dataset.people.every((p) => requirementFor(p) === "required"),
@@ -165,17 +195,56 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
     [dataset.people, requirementFor]
   );
 
+  // Option lists for the Year/Decade/Artist filter pickers - derived from
+  // every filter EXCEPT those three themselves (presence + rank still
+  // apply), same "derive from the already-narrowed set" pattern Leaderboard/
+  // Timeline use, so toggling one of the three doesn't hide the others' own
+  // candidate options.
+  const filterPickerSongs = useMemo(
+    () =>
+      songsByPresence(dataset, presenceMap, {
+        ...scoringOptions,
+        maxRank: maxRank === 25 ? undefined : maxRank,
+      }),
+    [dataset, presenceMap, scoringOptions, maxRank]
+  );
+  const artistFilterOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of filterPickerSongs) {
+      for (const a of s.creditedArtists) counts.set(a, (counts.get(a) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [filterPickerSongs]);
+  const yearBuckets = useMemo(() => {
+    const set = new Set(filterPickerSongs.map((s) => yearBucketForTrack(s.releaseDate)));
+    return Array.from(set).sort((a, b) => {
+      if (a === "Unknown") return 1;
+      if (b === "Unknown") return -1;
+      return Number(a) - Number(b);
+    });
+  }, [filterPickerSongs]);
+  const decadeBuckets = useMemo(() => {
+    const set = new Set(filterPickerSongs.map((s) => decadeBucketForTrack(s.releaseDate)));
+    return Array.from(set).sort((a, b) => {
+      if (a === "Unknown") return 1;
+      if (b === "Unknown") return -1;
+      return Number(a.replace("s", "")) - Number(b.replace("s", ""));
+    });
+  }, [filterPickerSongs]);
+
   // Leaderboard of artists/genres/years/decades by how many of the
-  // qualifying songs (per the active required/any/excluded buttons) they're
-  // credited on/bucketed into - see sharedSongArtistTotals/
-  // sharedSongGenreTotals/sharedSongEraTotals in stats.ts, mirroring the
-  // per-person Leaderboard's own Artists/Genres/Years/Decades mode switch.
-  // Counts by scoringArtists like every other leaderboard in the app in
-  // artist mode, so a shared Armand Hammer song credits billy woods and
-  // E L U C I D individually too.
+  // qualifying songs (per the active required/any/excluded buttons, plus
+  // Rank/Year/Decade/Artist) they're credited on/bucketed into - see
+  // sharedSongArtistTotals/sharedSongGenreTotals/sharedSongEraTotals in
+  // stats.ts, mirroring the per-person Leaderboard's own Artists/Genres/
+  // Years/Decades mode switch. Counts by scoringArtists like every other
+  // leaderboard in the app in artist mode, so a shared Armand Hammer song
+  // credits billy woods and E L U C I D individually too.
   const genreOptions: StatsOptions = useMemo(
-    () => ({ ...scoringOptions, genreFilter: selectedGenres, weightByLength }),
-    [scoringOptions, selectedGenres, weightByLength]
+    () => ({ ...songOptions, genreFilter: selectedGenres, weightByLength }),
+    [songOptions, selectedGenres, weightByLength]
   );
   const artistRows = useMemo(
     () => sharedSongArtistTotals(dataset, genreOptions, presenceMap),
@@ -278,7 +347,17 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(
     () => setArtistLimit(PAGE_SIZE),
-    [mode, selectedGenres, scoringOptions, presenceMap, weightByLength]
+    [
+      mode,
+      selectedGenres,
+      scoringOptions,
+      presenceMap,
+      weightByLength,
+      maxRank,
+      selectedYears,
+      selectedDecades,
+      selectedArtists,
+    ]
   );
 
   const isExpandedStillPresent = useMemo(
@@ -461,6 +540,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
       </div>
 
       <div className={leaderboardStyles.filterRow}>
+        <RankFilter value={maxRank} onChange={setMaxRank} />
         <ToggleCheckbox
           checked={weightByLength}
           onChange={setWeightByLength}
@@ -483,6 +563,38 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
         onToggle={toggleGenre}
         onSelectAll={selectAllGenres}
         onSelectNone={selectNoneGenres}
+      />
+
+      <ArtistFilter
+        options={artistFilterOptions}
+        selected={selectedArtists}
+        onToggle={(name) =>
+          setSelectedArtists((prev) => {
+            const next = new Set(prev);
+            if (next.has(name)) next.delete(name);
+            else next.add(name);
+            return next;
+          })
+        }
+        onClear={() => setSelectedArtists(new Set())}
+      />
+
+      <EraFilter
+        label="Filter by release year"
+        buckets={yearBuckets}
+        selected={selectedYears}
+        onToggle={toggleYear}
+        onSelectAll={() => setSelectedYears(new Set(yearBuckets))}
+        onSelectNone={() => setSelectedYears(new Set())}
+      />
+
+      <EraFilter
+        label="Filter by release decade"
+        buckets={decadeBuckets}
+        selected={selectedDecades}
+        onToggle={toggleDecade}
+        onSelectAll={() => setSelectedDecades(new Set(decadeBuckets))}
+        onSelectNone={() => setSelectedDecades(new Set())}
       />
 
       <ol className={leaderboardStyles.list}>

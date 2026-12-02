@@ -160,6 +160,33 @@ export interface StatsOptions {
    */
   maxRank?: number;
   /**
+   * When non-empty, drops any track whose release year bucket
+   * (yearBucketForTrack) isn't in this set - a per-TRACK cutoff like
+   * maxRank, not a per-artist one like genreFilter, since a track only ever
+   * has one release year. Powers the Year EraFilter panel shared with
+   * AllSongs. undefined OR an empty Set both mean "no filter, show
+   * everyone" - the INVERSE of genreFilter's "empty = show nobody"
+   * convention, since this (like artistFilter below) is a search-to-narrow
+   * picker that starts with nothing chosen, same convention AllSongs' own
+   * EraFilter/ArtistFilter usage already established at the component level.
+   */
+  yearFilter?: Set<string>;
+  /** Same as yearFilter, but against decadeBucketForTrack. */
+  decadeFilter?: Set<string>;
+  /**
+   * When set, drops any track whose literal `creditedArtists` doesn't
+   * include at least one of these names - matches AllSongs' own Artist
+   * filter semantics (literal credit, NOT the group/alias-resolved
+   * scoringArtists list) so a person filtering by "billy woods" narrows to
+   * tracks where that exact name is credited, not every Armand Hammer track
+   * too. A per-TRACK cutoff, applied before scoringArtists resolution.
+   * undefined/omitted means no filter; an empty Set means "no artist
+   * selected", which (like AllSongs) means "don't filter" rather than "show
+   * nobody" - the inverse of genreFilter's empty-Set convention, since this
+   * is a search-to-narrow picker that starts with nothing chosen.
+   */
+  artistFilter?: Set<string>;
+  /**
    * When true (default false - "Weight by placement" checkbox), every count
    * this file produces is a sum of per-track POINTS (via rankPoints(rank))
    * instead of a flat 1 per occurrence - a #1 song is worth far more than a
@@ -316,6 +343,24 @@ export function allTracks(
     if (!inRange(list.month, options)) continue;
     for (const track of list.tracks) {
       if (options?.maxRank !== undefined && track.rank > options.maxRank) continue;
+      if (
+        options?.yearFilter &&
+        options.yearFilter.size > 0 &&
+        !options.yearFilter.has(yearBucketForTrack(track.releaseDate))
+      )
+        continue;
+      if (
+        options?.decadeFilter &&
+        options.decadeFilter.size > 0 &&
+        !options.decadeFilter.has(decadeBucketForTrack(track.releaseDate))
+      )
+        continue;
+      if (
+        options?.artistFilter &&
+        options.artistFilter.size > 0 &&
+        !track.creditedArtists.some((a) => options.artistFilter!.has(a))
+      )
+        continue;
       let scoringArtists = track.scoringArtists;
       if (options?.showLinkedArtists) {
         const withLinks = new Set(scoringArtists);
@@ -1429,6 +1474,25 @@ export function songsByPresence(
   for (const list of dataset.lists) {
     if (!inRange(list.month, options)) continue;
     for (const track of list.tracks) {
+      if (options?.maxRank !== undefined && track.rank > options.maxRank) continue;
+      if (
+        options?.yearFilter &&
+        options.yearFilter.size > 0 &&
+        !options.yearFilter.has(yearBucketForTrack(track.releaseDate))
+      )
+        continue;
+      if (
+        options?.decadeFilter &&
+        options.decadeFilter.size > 0 &&
+        !options.decadeFilter.has(decadeBucketForTrack(track.releaseDate))
+      )
+        continue;
+      if (
+        options?.artistFilter &&
+        options.artistFilter.size > 0 &&
+        !track.creditedArtists.some((a) => options.artistFilter!.has(a))
+      )
+        continue;
       const key = trackKey(track);
       let entry = byKey.get(key);
       if (!entry) {
