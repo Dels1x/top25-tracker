@@ -138,4 +138,14 @@
   .grid {
     grid-template-columns: 1fr 1fr;
   }
+
+  .checkboxLabel,
+  .subCheckboxLabel {
+    padding: 6px 0;
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+  }
 }

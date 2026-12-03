@@ -101,3 +101,15 @@
 .tick:last-child {
   transform: translateX(-100%);
 }
+
+@media (max-width: 560px) {
+  .thumb::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .thumb::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+}

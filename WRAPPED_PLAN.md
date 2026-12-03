@@ -70,6 +70,94 @@ browsable shared-songs list alongside the rare "all 3" one.
 - Fun non-serious nod to Top25Fight: "if your top artists fought" — low priority, cute
   not essential
 
+### "Favorite song of each month" (per-person, 12-card reveal) — new, requested 2026-12-03
+
+For each calendar month of the year, find the best-ranked song THAT WAS RELEASED IN THAT
+MONTH, among everything the person picked at any point in the year (not just picked that
+same month — a March release could get picked in July and still count as March's
+entry). "Best-ranked" = lowest `rank` number across all its appearances in the person's
+year, same "best occurrence wins" convention `includeDuplicates`-off already uses.
+
+- Needs a new `stats.ts` helper, e.g. `favoriteSongByReleaseMonth(dataset, person, year)`
+  → `Record<"01"..."12", Track | null>`.
+- Implementation: take the person's year-scoped `allTracks` (dedup to best occurrence),
+  group by `releaseYear(track.releaseDate) === year ? releaseMonth(track.releaseDate) :
+  skip`, keep the min-rank track per bucket.
+- A month with no releases the person picked at all is a real possibility (sparse months,
+  especially for less mainstream picks) — render as "no pick this month" rather than
+  omitting the card, so the 12-card reveal stays a consistent calendar strip.
+- `releaseEra.ts` already has month-precision parsing groundwork (via
+  `yearBucketForTrack`/`decadeBucketForTrack`) but no month-of-year bucket yet — will need
+  a small new `releaseMonth(dateStr)` export there (same 3-precision handling as
+  `formatReleaseDate`: full `YYYY-MM-DD`, `YYYY-MM`, bare `YYYY` → unknown month).
+- Good fit for a 12-card Replay-style reveal, one per calendar month, Jan → Dec.
+
+### "Auto-generated Top 100 of the year" (ranked worst→best input) — new, requested 2026-12-03
+
+Idea: instead of (or alongside) the usual "pick your top 25," ask each person to rank
+their OWN top 25 of the year worst → best (i.e. confirm/reorder #25 down to #1 within
+their already-chosen list, or across the year's monthly lists combined). Weight each
+month's list by some measure of "how good was this month's top 25 overall," then combine
+every month's weighted, position-ranked songs into one site-generated Top 100 of the
+year.
+
+- Two distinct inputs this needs, both new:
+  1. A per-month "quality weight" — requested as an explicit user action ("rank your
+     top 25 worst to best") rather than derived — this is a per-MONTH weight, separate
+     from a song's own `rank` within that month.
+  2. The existing per-song `rank` (1-25) within each month, already in the data.
+- Combination formula (sketch, needs tuning once built): a song's score = f(month
+  weight, 26 - rank) — higher month weight AND better (lower-numbered) rank both push a
+  song up the combined Top 100. Something like `score = monthWeight * (26 - rank)` is
+  the simplest version; may want non-linear weighting on rank (mirroring
+  `rankPoints`/`weightByRank`'s existing exponential-decay curve in `stats.ts`, rather
+  than a flat linear one) so a #1 song doesn't just barely edge out a #5 from the same
+  month.
+- This needs new UI, not just a new stats function: a ranking/reordering interaction
+  for the person to actually rank their 12 months (or their full 300ish songs) worst to
+  best — out of scope for `stats.ts` alone, this is the first Wrapped feature that needs
+  real new input collection, not just new aggregation over existing CSV data.
+- Scope question for later: does this run per-person (each person gets their own
+  auto-generated Top 100) or does it combine all 3 people's weighted rankings into one
+  shared Top 100? Both are plausible Wrapped deliverables — decide when building.
+- Open question: is "rank worst to best" literally re-ordering all 25 songs in each of
+  12 months (300 drag-reorders), or something lighter, like just rating each MONTH
+  overall (1 input per month, 12 total) and keeping each song's existing in-month rank
+  as the fine-grained tiebreak? The lighter version is far more buildable and probably
+  what's actually wanted — confirm before implementing.
+
+### "Shared songs, not just all-3" per-person framing — extends the all-3/any-2 idea above, requested 2026-12-03
+
+For the Shared tab/Wrapped reveal, when a song didn't make all 3 people's lists, still
+surface it — framed from one person's perspective as "you shared this with delsix" /
+"you shared this with hryash" (i.e. which OTHER specific person(s) also had it), not just
+a flat "shared by 2 of 3" count with no names attached.
+
+- This is largely already buildable today, not just at Wrapped time —
+  `PresenceFilter`/`songsByPresence` (`Shared.tsx`/`stats.ts`) already support arbitrary
+  per-person `required`/`any`/`excluded` combinations, so "songs delsix shared with
+  hryash but NOT Kazimir UH2O" is already expressible by setting delsix+hryash to
+  `required` and Kazimir UH2O to `excluded`. What's missing is a per-person-FRAMED
+  summary view: for a given person, bucket every song they ever picked by exactly WHICH
+  of the other two people also had it (with-X-only / with-Y-only / with-both / with-
+  neither), rather than requiring the viewer to manually drive 3 toggle buttons per
+  combination.
+- Needs a new `stats.ts` helper, e.g. `sharedWithBreakdown(dataset, person)` → for each
+  of the person's songs, which other people (0, 1, or 2 of them) also have it, keyed by
+  name not just count — reusable by both a Wrapped card ("Songs you and hryash both
+  loved this year: N") and potentially a `Shared.tsx` UI improvement outside Wrapped too.
+  For year-scoping, this is just `startMonth`/`endMonth` like every other per-person
+  Wrapped stat — the underlying presence match itself isn't year-bound in `stats.ts`
+  today (a song's prior-year appearance by another person would still count as "shared"
+  unless this is explicitly scoped), so decide: does "shared in 2026" mean the SONG's
+  qualifying appearances all have to fall in 2026 for everyone, or just that the target
+  person's own 2026 pick is what's being framed (even if the other person had it back in
+  2023)? Worth asking the project owner — likely the latter (frame from this person's
+  2026 pick, regardless of when the other person first had it), but confirm.
+- Fits naturally as a Wrapped card per person: "Songs you shared with each friend this
+  year" — one row per other person (not just the all-3 rare-highlight stat already
+  planned above), each with its own count and a few example songs.
+
 ### "Discovery of the Year" (per-person top 5/10) — new, requested 2026-12-02
 
 English name for "открытие года": **"Discovery of the Year"** (or "Breakout Artist of
@@ -119,3 +207,8 @@ person, year)`):
 - Does "year" mean calendar year (Jan–Dec 2026) or something else given some data already
   reaches into future placeholder months?
 - Any specific stats from this list that are must-haves vs. nice-to-haves?
+- Auto-generated Top 100: per-month quality rating (12 inputs) or full worst→best
+  reorder of every song (~300 inputs)? Per-person Top 100 or one combined across all 3?
+- "Shared with" per-person framing: should the match be year-scoped on BOTH people's
+  sides, or just framed from the target person's current-year pick regardless of when
+  the other person had it?
