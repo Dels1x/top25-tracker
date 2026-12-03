@@ -33,9 +33,11 @@
 @media (max-width: 560px) {
   .modeSwitch {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .modeButton {
-    flex: 1;
+    flex: 1 1 auto;
+    padding: 6px 10px;
   }
 }

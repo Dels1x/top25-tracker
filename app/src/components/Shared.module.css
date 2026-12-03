@@ -42,10 +42,15 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 24px 0 4px;
   padding-top: 20px;
   border-top: 1px solid var(--border);
+}
+
+.sectionHeadRow > div:first-child {
+  min-width: 0;
 }
 
 .sectionHeadRow .sectionHeading {

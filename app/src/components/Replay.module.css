@@ -223,6 +223,7 @@
   border-radius: 12px;
   padding: 18px 20px;
   min-height: 92px;
+  min-width: 0;
 }
 
 .rank {

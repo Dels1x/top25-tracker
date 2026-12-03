@@ -121,14 +121,18 @@
     flex-wrap: wrap;
   }
   .personSwitch {
-    flex: 1;
+    flex-wrap: wrap;
+    width: 100%;
   }
   .tab {
-    flex: 1 1 calc(33.333% - 4px);
+    flex: 1 1 calc(50% - 4px);
     text-align: center;
+    padding: 8px 6px;
+    white-space: nowrap;
   }
   .personButton {
-    flex: 1;
+    flex: 1 1 calc(33.333% - 4px);
     text-align: center;
+    padding: 8px 6px;
   }
 }
