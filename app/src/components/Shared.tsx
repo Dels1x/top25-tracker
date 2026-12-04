@@ -50,13 +50,13 @@ const SONG_PAGE_SIZE = 100;
 type SongSortKey = "date" | "title" | "album" | "artists" | "releaseDate" | "duration";
 type SortDirection = "asc" | "desc";
 
-const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string; mobileHidden?: boolean }> = [
+const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string }> = [
   { key: "date", label: "Date" },
   { key: "title", label: "Song" },
-  { key: "album", label: "Album", mobileHidden: true },
+  { key: "album", label: "Album" },
   { key: "artists", label: "Artist(s)" },
-  { key: "releaseDate", label: "Released", mobileHidden: true },
-  { key: "duration", label: "Length", mobileHidden: true },
+  { key: "releaseDate", label: "Released" },
+  { key: "duration", label: "Length" },
 ];
 
 function formatMonth(month: string): string {
@@ -640,64 +640,59 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.22, ease: "easeOut" }}
                   >
-                    <div className={styles.artistSongHeaderRow}>
-                      <span aria-hidden="true" />
-                      {SONG_SORT_COLUMNS.map((col) => (
-                        <button
-                          key={col.key}
-                          type="button"
-                          className={
-                            col.mobileHidden
-                              ? `${styles.artistSongHeaderButton} ${styles.hideOnMobile}`
-                              : styles.artistSongHeaderButton
-                          }
-                          onClick={() => handleSort(col.key)}
-                          data-active={sortKey === col.key}
-                        >
-                          {col.label}
-                          {sortKey === col.key && (
-                            <span className={styles.sortArrow} aria-hidden="true">
-                              {sortDir === "asc" ? "↑" : "↓"}
+                    <div className={styles.artistSongTableScroll}>
+                      <div className={styles.artistSongHeaderRow}>
+                        <span aria-hidden="true" />
+                        {SONG_SORT_COLUMNS.map((col) => (
+                          <button
+                            key={col.key}
+                            type="button"
+                            className={styles.artistSongHeaderButton}
+                            onClick={() => handleSort(col.key)}
+                            data-active={sortKey === col.key}
+                          >
+                            {col.label}
+                            {sortKey === col.key && (
+                              <span className={styles.sortArrow} aria-hidden="true">
+                                {sortDir === "asc" ? "↑" : "↓"}
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                      <ul className={styles.artistSongList}>
+                        {expandedSongs.map((song) => (
+                          <li key={song.trackKey} className={styles.artistSongRow}>
+                            <AlbumArt
+                              spotifyId={song.spotifyId}
+                              alt={song.album || song.title}
+                              className={styles.artistSongArt}
+                            />
+                            <span className={styles.artistSongDate}>
+                              {formatMonth(earliestAppearance(song))}
                             </span>
-                          )}
-                        </button>
-                      ))}
+                            <span className={styles.artistSongTitle} title={song.title}>
+                              {song.title}
+                            </span>
+                            <span className={styles.artistSongAlbum} title={song.album}>
+                              {song.album}
+                            </span>
+                            <span
+                              className={styles.artistSongArtists}
+                              title={song.creditedArtists.join(", ")}
+                            >
+                              {song.creditedArtists.join(", ")}
+                            </span>
+                            <span className={styles.artistSongReleaseDate}>
+                              {formatReleaseDate(song.releaseDate) ?? "—"}
+                            </span>
+                            <span className={styles.artistSongDuration}>
+                              {formatDuration(song.durationMs) ?? "—"}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className={styles.artistSongList}>
-                      {expandedSongs.map((song) => (
-                        <li key={song.trackKey} className={styles.artistSongRow}>
-                          <AlbumArt
-                            spotifyId={song.spotifyId}
-                            alt={song.album || song.title}
-                            className={styles.artistSongArt}
-                          />
-                          <span className={styles.artistSongDate}>
-                            {formatMonth(earliestAppearance(song))}
-                          </span>
-                          <span className={styles.artistSongTitle} title={song.title}>
-                            {song.title}
-                          </span>
-                          <span
-                            className={`${styles.artistSongAlbum} ${styles.hideOnMobile}`}
-                            title={song.album}
-                          >
-                            {song.album}
-                          </span>
-                          <span
-                            className={styles.artistSongArtists}
-                            title={song.creditedArtists.join(", ")}
-                          >
-                            {song.creditedArtists.join(", ")}
-                          </span>
-                          <span className={`${styles.artistSongReleaseDate} ${styles.hideOnMobile}`}>
-                            {formatReleaseDate(song.releaseDate) ?? "—"}
-                          </span>
-                          <span className={`${styles.artistSongDuration} ${styles.hideOnMobile}`}>
-                            {formatDuration(song.durationMs) ?? "—"}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
                   </motion.div>
                 )}
               </AnimatePresence>

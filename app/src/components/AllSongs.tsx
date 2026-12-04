@@ -23,17 +23,14 @@ interface AllSongsProps {
 type SongSortKey = "date" | "rank" | "title" | "album" | "artists" | "releaseDate" | "duration";
 type SortDirection = "asc" | "desc";
 
-const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string; mobileHidden?: boolean }> = [
+const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string }> = [
   { key: "date", label: "Date" },
   { key: "rank", label: "#" },
   { key: "title", label: "Song" },
-  { key: "album", label: "Album", mobileHidden: true },
-  // The data cell itself still shows on mobile (it drops to its own line
-  // below the row - see .songArtists in Leaderboard.module.css), just not
-  // as its own header column alongside Date/#/Song.
-  { key: "artists", label: "Artist(s)", mobileHidden: true },
-  { key: "releaseDate", label: "Released", mobileHidden: true },
-  { key: "duration", label: "Length", mobileHidden: true },
+  { key: "album", label: "Album" },
+  { key: "artists", label: "Artist(s)" },
+  { key: "releaseDate", label: "Released" },
+  { key: "duration", label: "Length" },
 ];
 
 const PAGE_SIZE = 100;
@@ -382,18 +379,14 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
       {filtered.length === 0 ? (
         <p className={styles.empty}>No matches.</p>
       ) : (
-        <>
+        <div className={leaderboardStyles.songTableScroll}>
           <div className={leaderboardStyles.songHeaderRow}>
             <span aria-hidden="true" />
             {SONG_SORT_COLUMNS.map((col) => (
               <button
                 key={col.key}
                 type="button"
-                className={
-                  col.mobileHidden
-                    ? `${leaderboardStyles.songHeaderButton} ${leaderboardStyles.hideOnMobile}`
-                    : leaderboardStyles.songHeaderButton
-                }
+                className={leaderboardStyles.songHeaderButton}
                 onClick={() => handleSort(col.key)}
                 data-active={sortKey === col.key}
               >
@@ -421,10 +414,7 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
                 <span className={leaderboardStyles.songTitle} title={track.title}>
                   {track.title}
                 </span>
-                <span
-                  className={`${leaderboardStyles.songAlbum} ${leaderboardStyles.hideOnMobile}`}
-                  title={track.album}
-                >
+                <span className={leaderboardStyles.songAlbum} title={track.album}>
                   {track.album}
                 </span>
                 <span
@@ -433,16 +423,16 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
                 >
                   {track.creditedArtists.join(", ")}
                 </span>
-                <span className={`${leaderboardStyles.songReleaseDate} ${leaderboardStyles.hideOnMobile}`}>
+                <span className={leaderboardStyles.songReleaseDate}>
                   {formatReleaseDate(track.releaseDate) ?? "—"}
                 </span>
-                <span className={`${leaderboardStyles.songDuration} ${leaderboardStyles.hideOnMobile}`}>
+                <span className={leaderboardStyles.songDuration}>
                   {formatDuration(track.durationMs) ?? "—"}
                 </span>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       {limit < filtered.length && (

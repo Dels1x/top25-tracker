@@ -286,8 +286,11 @@
   color: var(--text-primary);
   font-weight: 500;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  word-break: break-word;
 }
 
 .songAlbum {
@@ -329,29 +332,27 @@
     font-size: 12px;
   }
 
-  .songHeaderRow,
-  .songRow {
-    grid-template-columns: 32px 56px 24px 1fr;
-  }
-
   .songArt {
     width: 32px;
     height: 32px;
   }
+}
 
-  .songAlbum,
-  .hideOnMobile {
-    display: none;
-  }
+/* Every column always renders (Date/#/Song/Album/Artist(s)/Released/Length) -
+   none are hidden on mobile. Rather than squeeze all 8 columns into a narrow
+   screen (illegible) or hide some (a prior attempt - the user caught that
+   the hidden columns are information they actually wanted), the row grid
+   keeps real minimum widths and this wrapper scrolls horizontally once the
+   row is wider than the viewport. */
+.songTableScroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
-  /* Artist(s) has no column to sit in alongside art/date/rank/title at this
-     width - rather than hide it (the artist is core info, not secondary
-     like album/release date/length), it drops to its own full-width line
-     below the rest of the row instead. */
-  .songArtists {
-    grid-column: 1 / -1;
-    padding-left: 42px;
-    margin-top: -4px;
-    font-size: 11px;
+@media (max-width: 700px) {
+  .songHeaderRow,
+  .songRow {
+    grid-template-columns: 32px 56px 24px 160px 110px 140px 90px 64px;
+    min-width: 700px;
   }
 }

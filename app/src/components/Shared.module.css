@@ -145,8 +145,11 @@
   color: var(--text-primary);
   font-weight: 500;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  word-break: break-word;
 }
 
 .artistSongAlbum {
@@ -175,21 +178,27 @@
   white-space: nowrap;
 }
 
-@media (max-width: 560px) {
-  .artistSongHeaderRow,
-  .artistSongRow {
-    grid-template-columns: 32px 56px 1fr;
-  }
+/* Every column always renders - none are hidden on mobile (see the same
+   convention on Leaderboard's own song table, Leaderboard.module.css). This
+   wrapper scrolls horizontally once the row is wider than the viewport
+   instead of squeezing or hiding columns. */
+.artistSongTableScroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
+@media (max-width: 560px) {
   .artistSongArt {
     width: 32px;
     height: 32px;
   }
+}
 
-  .artistSongAlbum,
-  .artistSongArtists,
-  .hideOnMobile {
-    display: none;
+@media (max-width: 680px) {
+  .artistSongHeaderRow,
+  .artistSongRow {
+    grid-template-columns: 32px 56px 160px 110px 140px 90px 64px;
+    min-width: 680px;
   }
 }
 
