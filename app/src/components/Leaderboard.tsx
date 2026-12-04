@@ -57,7 +57,10 @@ const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string; mobileHidden?:
   { key: "rank", label: "#" },
   { key: "title", label: "Song" },
   { key: "album", label: "Album", mobileHidden: true },
-  { key: "artists", label: "Artist(s)" },
+  // The data cell itself still shows on mobile (it drops to its own line
+  // below the row - see .songArtists in Leaderboard.module.css), just not
+  // as its own header column alongside Date/#/Song.
+  { key: "artists", label: "Artist(s)", mobileHidden: true },
   { key: "releaseDate", label: "Released", mobileHidden: true },
   { key: "duration", label: "Length", mobileHidden: true },
 ];

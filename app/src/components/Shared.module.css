@@ -324,7 +324,19 @@
     align-items: stretch;
   }
 
+  /* .songInfo/.appearances' flex-basis (240px/280px) sizes WIDTH in the
+     default row layout above, but .item switches to flex-direction: column
+     here - the same flex-basis would otherwise size HEIGHT instead, forcing
+     .appearances tall enough that its wrapped pills stretch into oversized
+     circles/blobs rather than small badges. Drop the basis so height stays
+     purely content-driven in column mode. */
+  .songInfo,
+  .appearances {
+    flex: 1 1 auto;
+  }
+
   .appearances {
     justify-content: flex-start;
+    align-items: flex-start;
   }
 }
