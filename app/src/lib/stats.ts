@@ -148,6 +148,22 @@ export interface StatsOptions {
    */
   genreFilter?: Set<string>;
   /**
+   * When non-empty, drops the ENTIRE track if ANY of its scoringArtists
+   * belongs to one of these genres - powers the genre filter checkboxes'
+   * 3rd "exclude" state (see useGenreFilter). Unlike genreFilter (a
+   * per-ARTIST inclusion cut that only drops the one disqualifying artist
+   * and keeps the track for everyone else on it), this is a per-TRACK cut:
+   * a Hip-Hop/Rock collab is dropped entirely once "Rock" is excluded, even
+   * though the Hip-Hop artist on the same track is otherwise included. This
+   * check runs BEFORE genreFilter's per-artist filtering - a track can be
+   * excluded here even if every one of its artists would individually have
+   * survived genreFilter. undefined/omitted or an empty Set both mean "no
+   * exclusions" (same convention as yearFilter/decadeFilter/artistFilter,
+   * not genreFilter's own "empty = show nobody" convention, since an empty
+   * exclude set naturally means "exclude nothing").
+   */
+  genreExcludeFilter?: Set<string>;
+  /**
    * When set, drops any track whose rank (1 = favorite) is greater than this
    * number entirely - powers the Leaderboard's Top 1/3/5/10/25 buttons. This
    * is a per-TRACK cutoff, not a per-artist one (unlike genreFilter): an
@@ -374,6 +390,13 @@ export function allTracks(
       }
       if (groupNames) {
         scoringArtists = scoringArtists.filter((a) => !groupNames.has(a));
+      }
+      if (
+        options?.genreExcludeFilter &&
+        options.genreExcludeFilter.size > 0 &&
+        scoringArtists.some((a) => genresForArtists([a]).some((g) => options.genreExcludeFilter!.has(g)))
+      ) {
+        continue;
       }
       if (options?.genreFilter) {
         const filter = options.genreFilter;
@@ -1572,14 +1595,26 @@ export function sharedSongs(dataset: Dataset, options?: StatsOptions): SharedSon
 /**
  * The same per-artist genre-filter cut allTracks applies - drops an
  * individual scoringArtist from a song if none of THEIR OWN genres are
- * selected, rather than hiding the whole song. Shared by
- * sharedSongArtistTotals/sharedSongGenreTotals/sharedSongEraTotals (and their
- * sharedSongsFor* counterparts) below, which all need a song's
+ * selected, rather than hiding the whole song - plus the same whole-TRACK
+ * genreExcludeFilter cut (returns [] - "no qualifying artists", the same
+ * signal every caller below already treats as "drop this song entirely" -
+ * when ANY scoringArtist belongs to an excluded genre, same as allTracks).
+ * Shared by sharedSongArtistTotals/sharedSongGenreTotals/sharedSongEraTotals
+ * (and their sharedSongsFor* counterparts) below, which all need a song's
  * genre-filtered artist list before counting/bucketing, same as how
  * Leaderboard's own genre/era modes still apply genreFilter at the artist
  * level underneath whatever the rows happen to be grouped by.
  */
 function genreFilteredScoringArtists(song: SharedSong, options?: StatsOptions): string[] {
+  if (
+    options?.genreExcludeFilter &&
+    options.genreExcludeFilter.size > 0 &&
+    song.scoringArtists.some((a) =>
+      genresForArtists([a]).some((g) => options.genreExcludeFilter!.has(g))
+    )
+  ) {
+    return [];
+  }
   if (!options?.genreFilter) return song.scoringArtists;
   const filter = options.genreFilter;
   return song.scoringArtists.filter((a) => genresForArtists([a]).some((g) => filter.has(g)));

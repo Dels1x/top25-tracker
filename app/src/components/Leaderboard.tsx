@@ -179,6 +179,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
   } = useMonthRange(availableMonths, `leaderboard:${person}`);
   const {
     selected: selectedGenres,
+    excluded: excludedGenres,
     toggleNode: toggleGenre,
     selectAll: selectAllGenres,
     selectNone: selectNoneGenres,
@@ -233,6 +234,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
       includeDuplicates: scoringOptions.includeDuplicates,
       ...rangeOptions,
       genreFilter: selectedGenres,
+      genreExcludeFilter: excludedGenres,
       maxRank: maxRank === 25 ? undefined : maxRank,
       yearFilter: selectedYears,
       decadeFilter: selectedDecades,
@@ -244,6 +246,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
       scoringOptions.includeDuplicates,
       rangeOptions,
       selectedGenres,
+      excludedGenres,
       maxRank,
       selectedYears,
       selectedDecades,
@@ -263,6 +266,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
       ...scoringOptions,
       ...rangeOptions,
       genreFilter: selectedGenres,
+      genreExcludeFilter: excludedGenres,
       maxRank: maxRank === 25 ? undefined : maxRank,
       yearFilter: selectedYears,
       decadeFilter: selectedDecades,
@@ -274,6 +278,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
       scoringOptions,
       rangeOptions,
       selectedGenres,
+      excludedGenres,
       maxRank,
       selectedYears,
       selectedDecades,
@@ -294,9 +299,10 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
         ...scoringOptions,
         ...rangeOptions,
         genreFilter: selectedGenres,
+        genreExcludeFilter: excludedGenres,
         maxRank: maxRank === 25 ? undefined : maxRank,
       }),
-    [dataset, person, scoringOptions, rangeOptions, selectedGenres, maxRank]
+    [dataset, person, scoringOptions, rangeOptions, selectedGenres, excludedGenres, maxRank]
   );
   const artistFilterOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -787,6 +793,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
 
       <GenreFilter
         selected={selectedGenres}
+        excluded={excludedGenres}
         onToggle={toggleGenre}
         onSelectAll={selectAllGenres}
         onSelectNone={selectNoneGenres}

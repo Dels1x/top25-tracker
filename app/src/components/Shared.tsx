@@ -103,6 +103,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
   const [sortDir, setSortDir] = useState<SortDirection>("desc");
   const {
     selected: selectedGenres,
+    excluded: excludedGenres,
     toggleNode: toggleGenre,
     selectAll: selectAllGenres,
     selectNone: selectNoneGenres,
@@ -243,8 +244,13 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
   // leaderboard in the app in artist mode, so a shared Armand Hammer song
   // credits billy woods and E L U C I D individually too.
   const genreOptions: StatsOptions = useMemo(
-    () => ({ ...songOptions, genreFilter: selectedGenres, weightByLength }),
-    [songOptions, selectedGenres, weightByLength]
+    () => ({
+      ...songOptions,
+      genreFilter: selectedGenres,
+      genreExcludeFilter: excludedGenres,
+      weightByLength,
+    }),
+    [songOptions, selectedGenres, excludedGenres, weightByLength]
   );
   const artistRows = useMemo(
     () => sharedSongArtistTotals(dataset, genreOptions, presenceMap),
@@ -560,6 +566,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
 
       <GenreFilter
         selected={selectedGenres}
+        excluded={excludedGenres}
         onToggle={toggleGenre}
         onSelectAll={selectAllGenres}
         onSelectNone={selectNoneGenres}

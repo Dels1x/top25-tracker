@@ -107,6 +107,7 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
 
   const {
     selected: selectedGenres,
+    excluded: excludedGenres,
     toggleNode: toggleGenre,
     selectAll: selectAllGenres,
     selectNone: selectNoneGenres,
@@ -139,9 +140,10 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
     () => ({
       ...scoringOptions,
       genreFilter: selectedGenres,
+      genreExcludeFilter: excludedGenres,
       maxRank: maxRank === 25 ? undefined : maxRank,
     }),
-    [scoringOptions, selectedGenres, maxRank]
+    [scoringOptions, selectedGenres, excludedGenres, maxRank]
   );
   const tracks = useMemo(() => allTracks(dataset, person, trackOptions), [dataset, person, trackOptions]);
 
@@ -336,6 +338,7 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
 
           <GenreFilter
             selected={selectedGenres}
+            excluded={excludedGenres}
             onToggle={toggleGenre}
             onSelectAll={selectAllGenres}
             onSelectNone={selectNoneGenres}

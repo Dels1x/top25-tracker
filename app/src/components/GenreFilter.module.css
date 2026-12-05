@@ -100,6 +100,10 @@
   user-select: none;
   padding: 2px 0;
   min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
 }
 
 .subCheckboxLabel {
@@ -107,8 +111,8 @@
   color: var(--text-secondary);
 }
 
-.checkboxLabel span,
-.subCheckboxLabel span {
+.checkboxLabel span:last-child,
+.subCheckboxLabel span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -117,10 +121,26 @@
 .checkbox {
   width: 14px;
   height: 14px;
-  accent-color: var(--series-1);
-  cursor: pointer;
-  margin: 0;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  border: 1.5px solid var(--border);
+  font-size: 10px;
+  line-height: 1;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.checkbox[data-state="included"] {
+  background: var(--series-1);
+  border-color: var(--series-1);
+}
+
+.checkbox[data-state="excluded"] {
+  background: var(--series-8);
+  border-color: var(--series-8);
 }
 
 .subgenreWrap {
@@ -147,5 +167,6 @@
   .checkbox {
     width: 18px;
     height: 18px;
+    font-size: 12px;
   }
 }

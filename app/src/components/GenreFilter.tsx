@@ -5,23 +5,27 @@ import styles from "./GenreFilter.module.css";
 
 interface GenreFilterProps {
   selected: Set<string>;
+  excluded: Set<string>;
   onToggle: (genre: string) => void;
   onSelectAll: () => void;
   onSelectNone: () => void;
 }
 
 /**
- * Checkbox filter for the Leaderboard: one row per top-level genre, each
- * with a disclosure arrow (only shown if it has subgenres) that expands a
- * list of child rows underneath. A child row can itself have its own
- * disclosure arrow and children (GENRE_HIERARCHY nests to whatever depth
- * PARENT_GENRE implies, e.g. Rock > Punk > {Pop Punk, Post-Punk}), so this
- * renders recursively via GenreNodeRow rather than assuming exactly two
- * levels. Checking/unchecking any node cascades to its whole descendant
- * subtree (see useGenreFilter); a node can still be toggled independently
- * of its ancestors/siblings once they're checked.
+ * 3-state genre filter for the Leaderboard: one row per top-level genre,
+ * each with a disclosure arrow (only shown if it has subgenres) that
+ * expands a list of child rows underneath. A child row can itself have its
+ * own disclosure arrow and children (GENRE_HIERARCHY nests to whatever
+ * depth PARENT_GENRE implies, e.g. Rock > Punk > {Pop Punk, Post-Punk}), so
+ * this renders recursively via GenreNodeRow rather than assuming exactly
+ * two levels. Each row's indicator cycles include -> unchecked -> exclude
+ * -> include on click (see useGenreFilter) and cascades to its whole
+ * descendant subtree; a node can still be cycled independently of its
+ * ancestors/siblings once they've been set. A plain checkbox can't
+ * represent 3 states, so this is a custom button-based indicator instead
+ * (checkmark = included, minus = excluded, empty = neither).
  */
-export function GenreFilter({ selected, onToggle, onSelectAll, onSelectNone }: GenreFilterProps) {
+export function GenreFilter({ selected, excluded, onToggle, onSelectAll, onSelectNone }: GenreFilterProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   function toggleExpanded(genre: string) {
@@ -54,6 +58,7 @@ export function GenreFilter({ selected, onToggle, onSelectAll, onSelectNone }: G
             node={node}
             depth={0}
             selected={selected}
+            excluded={excluded}
             expanded={expanded}
             onToggle={onToggle}
             onToggleExpanded={toggleExpanded}
@@ -68,16 +73,28 @@ interface GenreNodeRowProps {
   node: GenreNode;
   depth: number;
   selected: Set<string>;
+  excluded: Set<string>;
   expanded: Set<string>;
   onToggle: (genre: string) => void;
   onToggleExpanded: (genre: string) => void;
 }
 
 /** One row (at any depth) plus its own expandable children, recursively. */
-function GenreNodeRow({ node, depth, selected, expanded, onToggle, onToggleExpanded }: GenreNodeRowProps) {
+function GenreNodeRow({
+  node,
+  depth,
+  selected,
+  excluded,
+  expanded,
+  onToggle,
+  onToggleExpanded,
+}: GenreNodeRowProps) {
   const { genre, subgenres } = node;
   const isOpen = expanded.has(genre);
   const hasChildren = subgenres.length > 0;
+  const isIncluded = selected.has(genre);
+  const isExcluded = excluded.has(genre);
+  const state = isIncluded ? "included" : isExcluded ? "excluded" : "unchecked";
 
   return (
     <div className={styles.item}>
@@ -97,15 +114,17 @@ function GenreNodeRow({ node, depth, selected, expanded, onToggle, onToggleExpan
         ) : (
           <span className={styles.disclosureSpacer} />
         )}
-        <label className={depth === 0 ? styles.checkboxLabel : styles.subCheckboxLabel}>
-          <input
-            type="checkbox"
-            className={styles.checkbox}
-            checked={selected.has(genre)}
-            onChange={() => onToggle(genre)}
-          />
+        <button
+          type="button"
+          className={depth === 0 ? styles.checkboxLabel : styles.subCheckboxLabel}
+          onClick={() => onToggle(genre)}
+          aria-label={`${genre}: ${state} - click to cycle include/unchecked/exclude`}
+        >
+          <span className={styles.checkbox} data-state={state} aria-hidden="true">
+            {isIncluded ? "✓" : isExcluded ? "✕" : ""}
+          </span>
           <span>{genre}</span>
-        </label>
+        </button>
       </div>
 
       {hasChildren && (
@@ -125,6 +144,7 @@ function GenreNodeRow({ node, depth, selected, expanded, onToggle, onToggleExpan
                     node={child}
                     depth={depth + 1}
                     selected={selected}
+                    excluded={excluded}
                     expanded={expanded}
                     onToggle={onToggle}
                     onToggleExpanded={onToggleExpanded}

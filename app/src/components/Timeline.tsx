@@ -128,6 +128,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
   // for this person, or vice versa.
   const {
     selected: selectedGenres,
+    excluded: excludedGenres,
     toggleNode: toggleGenre,
     selectAll: selectAllGenres,
     selectNone: selectNoneGenres,
@@ -158,6 +159,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
       includeDuplicates: scoringOptions.includeDuplicates,
       ...rangeOptions,
       genreFilter: selectedGenres,
+      genreExcludeFilter: excludedGenres,
       maxRank: maxRank === 25 ? undefined : maxRank,
       yearFilter: selectedYears,
       decadeFilter: selectedDecades,
@@ -167,6 +169,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
       scoringOptions.includeDuplicates,
       rangeOptions,
       selectedGenres,
+      excludedGenres,
       maxRank,
       selectedYears,
       selectedDecades,
@@ -183,9 +186,10 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
         ...scoringOptions,
         ...rangeOptions,
         genreFilter: selectedGenres,
+        genreExcludeFilter: excludedGenres,
         maxRank: maxRank === 25 ? undefined : maxRank,
       }),
-    [dataset, person, scoringOptions, rangeOptions, selectedGenres, maxRank]
+    [dataset, person, scoringOptions, rangeOptions, selectedGenres, excludedGenres, maxRank]
   );
   const artistFilterOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -221,6 +225,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
       ...scoringOptions,
       ...rangeOptions,
       genreFilter: selectedGenres,
+      genreExcludeFilter: excludedGenres,
       maxRank: maxRank === 25 ? undefined : maxRank,
       yearFilter: selectedYears,
       decadeFilter: selectedDecades,
@@ -230,6 +235,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
       scoringOptions,
       rangeOptions,
       selectedGenres,
+      excludedGenres,
       maxRank,
       selectedYears,
       selectedDecades,
@@ -548,6 +554,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
 
       <GenreFilter
         selected={selectedGenres}
+        excluded={excludedGenres}
         onToggle={toggleGenre}
         onSelectAll={selectAllGenres}
         onSelectNone={selectNoneGenres}
