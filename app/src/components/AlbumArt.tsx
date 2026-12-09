@@ -1,4 +1,4 @@
-import { useAlbumArt } from "../lib/useAlbumArt";
+import { useCoverArt } from "../lib/useCoverArt";
 import styles from "./AlbumArt.module.css";
 
 interface AlbumArtProps {
@@ -11,7 +11,7 @@ interface AlbumArtProps {
  * A generic "no cover art" placeholder - shown for a local file
  * (spotify:local:..., no spotifyId at all) or a track whose oEmbed fetch
  * failed/returned nothing (network error, since-removed track, transient
- * rate limit - see useAlbumArt's own doc comment). Inline SVG rather than a
+ * rate limit - see useCoverArt.ts). Inline SVG rather than a
  * static asset file so it themes correctly via the existing CSS custom
  * properties in both light and dark mode, same convention the rest of this
  * app's iconography follows (no image assets anywhere else in src/).
@@ -40,7 +40,7 @@ function AlbumArtPlaceholder({ className }: { className?: string }) {
  * pass for sizing applies to both branches.
  */
 export function AlbumArt({ spotifyId, alt, className }: AlbumArtProps) {
-  const url = useAlbumArt(spotifyId);
+  const url = useCoverArt(spotifyId);
   if (!url) return <AlbumArtPlaceholder className={className} />;
   return <img src={url} alt={alt} className={className} loading="lazy" />;
 }

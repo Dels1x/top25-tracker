@@ -81,19 +81,18 @@ export function trackKey(track: Pick<Track, "title" | "creditedArtists" | "isrc"
 
 export interface StatsOptions {
   /**
-   * When false (default true), a song that appears in more than one month's
-   * top 25 counts only once per artist overall - toward the FIRST month (by
-   * date) it appeared in - instead of once per occurrence. Toggled by the
-   * "include duplicates" checkbox in the UI.
+   * When false (default true), a song that one person picked in more than
+   * one month counts once for that person, at its best-ranked occurrence
+   * (see dedupeToBestOccurrence), instead of once per occurrence. Toggled by
+   * the "Count repeat songs every time they appear" checkbox in the UI.
    */
   includeDuplicates?: boolean;
   /**
    * Restrict to months >= startMonth and/or <= endMonth (both "YYYY-MM",
-   * inclusive). Applied BEFORE dedup, so "include duplicates off" only
-   * considers a song's first occurrence within the range, not its first
-   * occurrence ever - e.g. a song whose only in-range appearance is a repeat
-   * of something from before the range still counts once, since within the
-   * range it only shows up the one time.
+   * inclusive). Applied BEFORE dedup, so with repeats off only in-range
+   * occurrences compete for "best" - e.g. a song whose only in-range
+   * appearance is a repeat of something from before the range still counts
+   * once, since within the range it only shows up the one time.
    */
   startMonth?: string;
   endMonth?: string;
@@ -305,15 +304,18 @@ function inRange(month: string, options?: StatsOptions): boolean {
  * Ties (the same song at the same best rank more than once, across
  * different months) keep whichever sorts first chronologically, so the
  * result is deterministic either way.
+ *
+ * Dedup is per person: when `tracks` spans several people (an all-people
+ * call), a song two people both picked still counts once for EACH of them.
  */
-function dedupeToBestOccurrence<T extends Track & { month: string }>(
+function dedupeToBestOccurrence<T extends Track & { month: string; person: string }>(
   tracks: T[]
 ): Array<T & { firstMonth?: string }> {
   const sorted = [...tracks].sort((a, b) => a.month.localeCompare(b.month));
   const bestByKey = new Map<string, T>();
   const earliestByKey = new Map<string, string>();
   for (const track of sorted) {
-    const key = trackKey(track);
+    const key = `${track.person}\u0000${trackKey(track)}`;
     const prevBest = bestByKey.get(key);
     if (!prevBest || track.rank < prevBest.rank) bestByKey.set(key, track);
     const prevEarliest = earliestByKey.get(key);

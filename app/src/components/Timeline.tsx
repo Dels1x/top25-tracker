@@ -41,6 +41,7 @@ import { ArtistFilter } from "./ArtistFilter";
 import { ModeSwitch } from "./ModeSwitch";
 import { ToggleCheckbox } from "./ToggleCheckbox";
 import styles from "./Timeline.module.css";
+import { formatMonthCompact } from "../lib/monthFormat";
 
 interface TimelineProps {
   dataset: Dataset;
@@ -51,12 +52,6 @@ interface TimelineProps {
 type Mode = "artists" | "genres" | "years" | "decades" | "placements" | "duration" | "albums";
 
 const DEFAULT_SHOWN = 6;
-
-function formatMonth(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short", year: "2-digit" });
-}
 
 /**
  * Cumulative line chart over time, OR (via the Artists/Genres mode switch)
@@ -598,7 +593,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
             <CartesianGrid stroke="var(--gridline)" vertical={false} />
             <XAxis
               dataKey="month"
-              tickFormatter={formatMonth}
+              tickFormatter={formatMonthCompact}
               stroke="var(--axis)"
               tick={{ fill: "var(--text-muted)", fontSize: 12 }}
               tickLine={false}
@@ -717,7 +712,7 @@ function ChartTooltip({
   const sorted = [...payload].sort((a, b) => (isRank ? a.value - b.value : b.value - a.value));
   return (
     <div className={styles.tooltip}>
-      <div className={styles.tooltipMonth}>{label ? formatMonth(label) : ""}</div>
+      <div className={styles.tooltipMonth}>{label ? formatMonthCompact(label) : ""}</div>
       {sorted.map((p) => (
         <div key={p.dataKey} className={styles.tooltipRow}>
           <span

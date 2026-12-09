@@ -36,6 +36,7 @@ import { ToggleCheckbox } from "./ToggleCheckbox";
 import { AlbumArt } from "./AlbumArt";
 import leaderboardStyles from "./Leaderboard.module.css";
 import styles from "./Shared.module.css";
+import { formatMonthShort } from "../lib/monthFormat";
 
 interface SharedProps {
   dataset: Dataset;
@@ -58,12 +59,6 @@ const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string }> = [
   { key: "releaseDate", label: "Released" },
   { key: "duration", label: "Length" },
 ];
-
-function formatMonth(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-}
 
 /** Earliest appearance across all people/months for a shared song - the "date" sort key, since a shared song has no single rank/month like a per-person track does. */
 function earliestAppearance(song: SharedSong): string {
@@ -676,7 +671,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
                               className={styles.artistSongArt}
                             />
                             <span className={styles.artistSongDate}>
-                              {formatMonth(earliestAppearance(song))}
+                              {formatMonthShort(earliestAppearance(song))}
                             </span>
                             <span className={styles.artistSongTitle} title={song.title}>
                               {song.title}
@@ -760,7 +755,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
                     <li key={i} className={styles.appearance}>
                       <span className={styles.person}>{a.person}</span>
                       <span className={styles.appearanceDetail}>
-                        {formatMonth(a.month)} &middot; #{a.rank}
+                        {formatMonthShort(a.month)} &middot; #{a.rank}
                       </span>
                     </li>
                   ))}

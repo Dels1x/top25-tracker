@@ -9,6 +9,7 @@ import { DURATION_BUCKETS, durationBucketForTrack, formatDuration } from "../lib
 import { buildArtistColorMap } from "../lib/colors";
 import { AlbumArt } from "./AlbumArt";
 import styles from "./Replay.module.css";
+import { formatMonthLong } from "../lib/monthFormat";
 
 interface ReplayProps {
   dataset: Dataset;
@@ -42,12 +43,6 @@ function SpotifyEmbed({ spotifyId }: { spotifyId: string }) {
       title="Spotify preview player"
     />
   );
-}
-
-function formatMonthLong(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
 
 /**

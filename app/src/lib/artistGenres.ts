@@ -767,15 +767,35 @@ function addAncestors(genre: string, into: Set<string>): void {
 export function genresForArtists(scoringArtists: string[]): string[] {
   const result = new Set<string>();
   for (const artist of scoringArtists) {
-    const genres = ARTIST_GENRES[artist];
-    if (!genres) continue;
-    for (const g of genres) {
-      result.add(g);
-      addAncestors(g, result);
-    }
+    for (const g of artistGenreClosure(artist)) result.add(g);
   }
   if (result.size === 0) return [UNTAGGED_GENRE];
   return Array.from(result);
+}
+
+/** ARTIST_GENRES entry for a name, guarding against inherited Object keys. */
+function listedGenres(artist: string): Genre[] | undefined {
+  return Object.hasOwn(ARTIST_GENRES, artist) ? ARTIST_GENRES[artist] : undefined;
+}
+
+/**
+ * One artist's genres plus all their ancestors, cached - the stats functions
+ * ask for this per artist per track on every filter change, and the tables
+ * never change at runtime.
+ */
+const closureCache = new Map<string, readonly string[]>();
+function artistGenreClosure(artist: string): readonly string[] {
+  let closure = closureCache.get(artist);
+  if (!closure) {
+    const result = new Set<string>();
+    for (const g of listedGenres(artist) ?? []) {
+      result.add(g);
+      addAncestors(g, result);
+    }
+    closure = Array.from(result);
+    closureCache.set(artist, closure);
+  }
+  return closure;
 }
 
 /**
@@ -791,9 +811,7 @@ export function genresForArtists(scoringArtists: string[]): string[] {
 export function directGenresForArtists(scoringArtists: string[]): string[] {
   const result = new Set<string>();
   for (const artist of scoringArtists) {
-    const genres = ARTIST_GENRES[artist];
-    if (!genres) continue;
-    for (const g of genres) result.add(g);
+    for (const g of listedGenres(artist) ?? []) result.add(g);
   }
   if (result.size === 0) return [UNTAGGED_GENRE];
   return Array.from(result);

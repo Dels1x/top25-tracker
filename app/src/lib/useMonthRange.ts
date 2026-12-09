@@ -33,18 +33,21 @@ export function useMonthRange(availableMonths: string[], storageKey: string) {
   // Persisted as actual month strings (stable even if the number of
   // available months changes between sessions); the slider/preset UI
   // operates on indices into availableMonths, converted both ways below.
-  const [startMonth, setStartMonth] = usePersistedState(
-    `top25tracker:rangeStart:${storageKey}`,
-    availableMonths[0] ?? ""
-  );
-  const [endMonth, setEndMonth] = usePersistedState(
-    `top25tracker:rangeEnd:${storageKey}`,
-    availableMonths[lastIndex] ?? ""
-  );
+  // An edge of the data is stored as "" ("open-ended") rather than as that
+  // month, so a range ending at the latest month keeps following it when a
+  // new month's lists land, instead of silently stopping at the old last
+  // month. Any value no longer in availableMonths also falls back to the edge.
+  const [startMonth, setStartMonth] = usePersistedState(`top25tracker:rangeFrom:${storageKey}`, "");
+  const [endMonth, setEndMonth] = usePersistedState(`top25tracker:rangeTo:${storageKey}`, "");
 
   const startIndex = Math.max(availableMonths.indexOf(startMonth), 0);
   const endIndexRaw = availableMonths.indexOf(endMonth);
   const endIndex = endIndexRaw === -1 ? lastIndex : endIndexRaw;
+
+  function setRange(newStartIndex: number, newEndIndex: number) {
+    setStartMonth(newStartIndex <= 0 ? "" : availableMonths[newStartIndex]);
+    setEndMonth(newEndIndex >= lastIndex ? "" : availableMonths[newEndIndex]);
+  }
 
   const isFullRange = startIndex === 0 && endIndex === lastIndex;
 
@@ -57,17 +60,11 @@ export function useMonthRange(availableMonths: string[], storageKey: string) {
   );
 
   function handleSliderChange(newStartIndex: number, newEndIndex: number) {
-    setStartMonth(availableMonths[newStartIndex]);
-    setEndMonth(availableMonths[newEndIndex]);
+    setRange(newStartIndex, newEndIndex);
   }
 
   function applyPreset(monthsBack: number | null) {
-    if (monthsBack === null) {
-      setStartMonth(availableMonths[0]);
-    } else {
-      setStartMonth(availableMonths[Math.max(lastIndex - monthsBack + 1, 0)]);
-    }
-    setEndMonth(availableMonths[lastIndex]);
+    setRange(monthsBack === null ? 0 : Math.max(lastIndex - monthsBack + 1, 0), lastIndex);
   }
 
   // Jump to a specific calendar year - clamped to whatever months this
@@ -77,8 +74,12 @@ export function useMonthRange(availableMonths: string[], storageKey: string) {
   function applyYear(year: string) {
     const monthsInYear = availableMonths.filter((m) => m.startsWith(year));
     if (monthsInYear.length === 0) return;
-    setStartMonth(monthsInYear[0]);
-    setEndMonth(monthsInYear[monthsInYear.length - 1]);
+    const lastInYear = monthsInYear[monthsInYear.length - 1];
+    setStartMonth(monthsInYear[0] === availableMonths[0] ? "" : monthsInYear[0]);
+    // The latest year ends at its December, even before December's lists
+    // exist (indexOf misses, so the end falls back to the last month) - not
+    // open-ended, which would spill into next year once it starts.
+    setEndMonth(lastInYear === availableMonths[lastIndex] ? `${year}-12` : lastInYear);
   }
 
   return {

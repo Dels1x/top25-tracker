@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import rawData from "./data/data.json";
 import type { Dataset } from "./data/types";
 import { Layout } from "./components/Layout";
@@ -102,17 +102,15 @@ function App() {
   const activePerson = dataset.people.includes(person) ? person : dataset.people[0];
   const activeView = VALID_VIEWS.includes(view) ? view : "leaderboard";
 
+  // Memoized so views can use it as an effect/memo dependency.
+  const scoringOptions = useMemo<StatsOptions>(
+    () => ({ includeDuplicates, showLinkedArtists, showBandMembers, showProducers, showDuos }),
+    [includeDuplicates, showLinkedArtists, showBandMembers, showProducers, showDuos]
+  );
+
   if (wrapped.active) {
     return <Wrapped dataset={dataset} person={wrapped.person} />;
   }
-
-  const scoringOptions: StatsOptions = {
-    includeDuplicates,
-    showLinkedArtists,
-    showBandMembers,
-    showProducers,
-    showDuos,
-  };
 
   return (
     <Layout

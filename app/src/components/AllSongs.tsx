@@ -13,6 +13,7 @@ import { ArtistFilter } from "./ArtistFilter";
 import { EraFilter } from "./EraFilter";
 import leaderboardStyles from "./Leaderboard.module.css";
 import styles from "./AllSongs.module.css";
+import { formatMonthShort } from "../lib/monthFormat";
 
 interface AllSongsProps {
   dataset: Dataset;
@@ -34,12 +35,6 @@ const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string }> = [
 ];
 
 const PAGE_SIZE = 100;
-
-function formatMonth(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-}
 
 /**
  * A plain, person-scoped "every song they've ever picked" view - the exact
@@ -411,7 +406,7 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
                   className={leaderboardStyles.songArt}
                 />
                 <span className={leaderboardStyles.songMonth}>
-                  {formatMonth(track.firstMonth ?? track.month)}
+                  {formatMonthShort(track.firstMonth ?? track.month)}
                 </span>
                 <span className={leaderboardStyles.songRank}>#{track.rank}</span>
                 <span className={leaderboardStyles.songTitle} title={track.title}>

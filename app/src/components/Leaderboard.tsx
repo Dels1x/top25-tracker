@@ -38,6 +38,7 @@ import { ModeSwitch } from "./ModeSwitch";
 import { StatsRow } from "./StatsRow";
 import { AlbumArt } from "./AlbumArt";
 import styles from "./Leaderboard.module.css";
+import { formatMonthShort } from "../lib/monthFormat";
 
 interface LeaderboardProps {
   dataset: Dataset;
@@ -61,12 +62,6 @@ const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string }> = [
   { key: "releaseDate", label: "Released" },
   { key: "duration", label: "Length" },
 ];
-
-function formatMonth(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-}
 
 /**
  * Songs-per-artist bar list, OR (via the Artists/Genres/Years/Decades mode
@@ -956,7 +951,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
                               className={styles.songArt}
                             />
                             <span className={styles.songMonth}>
-                              {formatMonth(track.firstMonth ?? track.month)}
+                              {formatMonthShort(track.firstMonth ?? track.month)}
                             </span>
                             <span className={styles.songRank}>#{track.rank}</span>
                             <span className={styles.songTitle} title={track.title}>

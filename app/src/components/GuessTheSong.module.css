@@ -77,7 +77,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.winnerBanner {
+.resultBanner {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -85,13 +85,13 @@
   padding: 32px 0;
 }
 
-.winnerText {
+.resultTitle {
   font-size: 20px;
   font-weight: 700;
   color: var(--text-primary);
 }
 
-.finalScore {
+.resultScore {
   font-size: 15px;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;

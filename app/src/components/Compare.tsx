@@ -37,6 +37,7 @@ import { RangePicker } from "./RangePicker";
 import { ModeSwitch } from "./ModeSwitch";
 import { ToggleCheckbox } from "./ToggleCheckbox";
 import styles from "./Compare.module.css";
+import { formatMonthCompact, formatMonthShort } from "../lib/monthFormat";
 
 interface CompareProps {
   dataset: Dataset;
@@ -44,18 +45,6 @@ interface CompareProps {
 }
 
 type Mode = "artists" | "genres" | "years" | "decades" | "placements" | "duration" | "albums";
-
-function formatMonth(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short", year: "2-digit" });
-}
-
-function formatMonthLong(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-}
 
 /**
  * Compare view: pick one or more artists, genres, release years, OR release
@@ -100,7 +89,10 @@ export function Compare({ dataset, scoringOptions }: CompareProps) {
     applyYear,
   } = useMonthRange(availableMonths, "compare");
 
-  const options: StatsOptions = { ...scoringOptions, ...rangeOptions };
+  const options = useMemo<StatsOptions>(
+    () => ({ ...scoringOptions, ...rangeOptions }),
+    [scoringOptions, rangeOptions]
+  );
 
   const isGenreMode = mode === "genres";
   const isEraMode = mode === "years" || mode === "decades";
@@ -487,7 +479,7 @@ export function Compare({ dataset, scoringOptions }: CompareProps) {
                   <span className={styles.summaryTotal}>{s.total}</span>
                   <span className={styles.summaryDetail}>
                     {s.firstMonth
-                      ? `since ${formatMonthLong(s.firstMonth)}${
+                      ? `since ${formatMonthShort(s.firstMonth)}${
                           s.firstMonth === earliestMonth ? " · first" : ""
                         }`
                       : "no songs in range"}
@@ -502,7 +494,7 @@ export function Compare({ dataset, scoringOptions }: CompareProps) {
                 <CartesianGrid stroke="var(--gridline)" vertical={false} />
                 <XAxis
                   dataKey="month"
-                  tickFormatter={formatMonth}
+                  tickFormatter={formatMonthCompact}
                   stroke="var(--axis)"
                   tick={{ fill: "var(--text-muted)", fontSize: 12 }}
                   tickLine={false}
@@ -574,7 +566,7 @@ function ChartTooltip({
   const sorted = [...payload].sort((a, b) => (isRank ? a.value - b.value : b.value - a.value));
   return (
     <div className={styles.tooltip}>
-      <div className={styles.tooltipMonth}>{label ? formatMonth(label) : ""}</div>
+      <div className={styles.tooltipMonth}>{label ? formatMonthCompact(label) : ""}</div>
       {sorted.map((p) => (
         <div key={p.dataKey} className={styles.tooltipRow}>
           <span

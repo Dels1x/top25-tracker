@@ -18,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSV_ROOT = join(__dirname, "..", "..", "top25", "csv");
 const OUTPUT_PATH = join(__dirname, "..", "src", "data", "data.json");
 
-const FILENAME_RE = /^(\d{4})-(\d{2})\.csv$/;
+const FILENAME_RE = /^(\d{4})-(0[1-9]|1[0-2])\.csv$/;
 
 /** Strip a leading UTF-8 BOM, which Exportify-style exports include. */
 function stripBom(text: string): string {

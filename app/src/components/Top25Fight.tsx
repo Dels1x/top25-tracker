@@ -4,6 +4,7 @@ import { listsForPerson, sortedMonths } from "../lib/stats";
 import { usePersistedState } from "../lib/usePersistedState";
 import { useMonthRange } from "../lib/useMonthRange";
 import { RangePicker } from "./RangePicker";
+import { formatMonthShort } from "../lib/monthFormat";
 import styles from "./Top25Fight.module.css";
 
 interface Top25FightProps {
@@ -100,7 +101,7 @@ function FighterCard({
       </div>
       <div className={styles.cardArtists}>{track.creditedArtists.join(", ")}</div>
       <div className={styles.cardMeta}>
-        #{track.rank} &middot; {month}
+        #{track.rank} &middot; {formatMonthShort(month)}
       </div>
       {track.spotifyId && <SpotifyEmbed spotifyId={track.spotifyId} />}
       <button

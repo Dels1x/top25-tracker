@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { sliderTickIndices } from "../lib/sliderTicks";
 import styles from "./MonthRangeSlider.module.css";
+import { formatMonthCompact } from "../lib/monthFormat";
 
 interface MonthRangeSliderProps {
   /** All months available to pick from, sorted ascending ("YYYY-MM"). */
@@ -9,12 +10,6 @@ interface MonthRangeSliderProps {
   startIndex: number;
   endIndex: number;
   onChange: (startIndex: number, endIndex: number) => void;
-}
-
-function formatTick(month: string): string {
-  const [year, m] = month.split("-");
-  const date = new Date(Number(year), Number(m) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short", year: "2-digit" });
 }
 
 /**
@@ -87,7 +82,7 @@ export function MonthRangeSlider({
             className={styles.tick}
             style={{ left: `${(i / max) * 100}%` }}
           >
-            {formatTick(months[i])}
+            {formatMonthCompact(months[i])}
           </span>
         ))}
       </div>

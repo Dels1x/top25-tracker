@@ -730,7 +730,13 @@ There is no test runner configured yet.
   a slider position outside their real data. Each tab persists its own range independently per person
   (`storageKey` like `leaderboard:${person}` / `timeline:${person}` - see `useMonthRange`'s own doc
   comment) - the year buttons don't add a separate persistence key, they just call the same
-  `setStartMonth`/`setEndMonth` the slider and relative presets already use.
+  `setRange` the slider and relative presets already use. A range edge that sits at the first/last
+  month is stored as `""` (open-ended), not as that month, so "All time"/"Last N months" keep
+  following the newest month when a new month's lists land; only an explicitly chosen inner month
+  is stored literally (keys `top25tracker:rangeFrom:<key>`/`rangeTo:<key>`).
+- **`app/src/lib/monthFormat.ts`** — the shared "YYYY-MM" label helpers (`formatMonthShort` "Jan
+  2026", `formatMonthCompact` "Jan 26", `formatMonthLong` "January 2026"), used by every tab instead
+  of per-component copies.
 - **`app/src/lib/sliderTicks.ts`** — `sliderTickIndices(months, targetMax?)`, the sparse
   calendar-boundary tick logic shared by `MonthRangeSlider.tsx` (the dual-handle range slider inside
   `RangePicker`) and `Replay.tsx`'s own scrubber - extracted from `MonthRangeSlider` (which used to
@@ -869,8 +875,9 @@ There is no test runner configured yet.
   first" only counts a lead when the other person's data already existed that month
   (hryash's data starts 2024-11, so earlier months would otherwise count as automatic
   wins for the other two). Cover art comes from Spotify's public oEmbed endpoint
-  (`app/src/lib/useCoverArt.ts`, cached per track ID), since the CSV has no image URLs. A
-  failed lookup shows a first-letter placeholder; `spotify:local:` tracks always do. The
+  (`app/src/lib/useCoverArt.ts`, the same cache the main site's `AlbumArt` uses: one request per
+  track ID per page load, found URLs also kept in localStorage, failures not persisted), since the
+  CSV has no image URLs. A failed lookup shows a first-letter placeholder; `spotify:local:` tracks always do. The
   plan and remaining ideas are in `WRAPPED_PLAN.md` at the repo root.
   **Top 100** (`app/src/lib/wrappedTop100.ts` + `WrappedRanking.tsx`): near the end of the
   slideshow a gate slide asks the person to order their year's monthly lists best to worst
@@ -882,6 +889,13 @@ There is no test runner configured yet.
   instead of silently placing the new month last. `Cover` lives in `WrappedCover.tsx` so both
   files can use it. Elements marked `data-no-nav` (the #100-#11 scroll box) don't trigger
   tap-to-advance.
+- **`app/src/components/GuessTheSong.tsx`** — an 8th view, "Guess the Song": a timed (30s)
+  multiple-choice quiz. A random Spotify-matched track from the selected people/time range plays in
+  a height-clipped Spotify embed (title/artist hidden); 3 fake options prefer the same artist, then
+  the same genre, then random. A correct answer scores 10-100 points by time left; wrong/timeout
+  scores 0. A game is a fixed number of rounds (5/10/20, picked before starting, persisted under
+  `top25tracker:guessRounds`, locked once the game starts), then a "Game over" screen with the score
+  and correct count. In `NO_TOGGLES_VIEWS` like Replay/Fight.
 - **`app/src/components/PresenceFilter.tsx`** + **`app/src/lib/usePresenceFilter.ts`** — the Shared
   tab's 3 per-person required/any/excluded cycle buttons; see the `Shared` entry above for the full
   behavior. `usePresenceFilter(people)` owns the persisted `{ [person]: PresenceRequirement }` record
@@ -1134,7 +1148,8 @@ There is no test runner configured yet.
   toggle too, no separate list to update. Like the other runtime toggles, never touches
   `creditedArtists`.
 - **"Include duplicates" toggle** (`includeDuplicates` option throughout `src/lib/stats.ts`): when off,
-  a song that appears in more than one month's top 25 counts once overall per artist, toward its
+  a song that one person picked in more than one month counts once for that person (dedup is keyed
+  by person + `trackKey`, so an all-people call still counts a song once per person who had it), toward its
   BEST-RANKED occurrence (lowest rank number = best placement) - not its first chronological
   occurrence, which is what an earlier version of this toggle incorrectly did. This matters for
   `weightByRank`: a song first picked at #20 then re-added later at #2 should score like a #2 pick,

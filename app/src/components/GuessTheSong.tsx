@@ -3,7 +3,8 @@ import type { Dataset, Track } from "../data/types";
 import { sortedMonths } from "../lib/stats";
 import { directGenresForArtists } from "../lib/artistGenres";
 import { useMonthRange } from "../lib/useMonthRange";
-import { usePersistedSetState } from "../lib/usePersistedState";
+import { usePersistedSetState, usePersistedState } from "../lib/usePersistedState";
+import { ModeSwitch } from "./ModeSwitch";
 import { RangePicker } from "./RangePicker";
 import styles from "./GuessTheSong.module.css";
 
@@ -11,7 +12,10 @@ interface GuessTheSongProps {
   dataset: Dataset;
 }
 
-const WIN_SCORE = 30;
+/** Game lengths offered before starting; the highest possible score is rounds x MAX_POINTS. */
+const ROUND_OPTIONS = ["5", "10", "20"] as const;
+type RoundOption = (typeof ROUND_OPTIONS)[number];
+const DEFAULT_ROUNDS: RoundOption = "10";
 const ROUND_SECONDS = 30;
 const OPTION_COUNT = 4;
 /** How long to show the correct/incorrect reveal before auto-advancing. */
@@ -28,7 +32,7 @@ interface PoolTrack {
   month: string;
 }
 
-interface RoundOption {
+interface AnswerOption {
   key: string;
   title: string;
   artists: string;
@@ -36,7 +40,7 @@ interface RoundOption {
 
 interface Round {
   correct: PoolTrack;
-  options: RoundOption[];
+  options: AnswerOption[];
   correctKey: string;
 }
 
@@ -222,6 +226,15 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
   const [lastPoints, setLastPoints] = useState(0);
   const [started, setStarted] = useState(false);
   const [noRound, setNoRound] = useState(false);
+  const [roundChoice, setRoundChoice] = usePersistedState<RoundOption>(
+    "top25tracker:guessRounds",
+    DEFAULT_ROUNDS
+  );
+  const selectedRounds = ROUND_OPTIONS.includes(roundChoice) ? roundChoice : DEFAULT_ROUNDS;
+  // Locked in when a game starts, so the selector can't change a game in progress.
+  const [totalRounds, setTotalRounds] = useState(Number(DEFAULT_ROUNDS));
+  const [correctCount, setCorrectCount] = useState(0);
+  const [finished, setFinished] = useState(false);
 
   const deadlineRef = useRef<number>(0);
   const [remainingMs, setRemainingMs] = useState(ROUND_SECONDS * 1000);
@@ -253,6 +266,9 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
   function startGame() {
     clearRevealTimer();
     setScore(0);
+    setCorrectCount(0);
+    setFinished(false);
+    setTotalRounds(Number(selectedRounds));
     setStarted(true);
     drawRound(1);
   }
@@ -273,19 +289,18 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
     return () => clearInterval(id);
   }, [status, round]);
 
-  // Auto-advance after a reveal pause, whether the round ended by pick or timeout.
-  // score already reflects lastPoints by the time this runs (both setters
-  // fire together in pick()), so just check score directly - no double-count.
+  // After a reveal pause (whether the round ended by pick or timeout), move
+  // to the next round, or to the results once the last round is done.
   useEffect(() => {
     if (status !== "answered" && status !== "timeout") return;
-    if (score >= WIN_SCORE) return;
     clearRevealTimer();
     revealTimerRef.current = setTimeout(() => {
-      drawRound(roundNum + 1);
+      if (roundNum >= totalRounds) setFinished(true);
+      else drawRound(roundNum + 1);
     }, REVEAL_MS);
     return clearRevealTimer;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, score]);
+  }, [status]);
 
   function pick(key: string) {
     if (status !== "playing" || !round) return;
@@ -296,9 +311,10 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
     setLastPoints(points);
     setStatus("answered");
     setScore((s) => s + points);
+    if (correct) setCorrectCount((c) => c + 1);
   }
 
-  const winner = score >= WIN_SCORE;
+  const inProgress = started && !finished;
   const pctRemaining = (remainingMs / (ROUND_SECONDS * 1000)) * 100;
 
   return (
@@ -308,7 +324,7 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
           <h2 className={styles.heading}>Guess the Song</h2>
           <p className={styles.sub}>
             Listen, then pick the right title before the clock runs out. Faster correct answers
-            score more. First to {WIN_SCORE} points wins.
+            score more. Pick how many rounds to play, then go for the highest score.
           </p>
         </div>
       </div>
@@ -344,10 +360,18 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
         </p>
       ) : (
         <div className={styles.startRow}>
+          {!inProgress && (
+            <ModeSwitch
+              value={selectedRounds}
+              options={ROUND_OPTIONS.map((n) => ({ value: n, label: `${n} rounds` }))}
+              onChange={setRoundChoice}
+              aria-label="Number of rounds"
+            />
+          )}
           <button type="button" className={styles.startButton} onClick={startGame}>
-            {started ? "Restart" : "Start game"}
+            {inProgress ? "Restart" : started ? "Play again" : "Start game"}
           </button>
-          {started && <div className={styles.scoreDisplay}>Score: {score}</div>}
+          {inProgress && <div className={styles.scoreDisplay}>Score: {score}</div>}
         </div>
       )}
 
@@ -358,17 +382,16 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
         </p>
       )}
 
-      {started && winner && (
-        <div className={styles.winnerBanner}>
-          <div className={styles.winnerText}>You win!</div>
-          <div className={styles.finalScore}>{score} points</div>
-          <button type="button" className={styles.startButton} onClick={startGame}>
-            Play again
-          </button>
+      {started && finished && (
+        <div className={styles.resultBanner}>
+          <div className={styles.resultTitle}>Game over</div>
+          <div className={styles.resultScore}>
+            {score} points · {correctCount} of {totalRounds} correct
+          </div>
         </div>
       )}
 
-      {started && !winner && round && (
+      {inProgress && round && (
         <div className={styles.game}>
           <div className={styles.timerRow}>
             <div className={styles.timerTrack}>
@@ -417,7 +440,9 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
             </div>
           )}
 
-          <div className={styles.roundLabel}>Round {roundNum}</div>
+          <div className={styles.roundLabel}>
+            Round {roundNum} of {totalRounds}
+          </div>
         </div>
       )}
     </div>
