@@ -412,7 +412,11 @@ There is no test runner configured yet.
   `buildArtistColorMap(dataset.people)` — a general-purpose "assign a stable color per name" function
   despite its artist-specific name), plus `Layout` / `StatsRow` / `StatTile` / `ModeSwitch` shell
   pieces. `App.tsx` just wires person/view selection state and imports `data.json` directly (no
-  runtime CSV parsing, no backend/API).
+  runtime CSV parsing, no backend/API). Every view and Wrapped are `React.lazy` chunks (charts and
+  framer-motion load only with the views that use them), inside a `Suspense` (`ViewLoading`) and an
+  `ErrorBoundary` keyed by view + person, so a crash in one view leaves the nav usable and clears on
+  switching. A failed chunk download (site redeployed while open) offers a page reload instead of a
+  retry, since React caches the failed import.
   **`Leaderboard`/`Timeline`'s `ModeSwitch` grew two more modes beyond Artists/Genres: Years and
   Decades** - bucketing by each track's own `releaseDate` (see `app/src/lib/releaseEra.ts`) rather
   than by its artist(s). This is a much simpler bucketing than genres: a track has exactly ONE

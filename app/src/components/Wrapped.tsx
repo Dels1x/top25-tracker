@@ -34,6 +34,15 @@ function wrappedHash(person?: string): string {
 
 export function Wrapped({ dataset, person }: WrappedProps) {
   const valid = person && dataset.people.includes(person) ? person : null;
+
+  useEffect(() => {
+    const previous = document.title;
+    document.title = valid ? `${valid}'s Top 25 Wrapped ${WRAPPED_YEAR}` : `Top 25 Wrapped ${WRAPPED_YEAR}`;
+    return () => {
+      document.title = previous;
+    };
+  }, [valid]);
+
   return (
     <MotionConfig reducedMotion="user">
       {valid ? (

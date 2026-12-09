@@ -1,21 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import rawData from "./data/data.json";
 import type { Dataset } from "./data/types";
 import { Layout } from "./components/Layout";
-import { Leaderboard } from "./components/Leaderboard";
-import { AllSongs } from "./components/AllSongs";
-import { Timeline } from "./components/Timeline";
-import { Replay } from "./components/Replay";
-import { Shared } from "./components/Shared";
-import { Compare } from "./components/Compare";
-import { Top25Fight } from "./components/Top25Fight";
-import { GuessTheSong } from "./components/GuessTheSong";
-import { Wrapped } from "./components/Wrapped";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ToggleCheckbox } from "./components/ToggleCheckbox";
+import { ViewLoading } from "./components/ViewLoading";
 import { usePersistedState } from "./lib/usePersistedState";
 import type { StatsOptions } from "./lib/stats";
 
 const dataset = rawData as Dataset;
+
+// Each view (and Wrapped) is its own chunk, so the first page doesn't wait
+// for chart/animation code it isn't showing.
+const Leaderboard = lazy(() =>
+  import("./components/Leaderboard").then((m) => ({ default: m.Leaderboard }))
+);
+const AllSongs = lazy(() => import("./components/AllSongs").then((m) => ({ default: m.AllSongs })));
+const Timeline = lazy(() => import("./components/Timeline").then((m) => ({ default: m.Timeline })));
+const Replay = lazy(() => import("./components/Replay").then((m) => ({ default: m.Replay })));
+const Shared = lazy(() => import("./components/Shared").then((m) => ({ default: m.Shared })));
+const Compare = lazy(() => import("./components/Compare").then((m) => ({ default: m.Compare })));
+const Top25Fight = lazy(() =>
+  import("./components/Top25Fight").then((m) => ({ default: m.Top25Fight }))
+);
+const GuessTheSong = lazy(() =>
+  import("./components/GuessTheSong").then((m) => ({ default: m.GuessTheSong }))
+);
+const Wrapped = lazy(() => import("./components/Wrapped").then((m) => ({ default: m.Wrapped })));
 
 /**
  * "#/wrapped" (optionally "#/wrapped/<person>") is a hidden, URL-only route
@@ -109,7 +120,13 @@ function App() {
   );
 
   if (wrapped.active) {
-    return <Wrapped dataset={dataset} person={wrapped.person} />;
+    return (
+      <ErrorBoundary resetKey={`wrapped:${wrapped.person ?? ""}`}>
+        <Suspense fallback={null}>
+          <Wrapped dataset={dataset} person={wrapped.person} />
+        </Suspense>
+      </ErrorBoundary>
+    );
   }
 
   return (
@@ -149,20 +166,24 @@ function App() {
         </div>
       )}
 
-      {activeView === "leaderboard" && (
-        <Leaderboard dataset={dataset} person={activePerson} scoringOptions={scoringOptions} />
-      )}
-      {activeView === "allSongs" && (
-        <AllSongs dataset={dataset} person={activePerson} scoringOptions={scoringOptions} />
-      )}
-      {activeView === "timeline" && (
-        <Timeline dataset={dataset} person={activePerson} scoringOptions={scoringOptions} />
-      )}
-      {activeView === "replay" && <Replay dataset={dataset} person={activePerson} />}
-      {activeView === "shared" && <Shared dataset={dataset} scoringOptions={scoringOptions} />}
-      {activeView === "compare" && <Compare dataset={dataset} scoringOptions={scoringOptions} />}
-      {activeView === "fight" && <Top25Fight dataset={dataset} />}
-      {activeView === "guess" && <GuessTheSong dataset={dataset} />}
+      <ErrorBoundary resetKey={`${activeView}:${activePerson}`}>
+        <Suspense fallback={<ViewLoading />}>
+          {activeView === "leaderboard" && (
+            <Leaderboard dataset={dataset} person={activePerson} scoringOptions={scoringOptions} />
+          )}
+          {activeView === "allSongs" && (
+            <AllSongs dataset={dataset} person={activePerson} scoringOptions={scoringOptions} />
+          )}
+          {activeView === "timeline" && (
+            <Timeline dataset={dataset} person={activePerson} scoringOptions={scoringOptions} />
+          )}
+          {activeView === "replay" && <Replay dataset={dataset} person={activePerson} />}
+          {activeView === "shared" && <Shared dataset={dataset} scoringOptions={scoringOptions} />}
+          {activeView === "compare" && <Compare dataset={dataset} scoringOptions={scoringOptions} />}
+          {activeView === "fight" && <Top25Fight dataset={dataset} />}
+          {activeView === "guess" && <GuessTheSong dataset={dataset} />}
+        </Suspense>
+      </ErrorBoundary>
     </Layout>
   );
 }
