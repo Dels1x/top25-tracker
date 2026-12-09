@@ -6,14 +6,21 @@ themselves once December's CSVs land.
 
 Built: top/discovery/album/genre/subgenre/decade stats, #1 hall of fame, favorite song per
 release month, adventurous vs. loyal month, longest streak, one-month wonder, shared with
-each friend + with everyone, who called it first, taste overlap %, summary card.
+each friend + with everyone, who called it first, taste overlap %, summary card, and the
+auto-generated Top 100 (see below).
 
 Not built: "vs last year" for genres (artists only), biggest rank swing, the Top25Fight
-nod, and the auto-generated Top 100 (deferred — needs a new ranking-input UI).
+nod. The Top 100 is per person only; a combined all-3 Top 100 is not built.
 
 Decided: "shared with" = this person's 2026 picks that the friend had at ANY point, not
 only in 2026. Linked artists ON (Mount Eerie/The Microphones count as Phil Elverum),
 band members OFF, producers and duos OFF.
+
+Top 100 as built (`app/src/lib/wrappedTop100.ts`, `WrappedRanking.tsx`): the person ranks
+their monthly lists best to worst (one ordering of ~12 lists, not every song), saved in
+localStorage per person and year. Score = month weight (1.0 for the best month, linear
+down to 0.5 for the worst) x `rankPoints(rank)`; a song picked in several months keeps its
+best score. A month added after the ranking was saved (December) asks for a re-rank.
 
 The rest of this file is the original plan, kept for reference.
 

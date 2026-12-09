@@ -10,7 +10,16 @@ import {
   type SongRef,
   type WrappedData,
 } from "../lib/wrappedStats";
-import { fetchCover, useCoverArt } from "../lib/useCoverArt";
+import { fetchCover } from "../lib/useCoverArt";
+import { usePersistedState } from "../lib/usePersistedState";
+import {
+  buildTop100,
+  resolveMonthRanking,
+  yearMonthLists,
+  type Top100Entry,
+} from "../lib/wrappedTop100";
+import { RankMonths } from "./WrappedRanking";
+import { Cover } from "./WrappedCover";
 import styles from "./Wrapped.module.css";
 
 interface WrappedProps {
@@ -226,9 +235,21 @@ function PersonPicker({ people }: { people: string[] }) {
 // ---------------------------------------------------------------------------
 // Slideshow engine
 
+/** The person's month ranking and the Top 100 built from it. */
+interface Top100State {
+  /** Null until the person has ranked every month of the year. */
+  entries: Top100Entry[] | null;
+  /** Months best first (the saved ranking, or calendar order before one exists). */
+  order: string[];
+  /** Months added since the ranking was saved, e.g. December landing later. */
+  newMonths: string[];
+}
+
 interface SlideProps {
   data: WrappedData;
   theme: Theme;
+  top100: Top100State;
+  onRank: () => void;
 }
 
 interface SlideDef {
@@ -242,7 +263,7 @@ interface SlideDef {
 const HOLD_TO_PAUSE_MS = 250;
 
 function isControl(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest("button, a") !== null;
+  return target instanceof Element && target.closest("button, a, [data-no-nav]") !== null;
 }
 
 function collectCoverIds(data: WrappedData): string[] {
@@ -265,7 +286,22 @@ function collectCoverIds(data: WrappedData): string[] {
 
 function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) {
   const data = useMemo(() => buildWrappedData(dataset, person), [dataset, person]);
-  const slides = useMemo(() => buildSlides(data), [data]);
+  const monthLists = useMemo(() => yearMonthLists(dataset, person), [dataset, person]);
+  const [savedRanking, setSavedRanking] = usePersistedState<string[] | null>(
+    `top25tracker:wrapped:monthRanking:${WRAPPED_YEAR}:${person}`,
+    null
+  );
+  const top100 = useMemo<Top100State>(() => {
+    const months = monthLists.map((l) => l.month);
+    const { order, complete } = resolveMonthRanking(savedRanking, months);
+    return {
+      entries: complete ? buildTop100(dataset, person, order) : null,
+      order,
+      newMonths: savedRanking ? months.filter((m) => !savedRanking.includes(m)) : [],
+    };
+  }, [dataset, person, monthLists, savedRanking]);
+  const slides = useMemo(() => buildSlides(data, top100), [data, top100]);
+  const [ranking, setRanking] = useState(false);
 
   useEffect(() => {
     for (const id of collectCoverIds(data)) void fetchCover(id);
@@ -323,10 +359,11 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [index, slide.duration, paused, held, next]);
+  }, [index, slide.duration, paused, held, next, ranking]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (ranking) return;
       if (e.key === "ArrowRight") next();
       else if (e.key === "ArrowLeft") prev();
       else if (e.key === " " && !isControl(e.target)) {
@@ -336,7 +373,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev]);
+  }, [next, prev, ranking]);
 
   function onPointerDown(e: React.PointerEvent) {
     if (isControl(e.target)) return;
@@ -356,6 +393,25 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
   function cancelHold() {
     holdStart.current = null;
     setHeld(false);
+  }
+
+  if (ranking) {
+    return (
+      <div className={styles.stage}>
+        <Backdrop theme={THEMES.gold} seed={index + 101} />
+        <RankMonths
+          lists={monthLists}
+          initialOrder={top100.order}
+          newMonths={top100.newMonths}
+          onSave={(order) => {
+            setSavedRanking(order);
+            elapsed.current = 0;
+            setRanking(false);
+          }}
+          onCancel={() => setRanking(false)}
+        />
+      </div>
+    );
   }
 
   return (
@@ -398,7 +454,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className={styles.slideWrap}
         >
-          {slide.render({ data, theme: slide.theme })}
+          {slide.render({ data, theme: slide.theme, top100, onRank: () => setRanking(true) })}
         </motion.div>
       </AnimatePresence>
 
@@ -435,7 +491,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
   );
 }
 
-function buildSlides(data: WrappedData): SlideDef[] {
+function buildSlides(data: WrappedData, top100: Top100State): SlideDef[] {
   const s: SlideDef[] = [];
   const add = (id: string, theme: Theme, duration: number, render: SlideDef["render"]) =>
     s.push({ id, theme, duration, render });
@@ -460,6 +516,16 @@ function buildSlides(data: WrappedData): SlideDef[] {
   if (data.calledFirst.length > 0 || data.putOnBy.length > 0) add("calledFirst", THEMES.rose, 12000, CalledFirstSlide);
   if (data.overlap.length > 0) add("overlap", THEMES.mint, 10000, OverlapSlide);
   add("time", THEMES.sunset, 8000, ListeningTimeSlide);
+  if (top100.order.length > 0) {
+    if (!top100.entries) {
+      add("top100Gate", THEMES.gold, 0, Top100GateSlide);
+    } else if (top100.entries.length > 0) {
+      add("top100Intro", THEMES.gold, 9000, Top100IntroSlide);
+      if (top100.entries.length > TOP10_SIZE) add("top100List", THEMES.ocean, 0, Top100ListSlide);
+      add("top10", THEMES.rose, 16000, Top10Slide);
+      add("songOfTheYear", THEMES.violet, 10000, SongOfTheYearSlide);
+    }
+  }
   add("summary", THEMES.violet, 0, SummarySlide);
   return s;
 }
@@ -484,42 +550,6 @@ function CountUp({ value, format = "int", delay = 0.2 }: { value: number; format
     return () => controls.stop();
   }, [value, format, delay]);
   return <span ref={ref}>{format === "percent" ? "0%" : "0"}</span>;
-}
-
-/** `size` in px, or omit it to size the cover from `className` instead. */
-function Cover({
-  id,
-  size,
-  label,
-  rounded,
-  className = "",
-}: {
-  id: string | null;
-  size?: number;
-  label: string;
-  rounded?: boolean;
-  className?: string;
-}) {
-  const url = useCoverArt(id);
-  return (
-    <div
-      className={`${styles.cover} ${rounded ? `${styles.coverRound} ${styles.spin}` : ""} ${className}`}
-      style={size ? { width: size, height: size, fontSize: size * 0.4 } : undefined}
-      aria-hidden="true"
-    >
-      <span>{label.trim().charAt(0).toUpperCase()}</span>
-      {rounded && <span className={styles.vinylHole} />}
-      {url && (
-        <motion.img
-          src={url}
-          alt=""
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-        />
-      )}
-    </div>
-  );
 }
 
 function Shell({ eyebrow, title, children }: { eyebrow: string; title?: ReactNode; children: ReactNode }) {
@@ -647,6 +677,7 @@ function ListRow({
   barShare,
   accent,
   badge,
+  delay = 0.25 + i * 0.09,
 }: {
   i: number;
   name: string;
@@ -656,13 +687,15 @@ function ListRow({
   barShare?: number;
   accent: string;
   badge?: ReactNode;
+  /** Seconds before the row appears; defaults to a top-down stagger. */
+  delay?: number;
 }) {
   return (
     <motion.li
       className={styles.row}
       initial={{ opacity: 0, x: -40 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.45, delay: 0.25 + i * 0.09, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       <span className={styles.rowNum}>{i + 1}</span>
       {coverId !== undefined && <Cover id={coverId} label={name} className={styles.rowCover} />}
@@ -678,7 +711,7 @@ function ListRow({
               style={{ background: accent }}
               initial={{ width: 0 }}
               animate={{ width: `${Math.max(barShare, 0.03) * 100}%` }}
-              transition={{ duration: 0.9, delay: 0.4 + i * 0.09, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.9, delay: delay + 0.15, ease: [0.22, 1, 0.36, 1] }}
             />
           </div>
         )}
@@ -1289,5 +1322,158 @@ function SummarySlide({ data, theme }: SlideProps) {
       </div>
     </motion.div>
     </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Top 100 (built from the person's month ranking; see lib/wrappedTop100.ts)
+
+const TOP10_SIZE = 10;
+/** Song titles longer than this get a plain heading instead of the letter-by-letter drop. */
+const BIG_NAME_MAX_CHARS = 36;
+
+function top100Sub(entry: Top100Entry): string {
+  return `${entry.artists} · #${entry.rank} in ${monthLabel(entry.month, "short")}`;
+}
+
+function Top100GateSlide({ top100, onRank }: SlideProps) {
+  const isUpdate = top100.newMonths.length > 0;
+  return (
+    <Shell eyebrow="YOUR TOP 100" title="One more thing">
+      <Reveal delay={0.3}>
+        <p className={styles.lead}>
+          {isUpdate
+            ? `Your ${top100.newMonths.map((m) => monthLabel(m)).join(" and ")} list is in. Update your month ranking to rebuild your Top 100.`
+            : `Rank your ${plural(top100.order.length, "monthly list")} from ${WRAPPED_YEAR}, best to worst, and we'll build your Top 100 songs of the year from it.`}
+        </p>
+      </Reveal>
+      <Reveal delay={0.6}>
+        <motion.button
+          type="button"
+          className={styles.ctaButton}
+          onClick={onRank}
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+        >
+          {isUpdate ? "Update my ranking" : "Rank my months"}
+        </motion.button>
+      </Reveal>
+      <Reveal delay={0.9}>
+        <p className={styles.note}>
+          Takes about a minute. Your ranking is saved in this browser.
+        </p>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function Top100IntroSlide({ top100, onRank }: SlideProps) {
+  const best = top100.order[0];
+  const worst = top100.order[top100.order.length - 1];
+  return (
+    <Shell eyebrow="YOUR TOP 100" title="Built from your ranking">
+      <Reveal delay={0.3} className={styles.duel}>
+        <div className={styles.duelLabel}>Your best month</div>
+        <div className={styles.duelValue}>{monthLabel(best)}</div>
+      </Reveal>
+      {worst !== best && (
+        <Reveal delay={0.6} className={styles.duel}>
+          <div className={styles.duelLabel}>Your worst month</div>
+          <div className={styles.duelValue}>{monthLabel(worst)}</div>
+        </Reveal>
+      )}
+      <Reveal delay={0.9}>
+        <p className={styles.note}>
+          A song ranks higher the better its month was and the higher it placed in that month.
+        </p>
+      </Reveal>
+      <Reveal delay={1.1}>
+        <button type="button" className={styles.linkButton} onClick={onRank}>
+          Change ranking
+        </button>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function Top100ListSlide({ top100 }: SlideProps) {
+  const entries = top100.entries!;
+  const rest = entries.slice(TOP10_SIZE).reverse();
+  return (
+    <Shell eyebrow="YOUR TOP 100" title={`#${entries.length} to #${TOP10_SIZE + 1}`}>
+      <ol className={styles.miniList} data-no-nav>
+        {rest.map((e, i) => (
+          <motion.li
+            key={`${e.month}-${e.title}`}
+            className={styles.miniRow}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.2 + Math.min(i, 20) * 0.04 }}
+          >
+            <span className={styles.miniNum}>{entries.length - i}</span>
+            <span className={styles.miniBody}>
+              <span className={styles.miniTitle}>{e.title}</span>
+              <span className={styles.miniSub}>{top100Sub(e)}</span>
+            </span>
+          </motion.li>
+        ))}
+      </ol>
+      <p className={styles.note}>Scroll for the full countdown. Your top 10 is next.</p>
+    </Shell>
+  );
+}
+
+function Top10Slide({ top100, theme }: SlideProps) {
+  const top = top100.entries!.slice(0, TOP10_SIZE);
+  return (
+    <Shell eyebrow="YOUR TOP 10" title="The best of the best">
+      <ol className={styles.list}>
+        {top.map((e, i) => (
+          <ListRow
+            key={`${e.month}-${e.title}`}
+            i={i}
+            name={e.title}
+            sub={top100Sub(e)}
+            coverId={e.spotifyId}
+            accent={theme[0]}
+            delay={0.4 + (top.length - 1 - i) * 0.45}
+          />
+        ))}
+      </ol>
+    </Shell>
+  );
+}
+
+function SongOfTheYearSlide({ top100, theme }: SlideProps) {
+  const song = top100.entries![0];
+  return (
+    <Shell eyebrow={`YOUR SONG OF ${WRAPPED_YEAR}`}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.5, rotate: 8 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 140, damping: 13, delay: 0.15 }}
+        className={styles.heroCover}
+      >
+        <div className={styles.float}>
+          <Cover id={song.spotifyId} size={180} label={song.title} />
+        </div>
+      </motion.div>
+      <Confetti colors={[theme[0], theme[1], "#ffffff", "#ffcf3d"]} delay={0.5} count={60} />
+      {song.title.length <= BIG_NAME_MAX_CHARS ? (
+        <BigName delay={0.45}>{song.title}</BigName>
+      ) : (
+        <Reveal delay={0.45}>
+          <div className={styles.longSongTitle}>{song.title}</div>
+        </Reveal>
+      )}
+      <Reveal delay={0.8}>
+        <p className={styles.lead}>{song.artists}</p>
+      </Reveal>
+      <Reveal delay={1.1}>
+        <p className={styles.note}>
+          #{song.rank} in {monthLabel(song.month)}, {song.monthPlace === 1 ? "your best month" : `the month you ranked #${song.monthPlace}`}
+        </p>
+      </Reveal>
+    </Shell>
   );
 }

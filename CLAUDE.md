@@ -872,6 +872,16 @@ There is no test runner configured yet.
   (`app/src/lib/useCoverArt.ts`, cached per track ID), since the CSV has no image URLs. A
   failed lookup shows a first-letter placeholder; `spotify:local:` tracks always do. The
   plan and remaining ideas are in `WRAPPED_PLAN.md` at the repo root.
+  **Top 100** (`app/src/lib/wrappedTop100.ts` + `WrappedRanking.tsx`): near the end of the
+  slideshow a gate slide asks the person to order their year's monthly lists best to worst
+  (drag handle or up/down buttons), saved under
+  `top25tracker:wrapped:monthRanking:<year>:<person>`. Each song scores month weight (1.0 best
+  month, linear down to `MONTH_WEIGHT_FLOOR` 0.5 worst) x `rankPoints(rank)`, deduped by
+  `trackKey` to its best score. `resolveMonthRanking` appends months that appeared after the
+  ranking was saved (e.g. December) and marks it incomplete, so the gate asks for an update
+  instead of silently placing the new month last. `Cover` lives in `WrappedCover.tsx` so both
+  files can use it. Elements marked `data-no-nav` (the #100-#11 scroll box) don't trigger
+  tap-to-advance.
 - **`app/src/components/PresenceFilter.tsx`** + **`app/src/lib/usePresenceFilter.ts`** — the Shared
   tab's 3 per-person required/any/excluded cycle buttons; see the `Shared` entry above for the full
   behavior. `usePresenceFilter(people)` owns the persisted `{ [person]: PresenceRequirement }` record
