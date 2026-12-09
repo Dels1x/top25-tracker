@@ -6,9 +6,9 @@
  * other people in the dataset.
  *
  * Scoring options are fixed rather than taken from the main site's toggles:
- * linked artists OFF (otherwise "Phil Elverum" and "Mount Eerie" both occupy
- * top-artist slots for the same songs), producers OFF, duos OFF, repeats
- * counted once.
+ * linked artists ON (Mount Eerie and The Microphones count as "Phil Elverum"),
+ * band members OFF (Deftones doesn't add a "Chino Moreno" row), producers
+ * OFF, duos OFF, repeats counted once.
  */
 import type { Dataset, Track } from "../data/types";
 import {
@@ -32,7 +32,8 @@ const PREV_END = `${WRAPPED_YEAR - 1}-12`;
 
 const SCORING: StatsOptions = {
   includeDuplicates: false,
-  showLinkedArtists: false,
+  showLinkedArtists: true,
+  showBandMembers: false,
   showProducers: false,
   showDuos: false,
 };
@@ -358,7 +359,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
   const everyoneMatches = bestFirst.filter((t) => friends.every((f) => friendKeys.get(f)!.has(trackKey(t))));
   const sharedWithEveryone = {
     count: everyoneMatches.length,
-    examples: everyoneMatches.slice(0, EXAMPLE_SONGS).map((t) => songRef(t, t.month)),
+    examples: everyoneMatches.slice(0, LIST_SIZE).map((t) => songRef(t, t.month)),
   };
 
   // Who called it first. A month only counts as "before" someone else if

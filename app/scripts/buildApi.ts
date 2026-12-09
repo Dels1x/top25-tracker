@@ -33,7 +33,7 @@ import { artistTotals, type StatsOptions } from "../src/lib/stats.ts";
 
 /**
  * Matches App.tsx's own default checkbox state (includeDuplicates: false,
- * showLinkedArtists: true, showProducers/showDuos: false) - i.e. what a
+ * showLinkedArtists: true, showBandMembers/showProducers/showDuos: false) - i.e. what a
  * fresh visitor's Leaderboard tab shows before touching any toggle - so this
  * endpoint reflects what a human actually sees by default, not stats.ts's
  * own bare "every option omitted" defaults (which differ: allTracks treats
@@ -42,6 +42,7 @@ import { artistTotals, type StatsOptions } from "../src/lib/stats.ts";
 const DEFAULT_OPTIONS: StatsOptions = {
   includeDuplicates: false,
   showLinkedArtists: true,
+  showBandMembers: false,
   showProducers: false,
   showDuos: false,
 };
@@ -113,7 +114,7 @@ const ENDPOINTS: EndpointDoc[] = [
     path: "/api/leaderboard/<person>.json",
     description:
       "Per-person all-time artist totals (songs per artist), matching the site's own default view " +
-      "(repeat songs deduped to their best-ever placement, linked-artist names added, no genre/rank " +
+      "(repeat songs deduped to their best-ever placement, linked projects merged into their artist, no genre/rank " +
       "filter, no weighting). One file per name in data.json's `people`, named exactly as it appears " +
       'there (e.g. "/api/leaderboard/Kazimir UH2O.json").',
     parameters: [],

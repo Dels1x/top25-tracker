@@ -37,7 +37,8 @@ There is no test runner configured yet.
 - **`app/scripts/buildApi.ts`** — emits a small, fixed set of static JSON files under `public/api/`
   (`data.json` - a straight copy of `src/data/data.json` at a stable public URL;
   `leaderboard/<person>.json` - one per person, `artistTotals` under the site's own default options
-  (repeat songs deduped to best occurrence, linked artists added, no genre/rank filter, no weighting -
+  (repeat songs deduped to best occurrence, linked artists merged, band members off, no genre/rank
+  filter, no weighting -
   matches what a fresh visitor's Leaderboard tab shows); `index.json`/`index.html` - a manifest listing
   `people` and every endpoint's path/description/parameters/response shape, as both machine-readable
   JSON and a plain human-readable page - the SAME `ENDPOINTS` array in `buildApi.ts` backs both, so
@@ -81,11 +82,10 @@ There is no test runner configured yet.
   aliases, then group expansion — so a group whose listed members are themselves aliased or
   misspelled still collapses to the right canonical person. See the scoring rules below for what each
   table is for and the current entries.
-- **`app/src/lib/relatedProjects.ts`** — a separate, OPT-IN `LINKED_ARTISTS` table applied at
-  RUNTIME (not baked into data.json) behind the "Show linked artists" checkbox, for a key person whose
-  own combined name should ADD to a track's scoring artists (alongside the original project/credit
-  name, never replacing it) when it's a reasonable judgment call rather than a certainty - see the
-  scoring rules below.
+- **`app/src/lib/relatedProjects.ts`** — two OPT-IN tables applied at RUNTIME (not baked into
+  data.json): `LINKED_ARTISTS` behind "Show linked artists" (merges a person's projects into one
+  name) and `BAND_MEMBERS` behind "Show band members" (adds a band's key member alongside the band) -
+  see the scoring rules below.
 - **`app/src/lib/knownProducers.ts`** — the `KNOWN_PRODUCERS` set behind the "show producers" checkbox
   (opt-in, default OFF), also applied at runtime - see the scoring rules below for why this can't be
   derived from the CSV and has to be a hand-maintained allowlist.
@@ -120,8 +120,8 @@ There is no test runner configured yet.
   expected, not a bug, and was verified to match Leaderboard's own behavior under the same filter
   before relying on it.
   `sharedSongs` also resolves each `SharedSong`'s `scoringArtists` the same way `allTracks` does -
-  honoring `showLinkedArtists`/`showProducers`/`showDuos` from `StatsOptions` - so the Shared tab's
-  "Show linked artists"/"Show producers"/"Show duos" checkboxes (same `scoringOptions` object
+  honoring `showLinkedArtists`/`showBandMembers`/`showProducers`/`showDuos` from `StatsOptions` - so
+  the Shared tab's "Show linked artists"/"Show band members"/"Show producers"/"Show duos" checkboxes (same `scoringOptions` object
   `App.tsx` builds for every other view) change who gets credit on a shared song exactly like they
   change the regular per-person Leaderboard: toggling "Show duos" on adds a group's own name (e.g.
   "Armand Hammer") back onto a shared song's `scoringArtists` alongside its already-expanded members,
@@ -857,9 +857,14 @@ There is no test runner configured yet.
   every frame), tap right/left to navigate, hold or Space to pause, arrow keys. Always
   dark and ignores the site theme; every text class sets its own `color` because
   `index.css` colors `h1`-`h3`/`p` directly. The year is `WRAPPED_YEAR` in
-  `wrappedStats.ts`. Scoring options are fixed (`showLinkedArtists` OFF so "Phil Elverum"
-  doesn't duplicate "Mount Eerie" in the top lists; producers/duos off; repeats counted
-  once), not taken from the main site's toggles. Cross-person stats: "shared with X" =
+  `wrappedStats.ts`. Scoring options are fixed (`showLinkedArtists` ON so Mount Eerie/The
+  Microphones count as "Phil Elverum"; `showBandMembers` OFF so Deftones doesn't add a
+  "Chino Moreno" row; producers/duos off; repeats counted once - the owner's call), not taken
+  from the main site's toggles. The background's colors are registered CSS custom
+  properties (`@property --w-c1/--w-c2/--w-base` in `Wrapped.module.css`) so they blend
+  between slide themes; ambient motion is CSS keyframes, disabled under
+  `prefers-reduced-motion`, and framer-motion's own animations follow the same setting via
+  `MotionConfig reducedMotion="user"`. Cross-person stats: "shared with X" =
   this person's year picks that X had at ANY point (owner's decision); "who called it
   first" only counts a lead when the other person's data already existed that month
   (hryash's data starts 2024-11, so earlier months would otherwise count as automatic
@@ -1018,7 +1023,7 @@ There is no test runner configured yet.
 - **`app/src/lib/usePersistedState.ts`** — `usePersistedState`/`usePersistedSetState` wrap `useState`
   with a `localStorage` round-trip (no cookies/server — this is purely a per-browser UI convenience).
   Used for the active person, active view, the "include duplicates", "Show linked artists",
-  "show producers", and "show duos" checkboxes, and the Timeline's selected-artist set. The Timeline's
+  "Show band members", "show producers", and "show duos" checkboxes, and the Timeline's selected-artist set. The Timeline's
   selection is persisted **per
   person** (key includes the person name) since each person has a different artist pool. A stored
   person/view can go stale (dataset changes, old build) — `App.tsx` validates against
@@ -1060,8 +1065,8 @@ There is no test runner configured yet.
   aliases of the same person together (this happens — e.g. a track
   crediting both "Milo" and "R.A.P. Ferreira"), that's still one point for that person, not two. This
   table is reserved for an unambiguous rename of the SAME stage identity — a softer case (a genuinely
-  different PROJECT name for the same person, or different entities with overlapping membership) is a
-  judgment call instead and belongs in the opt-in `LINKED_ARTISTS` table described below, not here.
+  different PROJECT name for the same person, or a band's key member) is a judgment call instead and
+  belongs in the opt-in `LINKED_ARTISTS`/`BAND_MEMBERS` tables described below, not here.
 - **Group/duo attribution** (always on, build-time): if a track is credited to a duo/group whose
   individual members also have independent solo careers, and the track credit does NOT separately
   name those members, each member individually gets a full point in addition to (or standing in for)
@@ -1072,40 +1077,27 @@ There is no test runner configured yet.
   shifting lineup over the years, unlike the clean duos), Clipse, Black Star, Gang Starr, Mobb Deep,
   Outkast, Smif-N-Wessun, KIDS SEE GHOSTS (Kanye West and Kid Cudi's duo project). This mapping is not
   in the CSVs and needs manual upkeep as new groups/duos show up.
-- **"Show linked artists" toggle** (opt-in, runtime, default ON — `showLinkedArtists` option in
-  `src/lib/stats.ts`, table in `src/lib/relatedProjects.ts` — **replaced an earlier "Unite similar
-  artists/groups" toggle**, see below for why): for cases that are a reasonable judgment call rather
-  than a certainty — a different PROJECT/credit name for the same key person, not just a renamed stage
-  identity (that's `ARTIST_ALIASES`, always on) — this ADDS that person's own combined name as an
-  extra `scoringArtist` on top of whichever of their projects/credits is actually on the track, when
-  the viewer opts in. Current cases (`LINKED_ARTISTS` in `relatedProjects.ts`): "Phil Elverum" ⟵
-  Mount Eerie + The Microphones (his main recording project was renamed partway through his career);
-  "Mark Kozelek" ⟵ Red House Painters + Sun Kil Moon (same singer-songwriter/frontperson, two
-  successive full-band project names); "Chino Moreno" ⟵ Deftones + Team Sleep (Team Sleep is his side
-  project, sharing some Deftones members and his own frontperson role); "Hayley Williams" ⟵ Paramore
-  (her band's lead singer — this entry mainly matters for a track where she's credited as a featured
-  artist outside Paramore, so that still rolls up into the same "Hayley Williams" total as her Paramore
-  tracks); "Josh Homme" ⟵ Queens of the Stone Age + Kyuss (he founded/fronts QOTSA and was a guitarist
-  in Kyuss before that); "Zach Hill" ⟵ Team Sleep + Death Grips (drummer in both, also one of Death
-  Grips' two core members) - the first case where one credited name ("Team Sleep") legitimately
-  belongs to two different linked entries at once (Chino Moreno's and Zach Hill's); a Team Sleep track
-  adds BOTH combined names, it isn't an either/or choice - `linkedArtistsFor` returns an array for
-  exactly this reason. When OFF, only the original per-project/per-credit names show, exactly like
-  every other opt-in toggle defaulting to its "off" behavior.
-  **This replaced an earlier "Unite similar artists/groups" toggle that MERGED/RENAMED** — flipping it
-  on used to make a "Mount Eerie" track's `scoringArtists` read `["Phil Elverum"]` outright, which hid
-  "Mount Eerie" and "The Microphones" as their own leaderboard rows entirely once the checkbox was on.
-  The project owner explicitly asked for the opposite behavior: both original project names should
-  always stay visible as their own rows, with the combined person showing up as an ADDITIONAL row
-  that's the sum of their linked projects/credits — not a replacement. `linkedArtistsFor(name)`
-  (`relatedProjects.ts`) is a reverse lookup (member/project name → the linked person name(s) it should
-  ALSO add) built once off `LINKED_ARTISTS`, and both `allTracks` and `songsByPresence` (`stats.ts`) now
-  union it into `scoringArtists` via a `Set` rather than mapping/replacing — so turning this toggle on
-  can only ever GROW a track's scoring-artist list, never shrink or rename it, unlike every other
-  identity option in this file. Verified directly against the real dataset: delsix's leaderboard with
-  the checkbox on shows "Mount Eerie" (21), "The Microphones" (20), AND "Phil Elverum" (41) as three
-  separate rows, where Phil Elverum's total is exactly the sum of the other two — confirming the
-  addition, not replacement, and that the combined row's own point total is correct.
+- **Two opt-in identity toggles for judgment calls** (runtime, tables in
+  `src/lib/relatedProjects.ts`, applied by `applyOptionalIdentities` in `stats.ts`, which both
+  `allTracks` and `songsByPresence` call). They are deliberately different mechanisms, decided by the
+  owner after trying both on everything: the old all-merge version hid project rows, and the later
+  all-add version showed the same music up to three times (Phil Elverum + Mount Eerie + The
+  Microphones; Chino Moreno + Deftones + Team Sleep).
+  - **"Show linked artists"** (`showLinkedArtists`, default ON, `LINKED_ARTISTS`): one person's own
+    music released under different project names. MERGES: each project name is replaced by the
+    person's name, so one row instead of several. Only case: "Phil Elverum" ⟵ Mount Eerie + The
+    Microphones (his main recording project, renamed partway through his career). A renamed stage
+    identity that's certain (Milo → R.A.P. Ferreira) is an always-on `ARTIST_ALIASES` entry instead.
+  - **"Show band members"** (`showBandMembers`, default OFF, `BAND_MEMBERS`): a band's key member who
+    also has other projects. ADDS the person as an extra credit alongside the band, which keeps its
+    own row. Cases: "Mark Kozelek" ⟵ Red House Painters + Sun Kil Moon; "Chino Moreno" ⟵ Deftones +
+    Team Sleep; "Hayley Williams" ⟵ Paramore (so her features outside the band roll up with it);
+    "Josh Homme" ⟵ Queens of the Stone Age + Kyuss; "Zach Hill" ⟵ Team Sleep + Death Grips. A band
+    can belong to more than one person (Team Sleep → Chino Moreno AND Zach Hill), so `bandMembersFor`
+    returns an array.
+  Merging runs first, then band members are added; a `Set` keeps any name from being credited twice
+  on one track. Verified on delsix: linked on → Phil Elverum 41, no Mount Eerie/The Microphones rows;
+  band members on → Chino Moreno 22 alongside Deftones 20 and Team Sleep 2.
 - **"Show producers" toggle** (opt-in, runtime, **default OFF** — `showProducers` option in
   `src/lib/stats.ts`, set in `src/lib/knownProducers.ts`): the Spotify/Exportify CSV schema has no
   dedicated producer column, so a producer only ever shows up because they happen to also be listed

@@ -13,11 +13,49 @@
   -webkit-user-select: none;
 }
 
+/* Registered so theme changes between slides blend smoothly instead of snapping. */
+@property --w-c1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8b3dff;
+}
+@property --w-c2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff2fb4;
+}
+@property --w-base {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #140829;
+}
+
 .backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  background: var(--w-base);
+  transition:
+    --w-c1 0.9s ease,
+    --w-c2 0.9s ease,
+    --w-base 0.9s ease;
+}
+
+.aurora {
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--w-c1),
+    transparent 25%,
+    var(--w-c2) 45%,
+    transparent 65%,
+    var(--w-c1)
+  );
+  opacity: 0.18;
+  filter: blur(60px);
+  animation: auroraSpin 40s linear infinite;
 }
 
 .blob {
@@ -29,10 +67,221 @@
   opacity: 0.42;
 }
 
-.grain {
+.blobA {
+  top: -15%;
+  left: -20%;
+  background: var(--w-c1);
+  animation: blobDriftA 18s ease-in-out infinite;
+}
+
+.blobB {
+  bottom: -20%;
+  right: -25%;
+  background: var(--w-c2);
+  animation: blobDriftB 22s ease-in-out infinite;
+}
+
+.blobC {
+  top: 30%;
+  left: 25%;
+  width: 45vmax;
+  height: 45vmax;
+  opacity: 0.25;
+  background: color-mix(in oklab, var(--w-c1), var(--w-c2));
+  animation: blobDriftC 26s ease-in-out infinite;
+}
+
+@keyframes auroraSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blobDriftA {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(60px, 40px) scale(1.15);
+  }
+  66% {
+    transform: translate(-20px, 80px) scale(0.95);
+  }
+}
+
+@keyframes blobDriftB {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-50px, -60px) scale(0.9);
+  }
+  66% {
+    transform: translate(30px, -20px) scale(1.2);
+  }
+}
+
+@keyframes blobDriftC {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-12vw, 8vh) scale(1.25);
+  }
+}
+
+.shape {
+  position: absolute;
+  pointer-events: none;
+}
+
+.shapeDrift {
+  width: 100%;
+  height: 100%;
+  opacity: 0.4;
+  animation: shapeDrift 20s ease-in-out infinite;
+}
+
+@keyframes shapeDrift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(14px, -22px) rotate(40deg);
+  }
+}
+
+.shapeRing {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid;
+  box-sizing: border-box;
+}
+
+.shapeDot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.shapeSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.vignette {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* Film grain: static SVG turbulence noise. */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Colour wave that sweeps out from the tap point on each slide change. */
+.burst {
+  position: absolute;
+  z-index: 0;
+  width: 260vmax;
+  height: 260vmax;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confettiPiece {
+  position: absolute;
+  display: block;
+}
+
+.float {
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+
+.spin {
+  animation: spin 14s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinylHole {
+  position: absolute;
+  z-index: 2;
+  width: 16%;
+  height: 16%;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.85);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.18),
+    0 0 0 9px rgba(0, 0, 0, 0.25);
+}
+
+.wordMask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+
+.word {
+  display: inline-block;
+}
+
+.nameWord {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .blobA,
+  .blobB,
+  .blobC,
+  .shapeDrift,
+  .float,
+  .spin {
+    animation: none;
+  }
 }
 
 /* ---- picker ---- */
@@ -111,6 +360,7 @@
   height: 100%;
   width: 0;
   background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
 }
 
 .slideWrap {

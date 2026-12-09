@@ -87,6 +87,10 @@ function App() {
     "top25tracker:showLinkedArtists",
     true
   );
+  const [showBandMembers, setShowBandMembers] = usePersistedState(
+    "top25tracker:showBandMembers",
+    false
+  );
   const [showProducers, setShowProducers] = usePersistedState(
     "top25tracker:showProducers",
     false
@@ -105,6 +109,7 @@ function App() {
   const scoringOptions: StatsOptions = {
     includeDuplicates,
     showLinkedArtists,
+    showBandMembers,
     showProducers,
     showDuos,
   };
@@ -131,6 +136,11 @@ function App() {
             checked={showLinkedArtists}
             onChange={setShowLinkedArtists}
             label="Show linked artists"
+          />
+          <ToggleCheckbox
+            checked={showBandMembers}
+            onChange={setShowBandMembers}
+            label="Show band members"
           />
           <ToggleCheckbox
             checked={showProducers}

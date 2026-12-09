@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, MotionConfig } from "framer-motion";
 import type { Dataset } from "../data/types";
 import {
@@ -51,35 +51,136 @@ const THEMES = {
   gold: ["#ffcf3d", "#ff7a3d", "#231505"],
 } satisfies Record<string, Theme>;
 
-function Backdrop({ theme }: { theme: Theme }) {
-  const [primary, secondary, base] = theme;
+/** Deterministic 0..1 noise, so layouts are stable across re-renders. */
+function seeded(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+type ShapeKind = "ring" | "dot" | "squiggle" | "plus";
+const SHAPE_KINDS: ShapeKind[] = ["ring", "dot", "squiggle", "plus", "ring"];
+
+interface ShapeSpec {
+  kind: ShapeKind;
+  size: number;
+  top: number;
+  left: number;
+  drift: number;
+  color: 1 | 2;
+}
+
+/** Decorative shapes for one slide, kept to the screen edges so they sit behind text. */
+function shapeLayout(seed: number): ShapeSpec[] {
+  return SHAPE_KINDS.map((kind, i) => {
+    const r = (k: number) => seeded(seed * 31 + i * 7 + k);
+    const onLeft = i % 2 === 0;
+    return {
+      kind,
+      size: kind === "dot" ? 12 + r(1) * 16 : 40 + r(1) * 70,
+      top: 4 + r(2) * 86,
+      left: onLeft ? -10 + r(3) * 12 : 88 + r(3) * 10,
+      drift: 16 + r(4) * 14,
+      color: i % 2 === 0 ? 1 : 2,
+    };
+  });
+}
+
+function Shape({ spec }: { spec: ShapeSpec }) {
+  const stroke = spec.color === 1 ? "var(--w-c1)" : "var(--w-c2)";
+  const inner = (() => {
+    switch (spec.kind) {
+      case "ring":
+        return <div className={styles.shapeRing} style={{ borderColor: stroke }} />;
+      case "dot":
+        return <div className={styles.shapeDot} style={{ background: stroke }} />;
+      case "plus":
+        return (
+          <svg viewBox="0 0 40 40" className={styles.shapeSvg}>
+            <path d="M20 4v32M4 20h32" stroke={stroke} strokeWidth="5" strokeLinecap="round" />
+          </svg>
+        );
+      case "squiggle":
+        return (
+          <svg viewBox="0 0 100 30" className={styles.shapeSvg}>
+            <path
+              d="M4 15c8-12 16-12 24 0s16 12 24 0 16-12 24 0 16 12 20 4"
+              fill="none"
+              stroke={stroke}
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </svg>
+        );
+    }
+  })();
   return (
     <motion.div
-      className={styles.backdrop}
-      animate={{ backgroundColor: base }}
-      transition={{ duration: 0.8 }}
-      aria-hidden="true"
+      className={styles.shape}
+      style={{ top: `${spec.top}%`, left: `${spec.left}%`, width: spec.size, height: spec.size }}
+      initial={{ opacity: 0, scale: 0, rotate: -45 }}
+      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      exit={{ opacity: 0, scale: 0.4, rotate: 45 }}
+      transition={{ type: "spring", stiffness: 90, damping: 14 }}
     >
-      <motion.div
-        className={styles.blob}
-        style={{ top: "-15%", left: "-20%" }}
-        animate={{ backgroundColor: primary, x: [0, 60, -20, 0], y: [0, 40, 80, 0], scale: [1, 1.15, 0.95, 1] }}
-        transition={{
-          backgroundColor: { duration: 0.8 },
-          default: { duration: 18, repeat: Infinity, ease: "easeInOut" },
-        }}
-      />
-      <motion.div
-        className={styles.blob}
-        style={{ bottom: "-20%", right: "-25%" }}
-        animate={{ backgroundColor: secondary, x: [0, -50, 30, 0], y: [0, -60, -20, 0], scale: [1, 0.9, 1.2, 1] }}
-        transition={{
-          backgroundColor: { duration: 0.8 },
-          default: { duration: 22, repeat: Infinity, ease: "easeInOut" },
-        }}
-      />
-      <div className={styles.grain} />
+      <div className={styles.shapeDrift} style={{ animationDuration: `${spec.drift}s` }}>
+        {inner}
+      </div>
     </motion.div>
+  );
+}
+
+function Backdrop({ theme, seed = 0 }: { theme: Theme; seed?: number }) {
+  const [primary, secondary, base] = theme;
+  const vars = { "--w-c1": primary, "--w-c2": secondary, "--w-base": base } as React.CSSProperties;
+  return (
+    <div className={styles.backdrop} style={vars} aria-hidden="true">
+      <div className={styles.aurora} />
+      <div className={`${styles.blob} ${styles.blobA}`} />
+      <div className={`${styles.blob} ${styles.blobB}`} />
+      <div className={`${styles.blob} ${styles.blobC}`} />
+      <AnimatePresence>
+        {shapeLayout(seed).map((spec, i) => (
+          <Shape key={`${seed}-${i}`} spec={spec} />
+        ))}
+      </AnimatePresence>
+      <div className={styles.vignette} />
+      <div className={styles.grain} />
+    </div>
+  );
+}
+
+/** Pseudo-random confetti burst from the middle of the screen. */
+function Confetti({ colors, delay = 0, count = 40 }: { colors: readonly string[]; delay?: number; count?: number }) {
+  return (
+    <div className={styles.confetti} aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => {
+        const angle = seeded(i + 1) * Math.PI * 2;
+        const dist = 120 + seeded(i + 101) * 240;
+        const x = Math.cos(angle) * dist;
+        const y = Math.sin(angle) * dist * 0.7;
+        return (
+          <motion.span
+            key={i}
+            className={styles.confettiPiece}
+            style={{
+              background: colors[i % colors.length],
+              borderRadius: i % 3 === 0 ? "50%" : 2,
+              width: i % 3 === 0 ? 9 : 7,
+              height: i % 3 === 0 ? 9 : 14,
+            }}
+            initial={{ x: 0, y: 0, opacity: 0, rotate: 0, scale: 0.4 }}
+            animate={{
+              x: [0, x, x * 1.1],
+              y: [0, y, y + 260],
+              opacity: [0, 1, 0],
+              rotate: [0, seeded(i + 201) * 540 - 270, seeded(i + 301) * 720 - 360],
+              scale: [0.4, 1, 0.8],
+            }}
+            transition={{ duration: 2.2, delay: delay + seeded(i + 401) * 0.15, times: [0, 0.3, 1], ease: "easeOut" }}
+          />
+        );
+      })}
+    </div>
   );
 }
 
@@ -181,18 +282,23 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
   const slide = slides[index];
   const isLast = index === slides.length - 1;
 
+  // Where the colour burst for the next slide starts: the tap point, or the
+  // screen edge in the direction of travel.
+  const [burstOrigin, setBurstOrigin] = useState<{ x: number | string; y: number | string }>({ x: "50%", y: "50%" });
+
   const goTo = useCallback(
-    (target: number) => {
+    (target: number, origin?: { x: number; y: number }) => {
       const clamped = Math.max(0, Math.min(slides.length - 1, target));
       if (clamped === index) return;
       elapsed.current = 0;
       setDirection(clamped > index ? 1 : -1);
+      setBurstOrigin(origin ?? { x: clamped > index ? "100%" : "0%", y: "50%" });
       setIndex(clamped);
     },
     [index, slides.length]
   );
-  const next = useCallback(() => goTo(index + 1), [goTo, index]);
-  const prev = useCallback(() => goTo(index - 1), [goTo, index]);
+  const next = useCallback((origin?: { x: number; y: number }) => goTo(index + 1, origin), [goTo, index]);
+  const prev = useCallback((origin?: { x: number; y: number }) => goTo(index - 1, origin), [goTo, index]);
 
   // Drives the current progress segment and auto-advance without re-rendering
   // the slide on every frame.
@@ -243,8 +349,9 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
     holdStart.current = null;
     setHeld(false);
     if (holdMs > HOLD_TO_PAUSE_MS) return;
-    if (e.clientX < window.innerWidth * 0.3) prev();
-    else next();
+    const origin = { x: e.clientX, y: e.clientY };
+    if (e.clientX < window.innerWidth * 0.3) prev(origin);
+    else next(origin);
   }
   function cancelHold() {
     holdStart.current = null;
@@ -259,7 +366,19 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
       onPointerCancel={cancelHold}
       onPointerLeave={cancelHold}
     >
-      <Backdrop theme={slide.theme} />
+      <Backdrop theme={slide.theme} seed={index + 1} />
+
+      {index > 0 && (
+        <motion.div
+          key={`burst-${slide.id}`}
+          className={styles.burst}
+          style={{ background: slide.theme[0], left: burstOrigin.x, top: burstOrigin.y, x: "-50%", y: "-50%" }}
+          initial={{ scale: 0, opacity: 0.55 }}
+          animate={{ scale: 1, opacity: 0 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          aria-hidden="true"
+        />
+      )}
 
       <div className={styles.progressRow}>
         {slides.map((s, i) => (
@@ -273,9 +392,9 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
       <AnimatePresence mode="wait" custom={direction}>
         <motion.div
           key={slide.id}
-          initial={{ opacity: 0, x: direction * 60, filter: "blur(8px)" }}
-          animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, x: direction * -60, filter: "blur(8px)" }}
+          initial={{ opacity: 0, x: direction * 60, scale: 0.94, filter: "blur(8px)" }}
+          animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, x: direction * -60, scale: 1.04, filter: "blur(8px)" }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className={styles.slideWrap}
         >
@@ -284,7 +403,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
       </AnimatePresence>
 
       <div className={styles.navRow}>
-        <button type="button" className={styles.navButton} onClick={prev} disabled={index === 0}>
+        <button type="button" className={styles.navButton} onClick={() => prev()} disabled={index === 0}>
           Back
         </button>
         {slide.duration > 0 && (
@@ -307,7 +426,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
             </a>
           </>
         ) : (
-          <button type="button" className={styles.navButton} onClick={next}>
+          <button type="button" className={styles.navButton} onClick={() => next()}>
             Next
           </button>
         )}
@@ -384,11 +503,12 @@ function Cover({
   const url = useCoverArt(id);
   return (
     <div
-      className={`${styles.cover} ${rounded ? styles.coverRound : ""} ${className}`}
+      className={`${styles.cover} ${rounded ? `${styles.coverRound} ${styles.spin}` : ""} ${className}`}
       style={size ? { width: size, height: size, fontSize: size * 0.4 } : undefined}
       aria-hidden="true"
     >
       <span>{label.trim().charAt(0).toUpperCase()}</span>
+      {rounded && <span className={styles.vinylHole} />}
       {url && (
         <motion.img
           src={url}
@@ -413,18 +533,61 @@ function Shell({ eyebrow, title, children }: { eyebrow: string; title?: ReactNod
       >
         {eyebrow}
       </motion.div>
-      {title && (
-        <motion.h2
-          className={styles.heading}
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-        >
-          {title}
-        </motion.h2>
+      {typeof title === "string" ? (
+        <h2 className={styles.heading} aria-label={title}>
+          <WordRise text={title} delay={0.1} />
+        </h2>
+      ) : (
+        title && (
+          <motion.h2
+            className={styles.heading}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            {title}
+          </motion.h2>
+        )
       )}
       {children}
     </div>
+  );
+}
+
+/** Each word slides up out of its own clipped line box. */
+function WordRise({ text, delay = 0 }: { text: string; delay?: number }) {
+  return (
+    <span aria-hidden="true">
+      {text.split(" ").map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span className={styles.wordMask}>
+            <motion.span
+              className={styles.word}
+              initial={{ y: "110%" }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.55, delay: delay + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {word}
+            </motion.span>
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/** Big number that springs in, then counts up. */
+function HugeNumber({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  return (
+    <motion.div
+      className={styles.hugeNumber}
+      initial={{ opacity: 0, scale: 0.6 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: "spring", stiffness: 180, damping: 13, delay }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -441,16 +604,33 @@ function Reveal({ delay = 0, children, className }: { delay?: number; children: 
   );
 }
 
-function BigName({ children, delay = 0.2 }: { children: ReactNode; delay?: number }) {
+/** Letters drop in one by one; words stay unbroken so wrapping happens between them. */
+function BigName({ children, delay = 0.2 }: { children: string; delay?: number }) {
+  let letterIndex = 0;
   return (
-    <motion.div
-      className={styles.bigName}
-      initial={{ opacity: 0, scale: 0.6, rotate: -4 }}
-      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-      transition={{ type: "spring", stiffness: 160, damping: 14, delay }}
-    >
-      {children}
-    </motion.div>
+    <div className={styles.bigName} aria-label={children}>
+      {children.split(" ").map((word, w) => (
+        <Fragment key={w}>
+        {w > 0 && " "}
+        <span className={styles.nameWord} aria-hidden="true">
+          {Array.from(word).map((ch, c) => {
+            const order = letterIndex++;
+            return (
+              <motion.span
+                key={c}
+                className={styles.letter}
+                initial={{ opacity: 0, y: -40, rotate: -12, scale: 0.6 }}
+                animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 260, damping: 15, delay: delay + order * 0.035 }}
+              >
+                {ch}
+              </motion.span>
+            );
+          })}
+        </span>
+        </Fragment>
+      ))}
+    </div>
   );
 }
 
@@ -583,9 +763,9 @@ function TotalsSlide({ data }: SlideProps) {
   const { hours } = formatHours(data.totalListeningMs);
   return (
     <Shell eyebrow="THE BIG PICTURE">
-      <div className={styles.hugeNumber}>
+      <HugeNumber>
         <CountUp value={data.totalSongs} />
-      </div>
+      </HugeNumber>
       <Reveal delay={0.4}>
         <p className={styles.lead}>
           songs made your top 25 across {plural(data.monthsActive, "month")}
@@ -618,8 +798,12 @@ function TotalsSlide({ data }: SlideProps) {
 function BookendsSlide({ data }: SlideProps) {
   const first = data.firstPick!;
   const last = data.lastPick;
+  const yearComplete = last?.month === `${WRAPPED_YEAR}-12`;
   return (
-    <Shell eyebrow="FIRST AND LATEST" title="How your year opened, and where it is now">
+    <Shell
+      eyebrow={yearComplete ? "FIRST AND LAST" : "FIRST AND LATEST"}
+      title={yearComplete ? "How your year opened, and how it closed" : "How your year opened, and where it is now"}
+    >
       <div className={styles.bookends}>
         <Reveal delay={0.3} className={styles.bookend}>
           <Cover id={first.spotifyId} size={120} label={first.title} />
@@ -640,7 +824,7 @@ function BookendsSlide({ data }: SlideProps) {
   );
 }
 
-function TopArtistSlide({ data }: SlideProps) {
+function TopArtistSlide({ data, theme }: SlideProps) {
   const top = data.topArtists[0];
   const others = data.topArtistFriendCounts;
   const nobodyElse = others.length > 0 && others.every((o) => o.count === 0);
@@ -652,8 +836,11 @@ function TopArtistSlide({ data }: SlideProps) {
         transition={{ type: "spring", stiffness: 140, damping: 13, delay: 0.15 }}
         className={styles.heroCover}
       >
-        <Cover id={top.coverId} size={180} label={top.name} />
+        <div className={styles.float}>
+          <Cover id={top.coverId} size={180} label={top.name} />
+        </div>
       </motion.div>
+      <Confetti colors={[theme[0], theme[1], "#ffffff"]} delay={0.5} />
       <BigName delay={0.45}>{top.name}</BigName>
       <Reveal delay={0.75}>
         <p className={styles.lead}>
@@ -953,7 +1140,9 @@ function SharedAllSlide({ data, theme }: SlideProps) {
       }
     >
       <SongList songs={all.examples} accent={theme[0]} />
-      <p className={styles.note}>Your highest-ranked of them, out of {plural(data.totalSongs, "pick")} this year.</p>
+      {all.count > all.examples.length && (
+        <p className={styles.note}>Your {all.examples.length} highest-ranked of them.</p>
+      )}
     </Shell>
   );
 }
@@ -964,9 +1153,9 @@ function CalledFirstSlide({ data }: SlideProps) {
   return (
     <Shell eyebrow="WHO CALLED IT FIRST">
       <Reveal delay={0.2}>
-        <div className={styles.hugeNumber}>
+        <HugeNumber delay={0.2}>
           <CountUp value={data.calledFirst.length} delay={0.3} />
-        </div>
+        </HugeNumber>
         <p className={styles.lead}>of this year's artists you picked before anyone else did</p>
       </Reveal>
       {wins.length > 0 && (
@@ -1032,11 +1221,11 @@ function ListeningTimeSlide({ data }: SlideProps) {
   const { hours, minutes } = formatHours(data.totalListeningMs);
   return (
     <Shell eyebrow="TIME WELL SPENT">
-      <div className={styles.hugeNumber}>
+      <HugeNumber>
         <CountUp value={hours} />
         <span className={styles.unit}>h</span> <CountUp value={minutes} delay={0.5} />
         <span className={styles.unit}>m</span>
-      </div>
+      </HugeNumber>
       <Reveal delay={0.6}>
         <p className={styles.lead}>to play every song in your {WRAPPED_YEAR} top 25s back to back, once each</p>
       </Reveal>
@@ -1044,9 +1233,11 @@ function ListeningTimeSlide({ data }: SlideProps) {
   );
 }
 
-function SummarySlide({ data }: SlideProps) {
+function SummarySlide({ data, theme }: SlideProps) {
   const { hours } = formatHours(data.totalListeningMs);
   return (
+    <>
+    <Confetti colors={[theme[0], theme[1], "#ffffff", "#ffcf3d"]} delay={0.3} count={60} />
     <motion.div
       className={styles.summaryCard}
       initial={{ opacity: 0, scale: 0.85, rotate: -3 }}
@@ -1097,5 +1288,6 @@ function SummarySlide({ data }: SlideProps) {
         </div>
       </div>
     </motion.div>
+    </>
   );
 }

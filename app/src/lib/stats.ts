@@ -1,5 +1,5 @@
 import type { Dataset, MonthlyList, Track } from "../data/types";
-import { linkedArtistsFor } from "./relatedProjects";
+import { bandMembersFor, linkedArtistFor } from "./relatedProjects";
 import { isKnownProducer } from "./knownProducers";
 import { genresForArtists } from "./artistGenres";
 import { isDistinctRecording } from "./trackDisambiguation";
@@ -98,18 +98,19 @@ export interface StatsOptions {
   startMonth?: string;
   endMonth?: string;
   /**
-   * When true (default false), a track credited to a project in
-   * LINKED_ARTISTS (src/lib/relatedProjects.ts) also credits that project's
-   * linked person name, IN ADDITION TO the project's own name - e.g. a
-   * "Mount Eerie" track keeps crediting "Mount Eerie" and also credits "Phil
-   * Elverum". Unlike the build-time ARTIST_ALIASES/SPOTIFY_MISSPELLINGS
-   * tables baked into scoringArtists (which replace a name outright), this
-   * ADDS an extra scoringArtist rather than replacing anything - so turning
-   * it on can only ever grow a track's scoringArtists list, never shrink or
-   * rename it. A judgment call the viewer opts into via the "Show linked
-   * artists" checkbox, not a certainty applied unconditionally.
+   * When true (default false), a project name in LINKED_ARTISTS
+   * (src/lib/relatedProjects.ts) is replaced by its person's name - e.g. a
+   * "Mount Eerie" track credits "Phil Elverum" instead. "Show linked
+   * artists" checkbox.
    */
   showLinkedArtists?: boolean;
+  /**
+   * When true (default false), a band in BAND_MEMBERS
+   * (src/lib/relatedProjects.ts) also credits its key member, alongside the
+   * band - e.g. a "Deftones" track credits both "Deftones" and "Chino
+   * Moreno". "Show band members" checkbox.
+   */
+  showBandMembers?: boolean;
   /**
    * When false (default - "show producers" checkbox OFF), credited names in
    * KNOWN_PRODUCERS (src/lib/knownProducers.ts) are dropped from
@@ -324,6 +325,22 @@ function dedupeToBestOccurrence<T extends Track & { month: string }>(
   });
 }
 
+/**
+ * Applies the opt-in identity checkboxes to a track's scoring artists:
+ * linked artists merge a project into its person, then band members add the
+ * band's key member alongside the band. Duplicates collapse, so a track never
+ * credits the same name twice.
+ */
+function applyOptionalIdentities(names: string[], options?: StatsOptions): string[] {
+  const result = new Set(options?.showLinkedArtists ? names.map(linkedArtistFor) : names);
+  if (options?.showBandMembers) {
+    for (const name of Array.from(result)) {
+      for (const member of bandMembersFor(name)) result.add(member);
+    }
+  }
+  return Array.from(result);
+}
+
 /** Sort key helper: "YYYY-MM" strings sort correctly as plain strings already. */
 export function sortedMonths(dataset: Dataset, person?: string, options?: StatsOptions): string[] {
   const months = new Set<string>();
@@ -378,13 +395,7 @@ export function allTracks(
       )
         continue;
       let scoringArtists = track.scoringArtists;
-      if (options?.showLinkedArtists) {
-        const withLinks = new Set(scoringArtists);
-        for (const a of scoringArtists) {
-          for (const linked of linkedArtistsFor(a)) withLinks.add(linked);
-        }
-        scoringArtists = Array.from(withLinks);
-      }
+      scoringArtists = applyOptionalIdentities(scoringArtists, options);
       if (!options?.showProducers) {
         scoringArtists = scoringArtists.filter((a) => !isKnownProducer(a));
       }
@@ -1520,13 +1531,7 @@ export function songsByPresence(
       let entry = byKey.get(key);
       if (!entry) {
         let scoringArtists = track.scoringArtists;
-        if (options?.showLinkedArtists) {
-          const withLinks = new Set(scoringArtists);
-          for (const a of scoringArtists) {
-            for (const linked of linkedArtistsFor(a)) withLinks.add(linked);
-          }
-          scoringArtists = Array.from(withLinks);
-        }
+        scoringArtists = applyOptionalIdentities(scoringArtists, options);
         if (!options?.showProducers) {
           scoringArtists = scoringArtists.filter((a) => !isKnownProducer(a));
         }

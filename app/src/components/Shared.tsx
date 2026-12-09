@@ -172,7 +172,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
   // itself) - but never with the identity toggles (that's keyed by raw
   // trackKey) - those only change WHO gets credited on a qualifying song,
   // resolved the same way allTracks does, honoring showLinkedArtists/
-  // showProducers/showDuos from the shared options row.
+  // showBandMembers/showProducers/showDuos from the shared options row.
   const songOptions: StatsOptions = useMemo(
     () => ({
       ...scoringOptions,

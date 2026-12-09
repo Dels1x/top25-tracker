@@ -70,13 +70,11 @@ export const SPOTIFY_MISSPELLINGS: Record<string, string> = {
  * different projects" argument either way) - e.g. Milo -> R.A.P. Ferreira.
  *
  * A softer case - the same person's music released under a genuinely
- * different PROJECT name (Mount Eerie / The Microphones), or different
- * entities with overlapping membership (Team Sleep / Deftones) - is a
- * judgment call instead, and lives in the OPT-IN `LINKED_ARTISTS` table in
+ * different PROJECT name (Mount Eerie / The Microphones), or a band's key
+ * member (Chino Moreno / Deftones) - is a judgment call instead, and lives in
+ * the OPT-IN `LINKED_ARTISTS` / `BAND_MEMBERS` tables in
  * `src/lib/relatedProjects.ts`, applied at runtime behind the "Show linked
- * artists" checkbox rather than forced here - and unlike this table, it ADDS
- * the linked person's name alongside the original project credit rather than
- * replacing it.
+ * artists" / "Show band members" checkboxes rather than forced here.
  */
 export const ARTIST_ALIASES: Record<string, string> = {
   Milo: "R.A.P. Ferreira",

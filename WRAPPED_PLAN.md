@@ -12,7 +12,8 @@ Not built: "vs last year" for genres (artists only), biggest rank swing, the Top
 nod, and the auto-generated Top 100 (deferred — needs a new ranking-input UI).
 
 Decided: "shared with" = this person's 2026 picks that the friend had at ANY point, not
-only in 2026.
+only in 2026. Linked artists ON (Mount Eerie/The Microphones count as Phil Elverum),
+band members OFF, producers and duos OFF.
 
 The rest of this file is the original plan, kept for reference.
 
