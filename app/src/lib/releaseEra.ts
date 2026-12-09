@@ -70,6 +70,16 @@ export function halfDecadeBucketForTrack(releaseDate: string | null): string {
 }
 
 /**
+ * Release month (1-12) from a raw releaseDate, or null when the date is
+ * missing or only has year precision ("YYYY").
+ */
+export function releaseMonth(releaseDate: string | null): number | null {
+  if (!releaseDate || releaseYear(releaseDate) === null) return null;
+  const month = Number(releaseDate.split("-")[1]);
+  return month >= 1 && month <= 12 ? month : null;
+}
+
+/**
  * Formats a track's raw Spotify releaseDate for display - handles the three
  * precisions Spotify's API actually returns (full "YYYY-MM-DD", "YYYY-MM",
  * or just "YYYY" for an older/less-precisely-catalogued release) rather than

@@ -847,6 +847,26 @@ There is no test runner configured yet.
   since this whole panel's row set swaps out completely every time the scrubber moves to a different
   month anyway, so there's no "same artist stays the same color across renders" property worth
   preserving here the way there is for Leaderboard/Timeline's persistent per-artist colors.
+- **`app/src/components/Wrapped.tsx`** + **`app/src/lib/wrappedStats.ts`** — the hidden
+  year-end recap ("Top 25 Wrapped"), reached only at `/#/wrapped` (person picker) or
+  `/#/wrapped/<person>`; not a `View`, not linked from `Layout`. `App.tsx` checks the hash
+  before rendering `Layout` and listens for `hashchange`. A hash route rather than a
+  `/wrapped` path so it works on any static host with no server-side fallback. Full-screen
+  Spotify-Wrapped-style story: auto-advancing slides (per-slide `duration`, progress bar
+  driven by a ref + `requestAnimationFrame`, not React state, so slides don't re-render
+  every frame), tap right/left to navigate, hold or Space to pause, arrow keys. Always
+  dark and ignores the site theme; every text class sets its own `color` because
+  `index.css` colors `h1`-`h3`/`p` directly. The year is `WRAPPED_YEAR` in
+  `wrappedStats.ts`. Scoring options are fixed (`showLinkedArtists` OFF so "Phil Elverum"
+  doesn't duplicate "Mount Eerie" in the top lists; producers/duos off; repeats counted
+  once), not taken from the main site's toggles. Cross-person stats: "shared with X" =
+  this person's year picks that X had at ANY point (owner's decision); "who called it
+  first" only counts a lead when the other person's data already existed that month
+  (hryash's data starts 2024-11, so earlier months would otherwise count as automatic
+  wins for the other two). Cover art comes from Spotify's public oEmbed endpoint
+  (`app/src/lib/useCoverArt.ts`, cached per track ID), since the CSV has no image URLs. A
+  failed lookup shows a first-letter placeholder; `spotify:local:` tracks always do. The
+  plan and remaining ideas are in `WRAPPED_PLAN.md` at the repo root.
 - **`app/src/components/PresenceFilter.tsx`** + **`app/src/lib/usePresenceFilter.ts`** — the Shared
   tab's 3 per-person required/any/excluded cycle buttons; see the `Shared` entry above for the full
   behavior. `usePresenceFilter(people)` owns the persisted `{ [person]: PresenceRequirement }` record

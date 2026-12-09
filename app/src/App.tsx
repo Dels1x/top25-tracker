@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import rawData from "./data/data.json";
 import type { Dataset } from "./data/types";
 import { Layout } from "./components/Layout";
@@ -9,11 +10,34 @@ import { Shared } from "./components/Shared";
 import { Compare } from "./components/Compare";
 import { Top25Fight } from "./components/Top25Fight";
 import { GuessTheSong } from "./components/GuessTheSong";
+import { Wrapped } from "./components/Wrapped";
 import { ToggleCheckbox } from "./components/ToggleCheckbox";
 import { usePersistedState } from "./lib/usePersistedState";
 import type { StatsOptions } from "./lib/stats";
 
 const dataset = rawData as Dataset;
+
+/**
+ * "#/wrapped" (optionally "#/wrapped/<person>") is a hidden, URL-only route
+ * for the yearly recap - not one of the Views below and not linked from
+ * Layout's nav. A hash route rather than a "/wrapped" path so it works on any
+ * static host without a server-side fallback to index.html.
+ */
+function wrappedRoute(hash: string): { active: boolean; person: string | null } {
+  const match = hash.match(/^#\/wrapped(?:\/([^/]*))?\/?$/);
+  if (!match) return { active: false, person: null };
+  return { active: true, person: match[1] ? decodeURIComponent(match[1]) : null };
+}
+
+function useLocationHash(): string {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  return hash;
+}
 
 // "genres"/"genreTimeline" used to be their own views (GenreLeaderboard/
 // GenreTimeline) - merged into Leaderboard/Timeline's own Artists/Genres
@@ -51,6 +75,8 @@ const VALID_VIEWS: View[] = [
 const NO_TOGGLES_VIEWS: View[] = ["replay", "fight", "guess"];
 
 function App() {
+  const wrapped = wrappedRoute(useLocationHash());
+
   const [person, setPerson] = usePersistedState("top25tracker:person", dataset.people[0]);
   const [view, setView] = usePersistedState<View>("top25tracker:view", "leaderboard");
   const [includeDuplicates, setIncludeDuplicates] = usePersistedState(
@@ -71,6 +97,10 @@ function App() {
   // build used a different View id) - fall back rather than render garbage.
   const activePerson = dataset.people.includes(person) ? person : dataset.people[0];
   const activeView = VALID_VIEWS.includes(view) ? view : "leaderboard";
+
+  if (wrapped.active) {
+    return <Wrapped dataset={dataset} person={wrapped.person} />;
+  }
 
   const scoringOptions: StatsOptions = {
     includeDuplicates,

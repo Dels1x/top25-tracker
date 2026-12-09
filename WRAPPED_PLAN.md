@@ -1,7 +1,20 @@
 # "Top25 Wrapped" — 2026 year-end feature plan
 
-Status: **not started**. Revisit around 2026-12-31 once the year's data is complete.
-This file is a planning note, not implemented code — nothing below exists yet.
+Status: **v1 built** (2026-12-09), at `/#/wrapped` (hidden, not in the nav) — code in
+`app/src/lib/wrappedStats.ts` and `app/src/components/Wrapped.tsx`. Numbers update by
+themselves once December's CSVs land.
+
+Built: top/discovery/album/genre/subgenre/decade stats, #1 hall of fame, favorite song per
+release month, adventurous vs. loyal month, longest streak, one-month wonder, shared with
+each friend + with everyone, who called it first, taste overlap %, summary card.
+
+Not built: "vs last year" for genres (artists only), biggest rank swing, the Top25Fight
+nod, and the auto-generated Top 100 (deferred — needs a new ranking-input UI).
+
+Decided: "shared with" = this person's 2026 picks that the friend had at ANY point, not
+only in 2026.
+
+The rest of this file is the original plan, kept for reference.
 
 ## Concept
 

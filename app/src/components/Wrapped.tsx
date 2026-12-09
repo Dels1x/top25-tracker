@@ -1,0 +1,1101 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { animate, AnimatePresence, motion, MotionConfig } from "framer-motion";
+import type { Dataset } from "../data/types";
+import {
+  buildWrappedData,
+  monthLabel,
+  monthName,
+  WRAPPED_YEAR,
+  type RankedEntry,
+  type SongRef,
+  type WrappedData,
+} from "../lib/wrappedStats";
+import { fetchCover, useCoverArt } from "../lib/useCoverArt";
+import styles from "./Wrapped.module.css";
+
+interface WrappedProps {
+  dataset: Dataset;
+  /** Person from the URL hash, or null to show the picker. */
+  person: string | null;
+}
+
+function wrappedHash(person?: string): string {
+  return person ? `#/wrapped/${encodeURIComponent(person)}` : "#/wrapped";
+}
+
+export function Wrapped({ dataset, person }: WrappedProps) {
+  const valid = person && dataset.people.includes(person) ? person : null;
+  return (
+    <MotionConfig reducedMotion="user">
+      {valid ? (
+        <WrappedShow key={valid} dataset={dataset} person={valid} />
+      ) : (
+        <PersonPicker people={dataset.people} />
+      )}
+    </MotionConfig>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Themes and background
+
+type Theme = readonly [primary: string, secondary: string, base: string];
+
+const THEMES = {
+  violet: ["#8b3dff", "#ff2fb4", "#140829"],
+  sunset: ["#ff6b35", "#ffc53d", "#2a0b0e"],
+  ocean: ["#1fb6ff", "#4d5bff", "#06142e"],
+  lime: ["#1ed760", "#c6ff3d", "#06200f"],
+  rose: ["#ff4d8d", "#ff9e6d", "#2b0717"],
+  mint: ["#2ff5c0", "#3d7bff", "#05211f"],
+  gold: ["#ffcf3d", "#ff7a3d", "#231505"],
+} satisfies Record<string, Theme>;
+
+function Backdrop({ theme }: { theme: Theme }) {
+  const [primary, secondary, base] = theme;
+  return (
+    <motion.div
+      className={styles.backdrop}
+      animate={{ backgroundColor: base }}
+      transition={{ duration: 0.8 }}
+      aria-hidden="true"
+    >
+      <motion.div
+        className={styles.blob}
+        style={{ top: "-15%", left: "-20%" }}
+        animate={{ backgroundColor: primary, x: [0, 60, -20, 0], y: [0, 40, 80, 0], scale: [1, 1.15, 0.95, 1] }}
+        transition={{
+          backgroundColor: { duration: 0.8 },
+          default: { duration: 18, repeat: Infinity, ease: "easeInOut" },
+        }}
+      />
+      <motion.div
+        className={styles.blob}
+        style={{ bottom: "-20%", right: "-25%" }}
+        animate={{ backgroundColor: secondary, x: [0, -50, 30, 0], y: [0, -60, -20, 0], scale: [1, 0.9, 1.2, 1] }}
+        transition={{
+          backgroundColor: { duration: 0.8 },
+          default: { duration: 22, repeat: Infinity, ease: "easeInOut" },
+        }}
+      />
+      <div className={styles.grain} />
+    </motion.div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Person picker
+
+function PersonPicker({ people }: { people: string[] }) {
+  return (
+    <div className={styles.stage}>
+      <Backdrop theme={THEMES.violet} />
+      <div className={styles.pickerScreen}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className={styles.pickerCard}
+        >
+          <div className={styles.eyebrow}>{WRAPPED_YEAR}</div>
+          <h1 className={styles.pickerTitle}>Top 25 Wrapped</h1>
+          <p className={styles.lead}>Whose year are we opening?</p>
+          <div className={styles.pickerButtons}>
+            {people.map((p, i) => (
+              <motion.a
+                key={p}
+                href={wrappedHash(p)}
+                className={styles.pickerButton}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.2 + i * 0.1 }}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                {p}
+              </motion.a>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Slideshow engine
+
+interface SlideProps {
+  data: WrappedData;
+  theme: Theme;
+}
+
+interface SlideDef {
+  id: string;
+  theme: Theme;
+  /** Auto-advance after this many ms; 0 = stay until the viewer moves on. */
+  duration: number;
+  render: (props: SlideProps) => ReactNode;
+}
+
+const HOLD_TO_PAUSE_MS = 250;
+
+function isControl(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest("button, a") !== null;
+}
+
+function collectCoverIds(data: WrappedData): string[] {
+  const ids = [
+    data.firstPick?.spotifyId,
+    data.lastPick?.spotifyId,
+    data.oldestSong?.spotifyId,
+    data.longestStreak?.coverId,
+    data.oneMonthWonder?.coverId,
+    ...data.topArtists.map((a) => a.coverId),
+    ...data.discoveries.map((a) => a.coverId),
+    ...data.topAlbums.map((a) => a.coverId),
+    ...data.hallOfFame.map((s) => s.spotifyId),
+    ...data.releaseMonthFavorites.map((r) => r.song?.spotifyId),
+    ...data.sharedWithFriends.flatMap((s) => s.examples.map((e) => e.spotifyId)),
+    ...data.sharedWithEveryone.examples.map((e) => e.spotifyId),
+  ];
+  return Array.from(new Set(ids.filter((id): id is string => !!id)));
+}
+
+function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) {
+  const data = useMemo(() => buildWrappedData(dataset, person), [dataset, person]);
+  const slides = useMemo(() => buildSlides(data), [data]);
+
+  useEffect(() => {
+    for (const id of collectCoverIds(data)) void fetchCover(id);
+  }, [data]);
+
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const elapsed = useRef(0);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const holdStart = useRef<number | null>(null);
+
+  const slide = slides[index];
+  const isLast = index === slides.length - 1;
+
+  const goTo = useCallback(
+    (target: number) => {
+      const clamped = Math.max(0, Math.min(slides.length - 1, target));
+      if (clamped === index) return;
+      elapsed.current = 0;
+      setDirection(clamped > index ? 1 : -1);
+      setIndex(clamped);
+    },
+    [index, slides.length]
+  );
+  const next = useCallback(() => goTo(index + 1), [goTo, index]);
+  const prev = useCallback(() => goTo(index - 1), [goTo, index]);
+
+  // Drives the current progress segment and auto-advance without re-rendering
+  // the slide on every frame.
+  useEffect(() => {
+    const fill = fillRef.current;
+    if (!fill) return;
+    if (!slide.duration) {
+      fill.style.width = "100%";
+      return;
+    }
+    fill.style.width = `${Math.min(1, elapsed.current / slide.duration) * 100}%`;
+    if (paused || held) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      elapsed.current += now - last;
+      last = now;
+      const progress = elapsed.current / slide.duration;
+      fill.style.width = `${Math.min(1, progress) * 100}%`;
+      if (progress >= 1) next();
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [index, slide.duration, paused, held, next]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "ArrowRight") next();
+      else if (e.key === "ArrowLeft") prev();
+      else if (e.key === " " && !isControl(e.target)) {
+        e.preventDefault();
+        setPaused((p) => !p);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, prev]);
+
+  function onPointerDown(e: React.PointerEvent) {
+    if (isControl(e.target)) return;
+    holdStart.current = performance.now();
+    setHeld(true);
+  }
+  function onPointerUp(e: React.PointerEvent) {
+    if (holdStart.current === null) return;
+    const holdMs = performance.now() - holdStart.current;
+    holdStart.current = null;
+    setHeld(false);
+    if (holdMs > HOLD_TO_PAUSE_MS) return;
+    if (e.clientX < window.innerWidth * 0.3) prev();
+    else next();
+  }
+  function cancelHold() {
+    holdStart.current = null;
+    setHeld(false);
+  }
+
+  return (
+    <div
+      className={styles.stage}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={cancelHold}
+      onPointerLeave={cancelHold}
+    >
+      <Backdrop theme={slide.theme} />
+
+      <div className={styles.progressRow}>
+        {slides.map((s, i) => (
+          <div key={s.id} className={styles.progressTrack}>
+            {i < index && <div className={styles.progressFill} style={{ width: "100%" }} />}
+            {i === index && <div ref={fillRef} className={styles.progressFill} />}
+          </div>
+        ))}
+      </div>
+
+      <AnimatePresence mode="wait" custom={direction}>
+        <motion.div
+          key={slide.id}
+          initial={{ opacity: 0, x: direction * 60, filter: "blur(8px)" }}
+          animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, x: direction * -60, filter: "blur(8px)" }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className={styles.slideWrap}
+        >
+          {slide.render({ data, theme: slide.theme })}
+        </motion.div>
+      </AnimatePresence>
+
+      <div className={styles.navRow}>
+        <button type="button" className={styles.navButton} onClick={prev} disabled={index === 0}>
+          Back
+        </button>
+        {slide.duration > 0 && (
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+          >
+            {paused ? "Play" : "Pause"}
+          </button>
+        )}
+        {isLast ? (
+          <>
+            <button type="button" className={styles.navButton} onClick={() => goTo(0)}>
+              Start over
+            </button>
+            <a className={styles.navButton} href={wrappedHash()}>
+              Someone else
+            </a>
+          </>
+        ) : (
+          <button type="button" className={styles.navButton} onClick={next}>
+            Next
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function buildSlides(data: WrappedData): SlideDef[] {
+  const s: SlideDef[] = [];
+  const add = (id: string, theme: Theme, duration: number, render: SlideDef["render"]) =>
+    s.push({ id, theme, duration, render });
+
+  add("intro", THEMES.violet, 6000, IntroSlide);
+  add("totals", THEMES.ocean, 8000, TotalsSlide);
+  if (data.firstPick) add("bookends", THEMES.sunset, 8000, BookendsSlide);
+  if (data.topArtists.length > 0) add("topArtist", THEMES.gold, 9000, TopArtistSlide);
+  if (data.topArtists.length > 1) add("topArtists", THEMES.rose, 13000, TopArtistsSlide);
+  if (data.discoveries.length > 0) add("discoveries", THEMES.lime, 13000, DiscoveriesSlide);
+  if (data.topAlbums.length > 0) add("albums", THEMES.ocean, 13000, AlbumsSlide);
+  if (data.topGenres.length > 0) add("genres", THEMES.violet, 9000, GenresSlide);
+  if (data.topSubgenres.length > 0) add("subgenres", THEMES.mint, 11000, SubgenresSlide);
+  if (data.decades.length > 0) add("eras", THEMES.sunset, 11000, ErasSlide);
+  if (data.releaseMonthFavorites.some((r) => r.song)) add("releaseMonths", THEMES.rose, 15000, ReleaseMonthsSlide);
+  if (data.hallOfFame.length > 0) add("hallOfFame", THEMES.gold, 15000, HallOfFameSlide);
+  if (data.discoveryMonth) add("months", THEMES.mint, 8000, MonthsSlide);
+  if (data.longestStreak && data.longestStreak.length > 1) add("streak", THEMES.lime, 8000, StreakSlide);
+  if (data.oneMonthWonder) add("wonder", THEMES.violet, 8000, WonderSlide);
+  if (data.friends.length > 0) add("sharedWith", THEMES.ocean, 12000, SharedWithSlide);
+  if (data.sharedWithEveryone.count > 0) add("sharedAll", THEMES.gold, 11000, SharedAllSlide);
+  if (data.calledFirst.length > 0 || data.putOnBy.length > 0) add("calledFirst", THEMES.rose, 12000, CalledFirstSlide);
+  if (data.overlap.length > 0) add("overlap", THEMES.mint, 10000, OverlapSlide);
+  add("time", THEMES.sunset, 8000, ListeningTimeSlide);
+  add("summary", THEMES.violet, 0, SummarySlide);
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// Building blocks
+
+type CountFormat = "int" | "percent";
+
+function CountUp({ value, format = "int", delay = 0.2 }: { value: number; format?: CountFormat; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const render = (v: number) => (format === "percent" ? `${Math.round(v)}%` : Math.round(v).toLocaleString());
+    const controls = animate(0, value, {
+      duration: 1.4,
+      delay,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => {
+        if (ref.current) ref.current.textContent = render(v);
+      },
+    });
+    return () => controls.stop();
+  }, [value, format, delay]);
+  return <span ref={ref}>{format === "percent" ? "0%" : "0"}</span>;
+}
+
+/** `size` in px, or omit it to size the cover from `className` instead. */
+function Cover({
+  id,
+  size,
+  label,
+  rounded,
+  className = "",
+}: {
+  id: string | null;
+  size?: number;
+  label: string;
+  rounded?: boolean;
+  className?: string;
+}) {
+  const url = useCoverArt(id);
+  return (
+    <div
+      className={`${styles.cover} ${rounded ? styles.coverRound : ""} ${className}`}
+      style={size ? { width: size, height: size, fontSize: size * 0.4 } : undefined}
+      aria-hidden="true"
+    >
+      <span>{label.trim().charAt(0).toUpperCase()}</span>
+      {url && (
+        <motion.img
+          src={url}
+          alt=""
+          initial={{ opacity: 0, scale: 1.08 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Shell({ eyebrow, title, children }: { eyebrow: string; title?: ReactNode; children: ReactNode }) {
+  return (
+    <div className={styles.slide}>
+      <motion.div
+        className={styles.eyebrow}
+        initial={{ opacity: 0, letterSpacing: "0.6em" }}
+        animate={{ opacity: 1, letterSpacing: "0.25em" }}
+        transition={{ duration: 0.7 }}
+      >
+        {eyebrow}
+      </motion.div>
+      {title && (
+        <motion.h2
+          className={styles.heading}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          {title}
+        </motion.h2>
+      )}
+      {children}
+    </div>
+  );
+}
+
+function Reveal({ delay = 0, children, className }: { delay?: number; children: ReactNode; className?: string }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function BigName({ children, delay = 0.2 }: { children: ReactNode; delay?: number }) {
+  return (
+    <motion.div
+      className={styles.bigName}
+      initial={{ opacity: 0, scale: 0.6, rotate: -4 }}
+      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      transition={{ type: "spring", stiffness: 160, damping: 14, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function plural(n: number, word: string): string {
+  return `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
+}
+
+function ListRow({
+  i,
+  name,
+  sub,
+  coverId,
+  value,
+  barShare,
+  accent,
+  badge,
+}: {
+  i: number;
+  name: string;
+  sub?: string;
+  coverId?: string | null;
+  value?: ReactNode;
+  barShare?: number;
+  accent: string;
+  badge?: ReactNode;
+}) {
+  return (
+    <motion.li
+      className={styles.row}
+      initial={{ opacity: 0, x: -40 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.45, delay: 0.25 + i * 0.09, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <span className={styles.rowNum}>{i + 1}</span>
+      {coverId !== undefined && <Cover id={coverId} label={name} className={styles.rowCover} />}
+      <div className={styles.rowBody}>
+        <div className={styles.rowName}>
+          {name} {badge}
+        </div>
+        {sub && <div className={styles.rowSub}>{sub}</div>}
+        {barShare !== undefined && (
+          <div className={styles.barTrack}>
+            <motion.div
+              className={styles.barFill}
+              style={{ background: accent }}
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.max(barShare, 0.03) * 100}%` }}
+              transition={{ duration: 0.9, delay: 0.4 + i * 0.09, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </div>
+        )}
+      </div>
+      {value !== undefined && <span className={styles.rowValue}>{value}</span>}
+    </motion.li>
+  );
+}
+
+function SongList({ songs, accent, showMonth }: { songs: SongRef[]; accent: string; showMonth?: boolean }) {
+  return (
+    <ol className={styles.list}>
+      {songs.map((song, i) => (
+        <ListRow
+          key={`${song.month}-${song.title}`}
+          i={i}
+          name={song.title}
+          sub={showMonth ? `${song.artists} · ${monthLabel(song.month, "short")}` : song.artists}
+          coverId={song.spotifyId}
+          accent={accent}
+        />
+      ))}
+    </ol>
+  );
+}
+
+function rankedRows(entries: RankedEntry[], accent: string, unit: string, withCovers: boolean) {
+  const max = entries[0]?.count ?? 1;
+  return (
+    <ol className={styles.list}>
+      {entries.map((e, i) => (
+        <ListRow
+          key={e.name}
+          i={i}
+          name={e.name}
+          coverId={withCovers ? e.coverId : undefined}
+          value={e.count}
+          barShare={e.count / max}
+          accent={accent}
+        />
+      ))}
+      <li className={styles.listUnit}>{unit}</li>
+    </ol>
+  );
+}
+
+function formatHours(ms: number): { hours: number; minutes: number } {
+  const totalMinutes = Math.round(ms / 60000);
+  return { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 };
+}
+
+// ---------------------------------------------------------------------------
+// Slides
+
+function IntroSlide({ data }: SlideProps) {
+  const digits = String(WRAPPED_YEAR).split("");
+  return (
+    <div className={styles.slide}>
+      <div className={styles.introYear} aria-label={String(WRAPPED_YEAR)}>
+        {digits.map((d, i) => (
+          <motion.span
+            key={i}
+            initial={{ opacity: 0, y: 80, rotateX: -90 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ type: "spring", stiffness: 120, damping: 12, delay: 0.15 + i * 0.12 }}
+          >
+            {d}
+          </motion.span>
+        ))}
+      </div>
+      <Reveal delay={0.8}>
+        <h1 className={styles.introTitle}>{data.person}, this was your year in top 25s</h1>
+      </Reveal>
+      <Reveal delay={1.2}>
+        <p className={styles.lead}>Tap the right side to skip ahead, the left to go back, hold to pause.</p>
+      </Reveal>
+    </div>
+  );
+}
+
+function TotalsSlide({ data }: SlideProps) {
+  const { hours } = formatHours(data.totalListeningMs);
+  return (
+    <Shell eyebrow="THE BIG PICTURE">
+      <div className={styles.hugeNumber}>
+        <CountUp value={data.totalSongs} />
+      </div>
+      <Reveal delay={0.4}>
+        <p className={styles.lead}>
+          songs made your top 25 across {plural(data.monthsActive, "month")}
+        </p>
+      </Reveal>
+      <Reveal delay={0.7} className={styles.tileGrid}>
+        <div className={styles.tile}>
+          <div className={styles.tileValue}>
+            <CountUp value={data.uniqueArtists} delay={0.8} />
+          </div>
+          <div className={styles.tileLabel}>artists</div>
+        </div>
+        <div className={styles.tile}>
+          <div className={styles.tileValue}>
+            <CountUp value={data.uniqueAlbums} delay={0.9} />
+          </div>
+          <div className={styles.tileLabel}>albums</div>
+        </div>
+        <div className={styles.tile}>
+          <div className={styles.tileValue}>
+            <CountUp value={hours} delay={1} />
+          </div>
+          <div className={styles.tileLabel}>hours of music</div>
+        </div>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function BookendsSlide({ data }: SlideProps) {
+  const first = data.firstPick!;
+  const last = data.lastPick;
+  return (
+    <Shell eyebrow="FIRST AND LATEST" title="How your year opened, and where it is now">
+      <div className={styles.bookends}>
+        <Reveal delay={0.3} className={styles.bookend}>
+          <Cover id={first.spotifyId} size={120} label={first.title} />
+          <div className={styles.bookendLabel}>{monthLabel(first.month)} #1</div>
+          <div className={styles.songTitle}>{first.title}</div>
+          <div className={styles.songArtist}>{first.artists}</div>
+        </Reveal>
+        {last && last.month !== first.month && (
+          <Reveal delay={0.7} className={styles.bookend}>
+            <Cover id={last.spotifyId} size={120} label={last.title} />
+            <div className={styles.bookendLabel}>{monthLabel(last.month)} #1</div>
+            <div className={styles.songTitle}>{last.title}</div>
+            <div className={styles.songArtist}>{last.artists}</div>
+          </Reveal>
+        )}
+      </div>
+    </Shell>
+  );
+}
+
+function TopArtistSlide({ data }: SlideProps) {
+  const top = data.topArtists[0];
+  const others = data.topArtistFriendCounts;
+  const nobodyElse = others.length > 0 && others.every((o) => o.count === 0);
+  return (
+    <Shell eyebrow="YOUR #1 ARTIST">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.5, rotate: -8 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 140, damping: 13, delay: 0.15 }}
+        className={styles.heroCover}
+      >
+        <Cover id={top.coverId} size={180} label={top.name} />
+      </motion.div>
+      <BigName delay={0.45}>{top.name}</BigName>
+      <Reveal delay={0.75}>
+        <p className={styles.lead}>
+          <CountUp value={top.count} delay={0.8} /> songs this year
+          {top.lastYearRank === null ? `, up from zero in ${WRAPPED_YEAR - 1}` : ""}
+        </p>
+      </Reveal>
+      {others.length > 0 && (
+        <Reveal delay={1.1}>
+          <p className={styles.note}>
+            {nobodyElse
+              ? `Neither ${others.map((o) => o.person).join(" nor ")} picked them once this year. All yours.`
+              : others.map((o) => `${o.person}: ${plural(o.count, "song")}`).join(" · ")}
+          </p>
+        </Reveal>
+      )}
+    </Shell>
+  );
+}
+
+function Movement({ rank, lastYearRank }: { rank: number; lastYearRank: number | null }) {
+  if (lastYearRank === null) return <span className={`${styles.badge} ${styles.badgeNew}`}>NEW</span>;
+  const delta = lastYearRank - rank;
+  if (delta === 0) return <span className={styles.badge}>=</span>;
+  return (
+    <span className={`${styles.badge} ${delta > 0 ? styles.badgeUp : styles.badgeDown}`}>
+      {delta > 0 ? `▲${delta}` : `▼${-delta}`}
+    </span>
+  );
+}
+
+function TopArtistsSlide({ data, theme }: SlideProps) {
+  const max = data.topArtists[0].count;
+  return (
+    <Shell eyebrow="TOP 10 ARTISTS" title="Who you couldn't stop picking">
+      <ol className={styles.list}>
+        {data.topArtists.map((a, i) => (
+          <ListRow
+            key={a.name}
+            i={i}
+            name={a.name}
+            coverId={a.coverId}
+            value={a.count}
+            barShare={a.count / max}
+            accent={theme[0]}
+            badge={<Movement rank={i + 1} lastYearRank={a.lastYearRank} />}
+          />
+        ))}
+        <li className={styles.listUnit}>songs · arrows compare with your {WRAPPED_YEAR - 1} ranking</li>
+      </ol>
+    </Shell>
+  );
+}
+
+function DiscoveriesSlide({ data, theme }: SlideProps) {
+  const max = Math.max(...data.discoveries.map((d) => d.count));
+  return (
+    <Shell eyebrow="DISCOVERIES OF THE YEAR" title="Artists who arrived this year">
+      <ol className={styles.list}>
+        {data.discoveries.map((d, i) => (
+          <ListRow
+            key={d.name}
+            i={i}
+            name={d.name}
+            sub={d.priorCount === 0 ? "brand new to you" : `only ${plural(d.priorCount, "song")} before ${WRAPPED_YEAR}`}
+            coverId={d.coverId}
+            value={d.count}
+            barShare={d.count / max}
+            accent={theme[0]}
+          />
+        ))}
+        <li className={styles.listUnit}>songs this year</li>
+      </ol>
+    </Shell>
+  );
+}
+
+function AlbumsSlide({ data, theme }: SlideProps) {
+  return (
+    <Shell eyebrow="TOP 10 ALBUMS" title="The records you kept coming back to">
+      {rankedRows(data.topAlbums, theme[0], "songs picked from each", true)}
+    </Shell>
+  );
+}
+
+function GenresSlide({ data, theme }: SlideProps) {
+  const top = data.topGenres[0];
+  return (
+    <Shell eyebrow="YOUR SOUND">
+      <BigName>{top.name}</BigName>
+      <Reveal delay={0.5}>
+        <p className={styles.lead}>
+          was in <CountUp value={Math.round((top.count / data.totalSongs) * 100)} format="percent" delay={0.6} /> of
+          your picks
+        </p>
+      </Reveal>
+      <Reveal delay={0.8} className={styles.fullWidth}>
+        {rankedRows(data.topGenres, theme[0], "songs per genre (a song can count toward several)", false)}
+      </Reveal>
+    </Shell>
+  );
+}
+
+function SubgenresSlide({ data, theme }: SlideProps) {
+  return (
+    <Shell eyebrow="TOP 10 SUBGENRES" title="Zooming in">
+      {rankedRows(data.topSubgenres, theme[0], "songs per subgenre", false)}
+    </Shell>
+  );
+}
+
+function ErasSlide({ data, theme }: SlideProps) {
+  const max = Math.max(...data.decades.map((d) => d.count));
+  return (
+    <Shell eyebrow="TIME TRAVEL" title="When your music was made">
+      <div className={styles.columns}>
+        {data.decades.map((d, i) => (
+          <div key={d.name} className={styles.column}>
+            <div className={styles.columnValue}>{d.count}</div>
+            <div className={styles.columnTrack}>
+              <motion.div
+                className={styles.columnFill}
+                style={{ background: theme[0] }}
+                initial={{ height: 0 }}
+                animate={{ height: d.count === 0 ? 0 : `${Math.max(d.count / max, 0.03) * 100}%` }}
+                transition={{ duration: 0.9, delay: 0.3 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </div>
+            <div className={styles.columnLabel}>{d.name}</div>
+          </div>
+        ))}
+      </div>
+      <Reveal delay={1} className={styles.tileGrid}>
+        {data.topReleaseYear && (
+          <div className={styles.tile}>
+            <div className={styles.tileValue}>{data.topReleaseYear.year}</div>
+            <div className={styles.tileLabel}>top release year ({data.topReleaseYear.count})</div>
+          </div>
+        )}
+        <div className={styles.tile}>
+          <div className={styles.tileValue}>
+            <CountUp value={data.freshShare * 100} format="percent" delay={1.1} />
+          </div>
+          <div className={styles.tileLabel}>released in {WRAPPED_YEAR}</div>
+        </div>
+      </Reveal>
+      {data.oldestSong && (
+        <Reveal delay={1.4}>
+          <p className={styles.note}>
+            Oldest pick: "{data.oldestSong.title}" by {data.oldestSong.artists}, from {data.oldestSong.year}
+          </p>
+        </Reveal>
+      )}
+    </Shell>
+  );
+}
+
+function ReleaseMonthsSlide({ data }: SlideProps) {
+  return (
+    <Shell eyebrow={`${WRAPPED_YEAR} IN NEW RELEASES`} title="Your favorite new song from each month">
+      <div className={styles.monthGrid}>
+        {data.releaseMonthFavorites.map((r, i) => (
+          <motion.div
+            key={r.month}
+            className={`${styles.monthCard} ${r.song ? "" : styles.monthCardEmpty}`}
+            initial={{ opacity: 0, rotateY: 90 }}
+            animate={{ opacity: 1, rotateY: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 + i * 0.08 }}
+          >
+            {r.song && <Cover id={r.song.spotifyId} size={44} label={r.song.title} />}
+            <div className={styles.monthCardBody}>
+              <div className={styles.monthCardMonth}>{monthName(r.month).slice(0, 3)}</div>
+              <div className={styles.monthCardTitle}>{r.song ? r.song.title : "no pick"}</div>
+              {r.song && <div className={styles.monthCardArtist}>{r.song.artists}</div>}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+      <Reveal delay={1.4}>
+        <p className={styles.note}>Grouped by when the song came out, not when you picked it.</p>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function HallOfFameSlide({ data, theme }: SlideProps) {
+  return (
+    <Shell eyebrow="HALL OF FAME" title="Every song you put at #1">
+      <SongList songs={data.hallOfFame} accent={theme[0]} showMonth />
+    </Shell>
+  );
+}
+
+function MonthsSlide({ data }: SlideProps) {
+  const disc = data.discoveryMonth!;
+  const loyal = data.loyalMonth;
+  return (
+    <Shell eyebrow="EXPLORER VS. LOYALIST">
+      <Reveal delay={0.2} className={styles.duel}>
+        <div className={styles.duelLabel}>Most adventurous</div>
+        <div className={styles.duelValue}>{monthLabel(disc.month)}</div>
+        <div className={styles.duelSub}>
+          <CountUp value={disc.count} delay={0.4} /> artists you'd never picked before
+        </div>
+      </Reveal>
+      {loyal && loyal.month !== disc.month && (
+        <Reveal delay={0.7} className={styles.duel}>
+          <div className={styles.duelLabel}>Most loyal</div>
+          <div className={styles.duelValue}>{monthLabel(loyal.month)}</div>
+          <div className={styles.duelSub}>
+            {loyal.count === 0 ? "not a single new artist" : `only ${plural(loyal.count, "new artist")}`}
+          </div>
+        </Reveal>
+      )}
+    </Shell>
+  );
+}
+
+function StreakSlide({ data }: SlideProps) {
+  const s = data.longestStreak!;
+  return (
+    <Shell eyebrow="LONGEST STREAK">
+      <Reveal delay={0.1}>
+        <Cover id={s.coverId} size={130} label={s.name} rounded />
+      </Reveal>
+      <BigName delay={0.35}>{s.name}</BigName>
+      <Reveal delay={0.6}>
+        <p className={styles.lead}>
+          in your top 25 for <CountUp value={s.length} delay={0.7} /> straight months
+        </p>
+      </Reveal>
+      <Reveal delay={0.9}>
+        <p className={styles.note}>
+          {monthLabel(s.start, "short")} – {monthLabel(s.end, "short")}
+        </p>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function WonderSlide({ data }: SlideProps) {
+  const w = data.oneMonthWonder!;
+  return (
+    <Shell eyebrow="ONE-MONTH WONDER">
+      <Reveal delay={0.1}>
+        <Cover id={w.coverId} size={130} label={w.name} rounded />
+      </Reveal>
+      <BigName delay={0.35}>{w.name}</BigName>
+      <Reveal delay={0.6}>
+        <p className={styles.lead}>
+          {plural(w.count, "song")} in {monthLabel(w.month)}, then never again this year
+        </p>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function SharedWithSlide({ data }: SlideProps) {
+  return (
+    <Shell eyebrow="TASTE IN COMMON" title="Your picks your friends also had">
+      <div className={styles.sharedGrid}>
+        {data.sharedWithFriends.map((f, i) => (
+          <Reveal key={f.person} delay={0.3 + i * 0.4} className={styles.sharedCard}>
+            <div className={styles.sharedCount}>
+              <CountUp value={f.count} delay={0.4 + i * 0.4} />
+            </div>
+            <div className={styles.sharedLabel}>songs shared with {f.person}</div>
+            <div className={styles.coverStrip}>
+              {f.examples.map((e) => (
+                <Cover key={`${e.month}-${e.title}`} id={e.spotifyId} size={40} label={e.title} />
+              ))}
+            </div>
+            {f.examples[0] && (
+              <div className={styles.sharedTop}>
+                Top one: "{f.examples[0].title}" by {f.examples[0].artists}
+              </div>
+            )}
+          </Reveal>
+        ))}
+      </div>
+      <Reveal delay={1.3}>
+        <p className={styles.note}>Your {WRAPPED_YEAR} picks that they had at any point, even years ago.</p>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function SharedAllSlide({ data, theme }: SlideProps) {
+  const all = data.sharedWithEveryone;
+  return (
+    <Shell
+      eyebrow="THE GROUP CHAT"
+      title={
+        <>
+          <CountUp value={all.count} /> of your picks made all {data.friends.length + 1} of your lists
+        </>
+      }
+    >
+      <SongList songs={all.examples} accent={theme[0]} />
+      <p className={styles.note}>Your highest-ranked of them, out of {plural(data.totalSongs, "pick")} this year.</p>
+    </Shell>
+  );
+}
+
+function CalledFirstSlide({ data }: SlideProps) {
+  const wins = data.calledFirst.slice(0, 4);
+  const losses = data.putOnBy.slice(0, 3);
+  return (
+    <Shell eyebrow="WHO CALLED IT FIRST">
+      <Reveal delay={0.2}>
+        <div className={styles.hugeNumber}>
+          <CountUp value={data.calledFirst.length} delay={0.3} />
+        </div>
+        <p className={styles.lead}>of this year's artists you picked before anyone else did</p>
+      </Reveal>
+      {wins.length > 0 && (
+        <Reveal delay={0.7} className={styles.factList}>
+          {wins.map((w) => (
+            <div key={w.artist} className={styles.fact}>
+              <strong>{w.artist}</strong>: you in {monthLabel(w.yourMonth, "short")},{" "}
+              {w.others.map((o) => `${o.person} in ${monthLabel(o.month, "short")}`).join(", ")}
+            </div>
+          ))}
+        </Reveal>
+      )}
+      {losses.length > 0 && (
+        <Reveal delay={1.2} className={styles.factList}>
+          <div className={styles.factHeading}>
+            And {plural(data.putOnBy.length, "artist")} your friends got to first, like
+          </div>
+          {losses.map((l) => (
+            <div key={l.artist} className={styles.fact}>
+              <strong>{l.artist}</strong>: {l.others.map((o) => `${o.person} in ${monthLabel(o.month, "short")}`).join(", ")}, you in{" "}
+              {monthLabel(l.yourMonth, "short")}
+            </div>
+          ))}
+        </Reveal>
+      )}
+    </Shell>
+  );
+}
+
+function OverlapSlide({ data, theme }: SlideProps) {
+  return (
+    <Shell eyebrow="TASTE MATCH" title="How much your artists overlap">
+      <div className={styles.fullWidth}>
+        {data.overlap.map((o, i) => (
+          <Reveal key={o.person} delay={0.3 + i * 0.4} className={styles.overlapRow}>
+            <div className={styles.overlapHead}>
+              <span>you + {o.person}</span>
+              <span className={styles.overlapPct}>
+                <CountUp value={o.percent} format="percent" delay={0.4 + i * 0.4} />
+              </span>
+            </div>
+            <div className={styles.barTrack}>
+              <motion.div
+                className={styles.barFill}
+                style={{ background: theme[0] }}
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.max(o.percent, 2)}%` }}
+                transition={{ duration: 1.2, delay: 0.4 + i * 0.4, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </div>
+            {o.sharedArtists.length > 0 && <div className={styles.rowSub}>both into {o.sharedArtists.join(", ")}</div>}
+          </Reveal>
+        ))}
+      </div>
+      <Reveal delay={1.4}>
+        <p className={styles.note}>Artists you both picked this year, out of all artists either of you picked.</p>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function ListeningTimeSlide({ data }: SlideProps) {
+  const { hours, minutes } = formatHours(data.totalListeningMs);
+  return (
+    <Shell eyebrow="TIME WELL SPENT">
+      <div className={styles.hugeNumber}>
+        <CountUp value={hours} />
+        <span className={styles.unit}>h</span> <CountUp value={minutes} delay={0.5} />
+        <span className={styles.unit}>m</span>
+      </div>
+      <Reveal delay={0.6}>
+        <p className={styles.lead}>to play every song in your {WRAPPED_YEAR} top 25s back to back, once each</p>
+      </Reveal>
+    </Shell>
+  );
+}
+
+function SummarySlide({ data }: SlideProps) {
+  const { hours } = formatHours(data.totalListeningMs);
+  return (
+    <motion.div
+      className={styles.summaryCard}
+      initial={{ opacity: 0, scale: 0.85, rotate: -3 }}
+      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      transition={{ type: "spring", stiffness: 120, damping: 14 }}
+    >
+      <div className={styles.summaryHead}>
+        <Cover id={data.topArtists[0]?.coverId ?? null} size={96} label={data.topArtists[0]?.name ?? "?"} />
+        <div>
+          <div className={styles.eyebrow}>TOP 25 WRAPPED {WRAPPED_YEAR}</div>
+          <div className={styles.summaryName}>{data.person}</div>
+        </div>
+      </div>
+      <div className={styles.summaryCols}>
+        <div>
+          <div className={styles.summaryLabel}>Top artists</div>
+          <ol className={styles.summaryList}>
+            {data.topArtists.slice(0, 5).map((a) => (
+              <li key={a.name}>{a.name}</li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <div className={styles.summaryLabel}>Top albums</div>
+          <ol className={styles.summaryList}>
+            {data.topAlbums.slice(0, 5).map((a) => (
+              <li key={a.name}>{a.name}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <div className={styles.summaryStats}>
+        <div>
+          <div className={styles.summaryLabel}>Songs</div>
+          <div className={styles.summaryValue}>{data.totalSongs}</div>
+        </div>
+        <div>
+          <div className={styles.summaryLabel}>Hours</div>
+          <div className={styles.summaryValue}>{hours}</div>
+        </div>
+        <div>
+          <div className={styles.summaryLabel}>Top genre</div>
+          <div className={styles.summaryValue}>{data.topGenres[0]?.name ?? "—"}</div>
+        </div>
+        <div>
+          <div className={styles.summaryLabel}>Discovery</div>
+          <div className={styles.summaryValue}>{data.discoveries[0]?.name ?? "—"}</div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
