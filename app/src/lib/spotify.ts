@@ -211,7 +211,7 @@ async function pickDevice(token: string): Promise<string | null> {
 }
 
 /** Gives the app time to load the new track before seeking it. */
-const SEEK_DELAY_MS = 125;
+const SEEK_DELAY_MS = 50;
 /** Bumped on every play request, so a late seek never moves a newer song. */
 let playGeneration = 0;
 

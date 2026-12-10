@@ -308,7 +308,12 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
       newMonths: savedRanking ? months.filter((m) => !savedRanking.includes(m)) : [],
     };
   }, [dataset, person, monthLists, savedRanking]);
-  const slides = useMemo(() => buildSlides(data, top100), [data, top100]);
+  // Songs for slides that aren't about a particular song: each month's top 5, best-ranked first.
+  const spareSongs = useMemo(
+    () => monthLists.flatMap((l) => l.top).sort((a, b) => a.rank - b.rank).map((song) => song.spotifyId),
+    [monthLists]
+  );
+  const slides = useMemo(() => buildSlides(data, top100, spareSongs), [data, top100, spareSongs]);
   const durations = useMemo(() => {
     const byId = new Map<string, number | null>();
     for (const list of dataset.lists) for (const t of list.tracks) if (t.spotifyId) byId.set(t.spotifyId, t.durationMs);
@@ -509,16 +514,17 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
   );
 }
 
-function buildSlides(data: WrappedData, top100: Top100State): SlideDef[] {
+function buildSlides(data: WrappedData, top100: Top100State, spareSongs: Array<string | null>): SlideDef[] {
   const s: SlideDef[] = [];
   const add = (id: string, theme: Theme, duration: number, render: SlideDef["render"], track: string | null = null) =>
     s.push({ id, theme, duration, render, track });
 
   const entries = top100.entries ?? [];
   const songOfTheYear = entries[0]?.spotifyId ?? null;
-  // Every song plays at most once: each slide takes the first of its own songs
-  // (best first) that no earlier slide has used. Song of the year is held back
-  // for its own slide. A slide left with none keeps the current song playing.
+  // Every slide starts its own song and none plays twice: each slide takes the
+  // first of its own songs (best first) that no earlier slide has used, and
+  // song of the year is held back for its own slide. Slides left without one
+  // then get the next unused song from `spareSongs`.
   const used = new Set<string>(songOfTheYear ? [songOfTheYear] : []);
   const pick = (candidates: Array<string | null | undefined>): string | null => {
     const id = candidates.find((c): c is string => !!c && !used.has(c)) ?? null;
@@ -564,6 +570,7 @@ function buildSlides(data: WrappedData, top100: Top100State): SlideDef[] {
     }
   }
   add("summary", THEMES.violet, 0, SummarySlide);
+  for (const slide of s) slide.track ??= pick(spareSongs);
   return s;
 }
 
