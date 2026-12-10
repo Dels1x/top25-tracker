@@ -353,6 +353,12 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
+.linkRow {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
 .spotifyNotice .linkButton {
   margin: 0 0 0 6px;
   padding: 0;

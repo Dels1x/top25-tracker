@@ -257,6 +257,8 @@ interface SlideProps {
   theme: Theme;
   top100: Top100State;
   onRank: () => void;
+  /** Forgets the saved month ranking, back to the "rank your months" slide. */
+  onResetRanking: () => void;
 }
 
 interface SlideDef {
@@ -483,7 +485,15 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className={styles.slideWrap}
         >
-          {slide.render({ data, theme: slide.theme, top100, onRank: () => setRanking(true) })}
+          {slide.render({
+            data,
+            theme: slide.theme,
+            top100,
+            onRank: () => setRanking(true),
+            onResetRanking: () => {
+              if (window.confirm("Reset your month ranking? Your Top 100 is rebuilt once you rank again.")) setSavedRanking(null);
+            },
+          })}
         </motion.div>
       </AnimatePresence>
 
@@ -1441,7 +1451,7 @@ function Top100GateSlide({ top100, onRank }: SlideProps) {
   );
 }
 
-function Top100IntroSlide({ top100, onRank }: SlideProps) {
+function Top100IntroSlide({ top100, onRank, onResetRanking }: SlideProps) {
   const best = top100.order[0];
   const worst = top100.order[top100.order.length - 1];
   return (
@@ -1462,9 +1472,14 @@ function Top100IntroSlide({ top100, onRank }: SlideProps) {
         </p>
       </Reveal>
       <Reveal delay={1.1}>
-        <button type="button" className={styles.linkButton} onClick={onRank}>
-          Change ranking
-        </button>
+        <div className={styles.linkRow}>
+          <button type="button" className={styles.linkButton} onClick={onRank}>
+            Change ranking
+          </button>
+          <button type="button" className={styles.linkButton} onClick={onResetRanking}>
+            Reset ranking
+          </button>
+        </div>
       </Reveal>
     </Shell>
   );
