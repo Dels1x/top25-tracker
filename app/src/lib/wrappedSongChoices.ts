@@ -32,6 +32,8 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
       "75AacXzNaHreQemVPhiW8P": { track: "5LlfYiHiK7xYMuP6NYaR5w", start: "3:23" },
       // The Microphones - I Felt My Size -> Slint - Good Morning, Captain
       "228GcDvINSeUpeoiZ46eB0": { track: "1BNZMXjqqULiV0DmFU1B8S", start: "6:40" },
+      // By Storm, Injury Reserve - In My Town -> Aesop Rock, Blockhead - Church Key
+      "1wlYr1YDvk1Y7NBYdIdi6N": { track: "7q7dJX3okagNXDdUgjxKl1", start: "1:38" },
     },
     start: {
       "1nZNKfiT6XILv1LNb6oRSd": "0:27", // Lil B - I'm God
@@ -41,7 +43,6 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
       "3uIA46kBcrbOII0DEXFfkI": "2:21", // Have A Nice Life - Waiting for Black Metal Records to Come in the Mail
       "6ul6WX5JLACYp8tenNV0LC": "2:28", // Swans - Killing for Company
       "1uBsu3PbD2909UBIfEMLvK": "0:35", // The Rolling Stones - Jumpin' Jack Flash
-      "1wlYr1YDvk1Y7NBYdIdi6N": "6:20", // By Storm, Injury Reserve - In My Town
       "7xDAU9IAMyWjl7ia3hRxs7": "2:16", // Team Sleep - Blvd. Nights
       "06RKqktximm0kH8NVvxTyN": "0:58", // Deftones - Cherry Waves
       "5VlNOYN5NBdd67quEPeTsW": "1:54", // Rav, Kill Bill the Rapper - Save Face As...
