@@ -920,7 +920,7 @@ There is no test runner configured yet.
   month, linear down to `MONTH_WEIGHT_FLOOR` 0.5 worst) x `rankPoints(rank)`, deduped by
   `trackKey` to its best score. `resolveMonthRanking` appends months that appeared after the
   ranking was saved (e.g. December) and marks it incomplete, so the gate asks for an update
-  instead of silently placing the new month last. The Top 100 intro slide has "Change ranking" (edit the saved order) and "Reset ranking" (after a confirm, deletes the saved order, so the gate slide asks again). `Cover` lives in `WrappedCover.tsx` so both
+  instead of silently placing the new month last. The Top 100 intro slide has "Change ranking" (edit the saved order) and "Reset ranking" (after a confirm, deletes the saved order, so the gate slide asks again). On the ranking screen, hovering a month card with a mouse shows that month's whole list (rank, cover, artist - title) in a compact panel, beside the list at 1100px+ and over it below that; each card's "All 25" button pins the same panel for touch and keyboard (Escape or its close button closes it). `Cover` lives in `WrappedCover.tsx` so both
   files can use it. Elements marked `data-no-nav` (the #100-#11 scroll box) don't trigger
   tap-to-advance.
 - **`app/src/components/GuessTheSong.tsx`** — an 8th view, "Guess the Song": a timed (30s)

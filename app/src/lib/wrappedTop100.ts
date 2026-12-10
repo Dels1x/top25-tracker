@@ -28,6 +28,8 @@ export interface MonthListSummary {
   month: string;
   /** The month's first few songs, best first, for the ranking screen. */
   top: SongRef[];
+  /** Every song in the month's list, best first. */
+  songs: SongRef[];
   size: number;
 }
 
@@ -46,14 +48,10 @@ export function yearMonthLists(dataset: Dataset, person: string): MonthListSumma
   return dataset.lists
     .filter((l) => l.person === person && isWrappedYear(l.month))
     .sort((a, b) => a.month.localeCompare(b.month))
-    .map((l) => ({
-      month: l.month,
-      top: [...l.tracks]
-        .sort((a, b) => a.rank - b.rank)
-        .slice(0, PREVIEW_SONGS)
-        .map((t) => songRef(t, l.month)),
-      size: l.tracks.length,
-    }));
+    .map((l) => {
+      const songs = [...l.tracks].sort((a, b) => a.rank - b.rank).map((t) => songRef(t, l.month));
+      return { month: l.month, top: songs.slice(0, PREVIEW_SONGS), songs, size: l.tracks.length };
+    });
 }
 
 /**

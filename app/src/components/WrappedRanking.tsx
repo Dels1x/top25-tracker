@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, Reorder, useDragControls } from "framer-motion";
 import { monthLabel, WRAPPED_YEAR } from "../lib/wrappedStats";
 import type { MonthListSummary } from "../lib/wrappedTop100";
@@ -19,6 +19,19 @@ interface RankMonthsProps {
 export function RankMonths({ lists, initialOrder, newMonths, onSave, onCancel }: RankMonthsProps) {
   const [order, setOrder] = useState(initialOrder);
   const byMonth = new Map(lists.map((l) => [l.month, l]));
+  // Month whose full list is shown: `pinned` when opened by its button (touch,
+  // keyboard), otherwise it follows the mouse and closes when it leaves the card.
+  const [preview, setPreview] = useState<{ month: string; pinned: boolean } | null>(null);
+  const previewList = preview ? byMonth.get(preview.month) : undefined;
+
+  useEffect(() => {
+    if (!preview?.pinned) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreview(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview]);
 
   function move(month: string, delta: -1 | 1) {
     setOrder((current) => {
@@ -67,11 +80,25 @@ export function RankMonths({ lists, initialOrder, newMonths, onSave, onCancel }:
               isLast={i === order.length - 1}
               isNew={newMonths.includes(month)}
               onMove={(delta) => move(month, delta)}
+              onHover={(hovering) =>
+                setPreview((current) => {
+                  if (current?.pinned) return current;
+                  return hovering ? { month, pinned: false } : null;
+                })
+              }
+              onToggle={() =>
+                setPreview((current) => (current?.pinned && current.month === month ? null : { month, pinned: true }))
+              }
+              onDragStart={() => setPreview(null)}
             />
           );
         })}
       </Reorder.Group>
       <div className={styles.edgeLabel}>Worst</div>
+
+      {previewList && (
+        <MonthPreview list={previewList} pinned={preview!.pinned} onClose={() => setPreview(null)} />
+      )}
 
       <div className={styles.actions}>
         <button type="button" className={styles.secondary} onClick={onCancel}>
@@ -92,6 +119,9 @@ function MonthCard({
   isLast,
   isNew,
   onMove,
+  onHover,
+  onToggle,
+  onDragStart,
 }: {
   list: MonthListSummary;
   place: number;
@@ -99,6 +129,9 @@ function MonthCard({
   isLast: boolean;
   isNew: boolean;
   onMove: (delta: -1 | 1) => void;
+  onHover: (hovering: boolean) => void;
+  onToggle: () => void;
+  onDragStart: () => void;
 }) {
   const controls = useDragControls();
   const label = monthLabel(list.month);
@@ -110,10 +143,15 @@ function MonthCard({
       dragControls={controls}
       className={styles.card}
       whileDrag={{ scale: 1.03, boxShadow: "0 18px 40px rgba(0, 0, 0, 0.45)" }}
+      onPointerEnter={(e) => e.pointerType === "mouse" && onHover(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onHover(false)}
     >
       <div
         className={styles.handle}
-        onPointerDown={(e) => controls.start(e)}
+        onPointerDown={(e) => {
+          onDragStart();
+          controls.start(e);
+        }}
         aria-hidden="true"
         title="Drag to reorder"
       >
@@ -134,6 +172,9 @@ function MonthCard({
           {list.top.map((s) => (
             <Cover key={`${s.rank}-${s.title}`} id={s.spotifyId} label={s.title} className={styles.cover} />
           ))}
+          <button type="button" className={styles.allSongsButton} onClick={onToggle}>
+            All {list.size}
+          </button>
         </div>
       </div>
       <div className={styles.moveButtons}>
@@ -145,5 +186,32 @@ function MonthCard({
         </button>
       </div>
     </Reorder.Item>
+  );
+}
+
+/** The month's whole list, compact enough to fit on one screen. */
+function MonthPreview({ list, pinned, onClose }: { list: MonthListSummary; pinned: boolean; onClose: () => void }) {
+  return (
+    <div className={`${styles.preview} ${pinned ? styles.previewPinned : ""}`} role="dialog" aria-label={monthLabel(list.month)}>
+      <div className={styles.previewHead}>
+        <span>{monthLabel(list.month)}</span>
+        {pinned && (
+          <button type="button" className={styles.previewClose} onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        )}
+      </div>
+      <ol className={styles.previewList}>
+        {list.songs.map((song) => (
+          <li key={`${song.rank}-${song.title}`} className={styles.previewRow} title={`${song.artists} - ${song.title}`}>
+            <span className={styles.previewRank}>#{song.rank}</span>
+            <Cover id={song.spotifyId} label={song.title} className={styles.previewCover} />
+            <span className={styles.previewText}>
+              {song.artists} - {song.title}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
