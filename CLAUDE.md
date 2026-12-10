@@ -894,6 +894,9 @@ There is no test runner configured yet.
   `buildSlides` tells the viewer's open Spotify app to play it via
   `PUT /v1/me/player/play?device_id=...`, starting 30% into the song (at most 90 s,
   `startPositionMs` in `useSpotifyPlayback.ts`) to skip intros; slides without one keep the current song.
+  The real Spotify app ignored the play request's `position_ms` (owner's report), so
+  `seekAfterLoad` also sends `PUT /v1/me/player/seek` 800 ms after a successful play, skipped
+  if a newer play request has started since.
   No song is assigned to two slides (owner's call): `buildSlides`' `pick` takes each slide's
   first not-yet-used song from its own list, best first, holding the song of the year back for
   its own slide. The

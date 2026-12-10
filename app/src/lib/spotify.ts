@@ -210,11 +210,36 @@ async function pickDevice(token: string): Promise<string | null> {
   return (usable.find((d) => d.is_active) ?? usable[0])?.id ?? null;
 }
 
+/** Gives the app time to load the new track before seeking it. */
+const SEEK_DELAY_MS = 800;
+/** Bumped on every play request, so a late seek never moves a newer song. */
+let playGeneration = 0;
+
+/**
+ * Seeks the just-started track. The Spotify app ignored `position_ms` on the
+ * play request in practice (owner's report), so playback starts at 0 and this
+ * moves it. Best effort: a failure only leaves the song playing from the start.
+ */
+async function seekAfterLoad(token: string, deviceId: string, positionMs: number, generation: number) {
+  await new Promise((resolve) => setTimeout(resolve, SEEK_DELAY_MS));
+  if (generation !== playGeneration) return;
+  const params = new URLSearchParams({ position_ms: String(positionMs), device_id: deviceId });
+  try {
+    await fetch(`https://api.spotify.com/v1/me/player/seek?${params}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    // Network hiccup: the song keeps playing from the start.
+  }
+}
+
 /** Asks the viewer's Spotify app to play this track, starting `positionMs` in. */
 export async function playOnSpotify(spotifyId: string, positionMs = 0): Promise<PlayResult> {
   const token = await accessToken();
   if (token === undefined) return "error";
   if (!token) return "signed-out";
+  const generation = ++playGeneration;
   try {
     const deviceId = await pickDevice(token);
     if (!deviceId) return "no-device";
@@ -223,7 +248,10 @@ export async function playOnSpotify(spotifyId: string, positionMs = 0): Promise<
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ uris: [`spotify:track:${spotifyId}`], position_ms: positionMs }),
     });
-    if (res.ok) return "ok";
+    if (res.ok) {
+      if (positionMs > 0) void seekAfterLoad(token, deviceId, positionMs, generation);
+      return "ok";
+    }
     if (res.status === 401) {
       writeSession(null);
       return "signed-out";
