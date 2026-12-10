@@ -913,6 +913,7 @@ There is no test runner configured yet.
   User Management in the Spotify dashboard can sign in. The redirect URI is the site root, so
   every host the site runs on must be registered in the dashboard; `localhost` is rejected
   by Spotify, which is why `vite.config.ts` serves dev on `127.0.0.1`.
+  **Odds and ends** and **Not my thing, but…** slides (`buildOddities`/`buildOffTaste` in `wrappedStats.ts`): the first shows the most spots one artist took in a single month (shown only at 3+), the longest and shortest song, and the word in the most song titles (stopwords and words under 3 letters skipped). The second lists up to 3 artists (grouped by first credited artist) whose year songs have every genre under 5% of the person's picks BEFORE the year - measured against earlier years so a genre that took over this year (hryash's 2026 folk) can't push itself out. Ordered by how often the shown genre (the song's rarest) was picked before, then by rarity of the song's most common genre, then by song count.
   **Top 100** (`app/src/lib/wrappedTop100.ts` + `WrappedRanking.tsx`): near the end of the
   slideshow a gate slide asks the person to order their year's monthly lists best to worst
   (drag handle or up/down buttons), saved under
@@ -920,7 +921,7 @@ There is no test runner configured yet.
   month, linear down to `MONTH_WEIGHT_FLOOR` 0.5 worst) x `rankPoints(rank)`, deduped by
   `trackKey` to its best score. `resolveMonthRanking` appends months that appeared after the
   ranking was saved (e.g. December) and marks it incomplete, so the gate asks for an update
-  instead of silently placing the new month last. The Top 100 intro slide has "Change ranking" (edit the saved order) and "Reset ranking" (after a confirm, deletes the saved order, so the gate slide asks again). On the ranking screen, hovering a month card with a mouse shows that month's whole list (rank, cover, artist - title) in a compact panel, beside the list at 1100px+ and over it below that; each card's "All 25" button pins the same panel for touch and keyboard (Escape or its close button closes it). `Cover` lives in `WrappedCover.tsx` so both
+  instead of silently placing the new month last. The Top 100 intro slide has "Change ranking" (edit the saved order) and "Reset ranking" (after a confirm, deletes the saved order, so the gate slide asks again). After that, the whole Top 100 is one slide: a scrollable countdown, #100 at the top to #1 at the bottom, with covers on the top 10; it waits for a tap. On the ranking screen, hovering a month card with a mouse shows that month's whole list (rank, cover, artist - title) in a compact panel, beside the list at 1100px+ and over it below that; each card's "All 25" button pins the same panel for touch and keyboard (Escape or its close button closes it). `Cover` lives in `WrappedCover.tsx` so both
   files can use it. Elements marked `data-no-nav` (the #100-#11 scroll box) don't trigger
   tap-to-advance.
 - **`app/src/components/GuessTheSong.tsx`** — an 8th view, "Guess the Song": a timed (30s)

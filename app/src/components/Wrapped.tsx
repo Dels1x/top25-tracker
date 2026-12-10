@@ -11,6 +11,7 @@ import {
   type WrappedData,
 } from "../lib/wrappedStats";
 import { fetchCover } from "../lib/useCoverArt";
+import { formatDuration } from "../lib/durationBuckets";
 import { usePersistedState } from "../lib/usePersistedState";
 import {
   buildTop100,
@@ -598,14 +599,17 @@ function buildSlides(
   if (data.calledFirst.length > 0 || data.putOnBy.length > 0) add("calledFirst", THEMES.rose, 12000, CalledFirstSlide);
   if (data.overlap.length > 0) add("overlap", THEMES.mint, 10000, OverlapSlide);
   add("time", THEMES.sunset, 8000, ListeningTimeSlide);
+  const odd = data.oddities;
+  if (odd.takeover || odd.longest || odd.titleWord)
+    add("oddities", THEMES.lime, 12000, OdditiesSlide, () => pick([...ids([odd.longest, odd.shortest]), odd.takeover?.coverId]));
+  if (data.offTaste.length > 0)
+    add("offTaste", THEMES.rose, 11000, OffTasteSlide, () => pick(ids(data.offTaste.flatMap((e) => e.songs))));
   if (top100.order.length > 0) {
     if (!top100.entries) {
       add("top100Gate", THEMES.gold, 0, Top100GateSlide);
     } else if (entries.length > 0) {
       add("top100Intro", THEMES.gold, 9000, Top100IntroSlide, () => pick(ids([...entries].reverse())));
-      if (entries.length > TOP10_SIZE)
-        add("top100List", THEMES.ocean, 0, Top100ListSlide, () => pick(ids(entries.slice(TOP10_SIZE))));
-      add("top10", THEMES.rose, 16000, Top10Slide, () => pick(ids(entries.slice(1, TOP10_SIZE))));
+      add("top100", THEMES.rose, 0, Top100Slide, () => pick(ids(entries.slice(1))));
       add("songOfTheYear", THEMES.violet, 10000, SongOfTheYearSlide, () => songOfTheYear);
     }
   }
@@ -1416,6 +1420,63 @@ const TOP10_SIZE = 10;
 /** Song titles longer than this get a plain heading instead of the letter-by-letter drop. */
 const BIG_NAME_MAX_CHARS = 36;
 
+function OdditiesSlide({ data }: SlideProps) {
+  const { takeover, longest, shortest, titleWord } = data.oddities;
+  return (
+    <Shell eyebrow="ODDS AND ENDS" title="The weird stuff">
+      {takeover && (
+        <Reveal delay={0.3} className={styles.duel}>
+          <div className={styles.duelLabel}>Biggest takeover</div>
+          <div className={styles.duelValue}>{takeover.artist}</div>
+          <div className={styles.duelSub}>
+            took {takeover.count} of your 25 spots in {monthLabel(takeover.month)}
+          </div>
+        </Reveal>
+      )}
+      {longest && (
+        <Reveal delay={0.6} className={styles.duel}>
+          <div className={styles.duelLabel}>Marathon vs. sprint</div>
+          <div className={styles.oddSong}>
+            {longest.title} <span className={styles.oddTime}>{formatDuration(longest.durationMs)}</span>
+          </div>
+          {shortest && (
+            <div className={styles.duelSub}>
+              vs. {shortest.title} <span className={styles.oddTime}>{formatDuration(shortest.durationMs)}</span>
+            </div>
+          )}
+        </Reveal>
+      )}
+      {titleWord && (
+        <Reveal delay={0.9} className={styles.duel}>
+          <div className={styles.duelLabel}>Word of the year</div>
+          <div className={styles.duelValue}>“{titleWord.word}”</div>
+          <div className={styles.duelSub}>shows up in {titleWord.count} of your song titles</div>
+        </Reveal>
+      )}
+    </Shell>
+  );
+}
+
+function OffTasteSlide({ data, theme }: SlideProps) {
+  return (
+    <Shell eyebrow="OUTSIDE YOUR LANE" title="Not my thing, but…">
+      <ol className={styles.list}>
+        {data.offTaste.map((e, i) => (
+          <ListRow
+            key={e.artist}
+            i={i}
+            name={e.artist}
+            sub={`${e.genre} · ${e.songs.map((song) => song.title).join(", ")}`}
+            coverId={e.coverId}
+            accent={theme[0]}
+          />
+        ))}
+      </ol>
+      <p className={styles.note}>Genres you'd barely touched before {WRAPPED_YEAR}, and still let in.</p>
+    </Shell>
+  );
+}
+
 function top100Sub(entry: Top100Entry): string {
   return `${entry.artists} · #${entry.rank} in ${monthLabel(entry.month, "short")}`;
 }
@@ -1485,50 +1546,35 @@ function Top100IntroSlide({ top100, onRank, onResetRanking }: SlideProps) {
   );
 }
 
-function Top100ListSlide({ top100 }: SlideProps) {
+/** The whole Top 100 as one scrollable countdown, #1 at the bottom; the top 10 get covers. */
+function Top100Slide({ top100 }: SlideProps) {
   const entries = top100.entries!;
-  const rest = entries.slice(TOP10_SIZE).reverse();
+  const countdown = [...entries].reverse();
   return (
-    <Shell eyebrow="YOUR TOP 100" title={`#${entries.length} to #${TOP10_SIZE + 1}`}>
+    <Shell eyebrow="YOUR TOP 100" title={`#${entries.length} to #1`}>
       <ol className={styles.miniList} data-no-nav>
-        {rest.map((e, i) => (
-          <motion.li
-            key={`${e.month}-${e.title}`}
-            className={styles.miniRow}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.2 + Math.min(i, 20) * 0.04 }}
-          >
-            <span className={styles.miniNum}>{entries.length - i}</span>
-            <span className={styles.miniBody}>
-              <span className={styles.miniTitle}>{e.title}</span>
-              <span className={styles.miniSub}>{top100Sub(e)}</span>
-            </span>
-          </motion.li>
-        ))}
+        {countdown.map((e, i) => {
+          const place = entries.length - i;
+          const isTop = place <= TOP10_SIZE;
+          return (
+            <motion.li
+              key={`${e.month}-${e.title}`}
+              className={`${styles.miniRow} ${isTop ? styles.miniRowTop : ""}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.2 + Math.min(i, 20) * 0.04 }}
+            >
+              <span className={styles.miniNum}>{place}</span>
+              {isTop && <Cover id={e.spotifyId} label={e.title} className={styles.miniCover} />}
+              <span className={styles.miniBody}>
+                <span className={styles.miniTitle}>{e.title}</span>
+                <span className={styles.miniSub}>{top100Sub(e)}</span>
+              </span>
+            </motion.li>
+          );
+        })}
       </ol>
-      <p className={styles.note}>Scroll for the full countdown. Your top 10 is next.</p>
-    </Shell>
-  );
-}
-
-function Top10Slide({ top100, theme }: SlideProps) {
-  const top = top100.entries!.slice(0, TOP10_SIZE);
-  return (
-    <Shell eyebrow="YOUR TOP 10" title="The best of the best">
-      <ol className={styles.list}>
-        {top.map((e, i) => (
-          <ListRow
-            key={`${e.month}-${e.title}`}
-            i={i}
-            name={e.title}
-            sub={top100Sub(e)}
-            coverId={e.spotifyId}
-            accent={theme[0]}
-            delay={0.4 + (top.length - 1 - i) * 0.45}
-          />
-        ))}
-      </ol>
+      <p className={styles.note}>Scroll down to count down to #1.</p>
     </Shell>
   );
 }

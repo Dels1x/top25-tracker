@@ -23,6 +23,8 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
   delsix: {
     slides: {
       bookends: { track: "2yebN9Tq5EreCAYQ4oKsY5", start: "0:31" },
+      oddities: { track: "1BNZMXjqqULiV0DmFU1B8S", start: "6:40" }, // Slint - Good Morning, Captain
+      overlap: { track: "0ZTOTyYZp650bn0vM796nw", start: "0:44" }, // Open Mike Eagle - She Swear I'm Colorblind
       summary: { track: "00g0GvhNxHFcGKLJsDSx9J", start: "2:39" }, // Red House Painters - Smokey
     },
     replace: {
@@ -30,8 +32,7 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
       "61QOvLPX4kjn3TQ7OJV2dL": { track: "1TTdSQ41KQo8EexOrV0tGT", start: "1:10" },
       // Newfound Interest in Connecticut - The Arctic Circle -> Sun Kil Moon - Duk Koo Kim
       "75AacXzNaHreQemVPhiW8P": { track: "5LlfYiHiK7xYMuP6NYaR5w", start: "3:23" },
-      // The Microphones - I Felt My Size -> Slint - Good Morning, Captain
-      "228GcDvINSeUpeoiZ46eB0": { track: "1BNZMXjqqULiV0DmFU1B8S", start: "6:40" },
+      "228GcDvINSeUpeoiZ46eB0": null, // The Microphones - I Felt My Size
       // By Storm, Injury Reserve - In My Town -> Aesop Rock, Blockhead - Church Key
       "1wlYr1YDvk1Y7NBYdIdi6N": { track: "7q7dJX3okagNXDdUgjxKl1", start: "1:38" },
     },

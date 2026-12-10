@@ -1032,7 +1032,7 @@
 .miniList {
   list-style: none;
   margin: 0;
-  padding: 4px 6px 4px 0;
+  padding: 4px 6px 26px 0;
   width: 100%;
   max-height: min(56vh, 520px);
   overflow-y: auto;
@@ -1081,6 +1081,38 @@
   color: rgba(255, 255, 255, 0.62);
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miniRowTop {
+  align-items: center;
+}
+
+.miniRowTop .miniTitle {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.miniCover {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+  border-radius: 5px;
+}
+
+.oddSong {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #fff;
+  margin: 4px 0;
+  word-break: break-word;
+}
+
+.oddTime {
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
   white-space: nowrap;
 }
 

@@ -726,7 +726,7 @@ export const ARTIST_GENRES: Record<string, Genre[]> = {
   "Steins;Gate 0": ["Electronic"],
 
   // ===== Pop / misc =====
-  "Billie Essco": ["Pop"],
+  "Billie Essco": ["Boom Bap", "Gangsta Rap"],
   "Norah Jones": ["Jazz", "Pop"],
   "Michael Kiwanuka": ["Folk", "R&B/Soul"],
   "Lucy Rose": ["Folk", "Pop"],

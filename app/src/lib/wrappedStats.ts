@@ -20,7 +20,7 @@ import {
   trackKey,
   type StatsOptions,
 } from "./stats";
-import { MAIN_GENRES, UNTAGGED_GENRE } from "./artistGenres";
+import { directGenresForArtists, genresForArtists, MAIN_GENRES, UNTAGGED_GENRE } from "./artistGenres";
 import { UNKNOWN_ALBUM } from "./albumBuckets";
 import { releaseMonth, releaseYear, UNKNOWN_ERA } from "./releaseEra";
 
@@ -81,6 +81,29 @@ export interface CalledFirstEntry {
   others: Array<{ person: string; month: string }>;
 }
 
+export interface TimedSong extends SongRef {
+  durationMs: number;
+}
+
+/** Small one-off stats for the "odds and ends" slide; each is null when there's nothing notable. */
+export interface Oddities {
+  /** The most spots one artist took in a single month. */
+  takeover: { artist: string; month: string; count: number; coverId: string | null } | null;
+  longest: TimedSong | null;
+  shortest: TimedSong | null;
+  /** The word that shows up in the most song titles. */
+  titleWord: { word: string; count: number } | null;
+}
+
+/** An artist from a genre the person barely picked before this year. */
+export interface OffTasteEntry {
+  artist: string;
+  /** The song's genre that was rarest in the person's earlier picks. */
+  genre: string;
+  songs: SongRef[];
+  coverId: string | null;
+}
+
 export interface WrappedData {
   person: string;
   friends: string[];
@@ -112,6 +135,8 @@ export interface WrappedData {
   calledFirst: CalledFirstEntry[];
   putOnBy: CalledFirstEntry[];
   overlap: Array<{ person: string; percent: number; sharedArtists: string[] }>;
+  oddities: Oddities;
+  offTaste: OffTasteEntry[];
 }
 
 export function monthLabel(month: string, style: "long" | "short" = "long"): string {
@@ -131,6 +156,108 @@ export function songRef(track: { title: string; creditedArtists: string[]; spoti
     rank: track.rank,
     month,
   };
+}
+
+/** A takeover or title word needs at least this many songs to be worth a mention. */
+const ODDITY_MIN_COUNT = 3;
+
+/** Words too common to be anyone's "word of the year". */
+const TITLE_STOPWORDS = new Set(
+  "the and for with you your from this that are was not but all can its it's i'm don't feat prod".split(" ")
+);
+
+function titleWords(title: string): Set<string> {
+  const base = title.replace(/\(.*?\)|\[.*?\]| - .*$/g, "").toLowerCase();
+  const words = base.match(/[a-z0-9']+/g) ?? [];
+  return new Set(words.map((w) => w.replace(/^'+|'+$/g, "")).filter((w) => w.length >= 3 && !TITLE_STOPWORDS.has(w)));
+}
+
+function buildOddities(tracks: YearTrack[]): Oddities {
+  let takeover: Oddities["takeover"] = null;
+  const perMonthArtist = new Map<string, number>();
+  for (const t of tracks) {
+    for (const artist of t.scoringArtists) {
+      const key = `${t.month}\u0000${artist}`;
+      const count = (perMonthArtist.get(key) ?? 0) + 1;
+      perMonthArtist.set(key, count);
+      if (count >= ODDITY_MIN_COUNT && (!takeover || count > takeover.count)) {
+        takeover = { artist, month: t.month, count, coverId: null };
+      }
+    }
+  }
+  if (takeover) {
+    const { artist, month } = takeover;
+    takeover.coverId = coverFor(tracks, (t) => t.month === month && t.scoringArtists.includes(artist));
+  }
+
+  const timed = tracks.filter((t) => (t.durationMs ?? 0) > 0).sort((a, b) => b.durationMs! - a.durationMs!);
+  const timedRef = (t: YearTrack | undefined): TimedSong | null =>
+    t ? { ...songRef(t, t.month), durationMs: t.durationMs! } : null;
+
+  const wordCounts = new Map<string, number>();
+  for (const t of tracks) for (const w of titleWords(t.title)) wordCounts.set(w, (wordCounts.get(w) ?? 0) + 1);
+  const [word, count] = [...wordCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] ?? ["", 0];
+
+  return {
+    takeover,
+    longest: timedRef(timed[0]),
+    shortest: timed.length > 1 ? timedRef(timed[timed.length - 1]) : null,
+    titleWord: count >= ODDITY_MIN_COUNT ? { word, count } : null,
+  };
+}
+
+/** A genre counts as "not your thing" below this share of your picks before the year. */
+const OFF_TASTE_MAX_SHARE = 0.05;
+const OFF_TASTE_ARTISTS = 3;
+
+/**
+ * Year songs whose every genre was under OFF_TASTE_MAX_SHARE of the person's
+ * earlier picks, grouped by lead artist as credited. Artists whose genre was
+ * never picked before come first, then the rarest. Measured against earlier years only, so a
+ * genre that took over this year still counts if it was new.
+ */
+function buildOffTaste(tracks: YearTrack[], priorTracks: Track[]): OffTasteEntry[] {
+  if (priorTracks.length === 0) return [];
+  const priorCount = new Map<string, number>();
+  for (const t of priorTracks) {
+    for (const g of genresForArtists(t.scoringArtists)) priorCount.set(g, (priorCount.get(g) ?? 0) + 1);
+  }
+  const limit = priorTracks.length * OFF_TASTE_MAX_SHARE;
+
+  const byArtist = new Map<string, { genre: string; genreCount: number; usual: number; tracks: YearTrack[] }>();
+  for (const t of tracks) {
+    const genres = genresForArtists(t.scoringArtists).filter((g) => g !== UNTAGGED_GENRE);
+    if (genres.length === 0) continue;
+    const usual = Math.max(...genres.map((g) => priorCount.get(g) ?? 0));
+    if (usual >= limit) continue;
+    // Stable sort: equally rare genres keep ARTIST_GENRES' editorial order.
+    const [genre] = directGenresForArtists(t.scoringArtists)
+      .filter((g) => g !== UNTAGGED_GENRE)
+      .sort((a, b) => (priorCount.get(a) ?? 0) - (priorCount.get(b) ?? 0));
+    const artist = t.creditedArtists[0];
+    const entry = byArtist.get(artist);
+    const genreCount = priorCount.get(genre) ?? 0;
+    if (!entry) byArtist.set(artist, { genre, genreCount, usual, tracks: [t] });
+    else {
+      entry.tracks.push(t);
+      entry.usual = Math.min(entry.usual, usual);
+    }
+  }
+  return [...byArtist]
+    .sort(
+      ([, a], [, b]) =>
+        a.genreCount - b.genreCount || a.usual - b.usual || b.tracks.length - a.tracks.length
+    )
+    .slice(0, OFF_TASTE_ARTISTS)
+    .map(([artist, e]) => {
+      const songs = [...e.tracks].sort((a, b) => a.rank - b.rank || a.month.localeCompare(b.month));
+      return {
+        artist,
+        genre: e.genre,
+        songs: songs.map((t) => songRef(t, t.month)),
+        coverId: coverFor(e.tracks, () => true),
+      };
+    });
 }
 
 /** Best-ranked track with a Spotify ID among `tracks` matching `match`. */
@@ -434,5 +561,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     calledFirst,
     putOnBy,
     overlap,
+    oddities: buildOddities(tracks),
+    offTaste: buildOffTaste(tracks, allTracks(dataset, person, { ...SCORING, endMonth: PREV_END })),
   };
 }
