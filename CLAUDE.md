@@ -892,8 +892,8 @@ There is no test runner configured yet.
   secret, no backend; `main.tsx` calls `handleSpotifyRedirect` before rendering to finish the
   redirect and restore the `#/wrapped/...` hash). After that, each slide with a `track` in
   `buildSlides` tells the viewer's open Spotify app to play it via
-  `PUT /v1/me/player/play?device_id=...`, starting 30% into the song (at most 90 s,
-  `startPositionMs` in `useSpotifyPlayback.ts`) to skip intros; every slide starts its own song.
+  `PUT /v1/me/player/play?device_id=...`, starting 47% into the song (`startPositionMs` in
+  `useSpotifyPlayback.ts`) to skip intros; every slide starts its own song.
   The real Spotify app ignored the play request's `position_ms` (owner's report), so
   `seekAfterLoad` also sends `PUT /v1/me/player/seek` 50 ms after a successful play, skipped
   if a newer play request has started since.
