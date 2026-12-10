@@ -899,7 +899,11 @@ There is no test runner configured yet.
   if a newer play request has started since.
   No song is assigned to two slides (owner's call): `buildSlides`' `pick` takes each slide's
   first not-yet-used song from its own list, best first, holding the song of the year back for
-  its own slide; slides that aren't about a song (or whose songs are all used) then take the next unused song from `spareSongs` (each month's top 5, best-ranked first). The
+  its own slide. `app/src/lib/wrappedSongChoices.ts` holds hand-picked overrides per person
+  (keyed by Spotify track ID, times as "m:ss"): `slides` fixes a slide's song, `replace` swaps
+  a song for another wherever it would play (or `null` to never play it), and `start` sets a
+  song's start time instead of the percentage rule. Only delsix has entries so far, from the
+  owner's `song_timings.txt` at the repo root. Slides that aren't about a song (or whose songs are all used) then take the next unused song from `spareSongs` (each month's top 5, best-ranked first). The
   device comes from `GET /v1/me/player/devices` (the active one, else the first open app
   that accepts remote commands), because without a `device_id` Spotify only targets an
   "active" device and returns 404 for an app that's open but idle - seen on the real site.

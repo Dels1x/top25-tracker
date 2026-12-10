@@ -20,6 +20,7 @@ import {
 } from "../lib/wrappedTop100";
 import { RankMonths } from "./WrappedRanking";
 import { startPositionMs, useSpotifyPlayback } from "../lib/useSpotifyPlayback";
+import { chosenStarts, songChoicesFor, type PersonSongChoices } from "../lib/wrappedSongChoices";
 import { SpotifyButton, SpotifyNotice } from "./WrappedSpotify";
 import { Cover } from "./WrappedCover";
 import styles from "./Wrapped.module.css";
@@ -313,7 +314,12 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
     () => monthLists.flatMap((l) => l.top).sort((a, b) => a.rank - b.rank).map((song) => song.spotifyId),
     [monthLists]
   );
-  const slides = useMemo(() => buildSlides(data, top100, spareSongs), [data, top100, spareSongs]);
+  const songChoices = songChoicesFor(person);
+  const slides = useMemo(
+    () => buildSlides(data, top100, spareSongs, songChoices),
+    [data, top100, spareSongs, songChoices]
+  );
+  const startTimes = useMemo(() => chosenStarts(songChoices), [songChoices]);
   const durations = useMemo(() => {
     const byId = new Map<string, number | null>();
     for (const list of dataset.lists) for (const t of list.tracks) if (t.spotifyId) byId.set(t.spotifyId, t.durationMs);
@@ -336,7 +342,10 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
   const slide = slides[index];
   const isLast = index === slides.length - 1;
   const spotifyTrack = ranking ? null : slide.track;
-  const spotify = useSpotifyPlayback(spotifyTrack, startPositionMs(spotifyTrack ? durations.get(spotifyTrack) : null));
+  const spotify = useSpotifyPlayback(
+    spotifyTrack,
+    spotifyTrack ? (startTimes.get(spotifyTrack) ?? startPositionMs(durations.get(spotifyTrack))) : 0
+  );
 
   // Where the colour burst for the next slide starts: the tap point, or the
   // screen edge in the direction of travel.
@@ -514,47 +523,68 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
   );
 }
 
-function buildSlides(data: WrappedData, top100: Top100State, spareSongs: Array<string | null>): SlideDef[] {
+function buildSlides(
+  data: WrappedData,
+  top100: Top100State,
+  spareSongs: Array<string | null>,
+  choices: PersonSongChoices
+): SlideDef[] {
   const s: SlideDef[] = [];
-  const add = (id: string, theme: Theme, duration: number, render: SlideDef["render"], track: string | null = null) =>
-    s.push({ id, theme, duration, render, track });
+  // `choose` runs only for slides without a hand-picked song, so those don't use up one.
+  const add = (id: string, theme: Theme, duration: number, render: SlideDef["render"], choose?: () => string | null) => {
+    const fixed = Object.hasOwn(choices.slides ?? {}, id) ? choices.slides![id] : undefined;
+    s.push({ id, theme, duration, render, track: fixed ? fixed.track : (choose?.() ?? null) });
+  };
 
   const entries = top100.entries ?? [];
   const songOfTheYear = entries[0]?.spotifyId ?? null;
   // Every slide starts its own song and none plays twice: each slide takes the
   // first of its own songs (best first) that no earlier slide has used, and
   // song of the year is held back for its own slide. Slides left without one
-  // then get the next unused song from `spareSongs`.
-  const used = new Set<string>(songOfTheYear ? [songOfTheYear] : []);
+  // then get the next unused song from `spareSongs`. `choices` (hand-picked per
+  // person) can fix a slide's song or swap a song for another everywhere.
+  const replace = choices.replace ?? {};
+  const used = new Set<string>([
+    ...(songOfTheYear ? [songOfTheYear] : []),
+    ...Object.values(choices.slides ?? {}).map((c) => c.track),
+  ]);
   const pick = (candidates: Array<string | null | undefined>): string | null => {
-    const id = candidates.find((c): c is string => !!c && !used.has(c)) ?? null;
-    if (id) used.add(id);
-    return id;
+    for (const candidate of candidates) {
+      if (!candidate || used.has(candidate)) continue;
+      const swap = Object.hasOwn(replace, candidate) ? replace[candidate] : undefined;
+      if (swap === null) continue;
+      const id = swap?.track ?? candidate;
+      if (used.has(id)) continue;
+      used.add(candidate);
+      used.add(id);
+      return id;
+    }
+    return null;
   };
   const ids = (songs: Array<{ spotifyId: string | null } | null | undefined>) => songs.map((x) => x?.spotifyId);
   const covers = (list: Array<{ coverId: string | null }>) => list.map((x) => x.coverId);
 
-  add("intro", THEMES.violet, 6000, IntroSlide, pick(ids(data.hallOfFame)));
+  add("intro", THEMES.violet, 6000, IntroSlide, () => pick(ids(data.hallOfFame)));
   add("totals", THEMES.ocean, 8000, TotalsSlide);
-  if (data.firstPick) add("bookends", THEMES.sunset, 8000, BookendsSlide, pick(ids([data.firstPick, data.lastPick])));
-  if (data.topArtists.length > 0) add("topArtist", THEMES.gold, 9000, TopArtistSlide, pick(covers(data.topArtists.slice(0, 1))));
-  if (data.topArtists.length > 1) add("topArtists", THEMES.rose, 13000, TopArtistsSlide, pick(covers(data.topArtists.slice(1))));
-  if (data.discoveries.length > 0) add("discoveries", THEMES.lime, 13000, DiscoveriesSlide, pick(covers(data.discoveries)));
-  if (data.topAlbums.length > 0) add("albums", THEMES.ocean, 13000, AlbumsSlide, pick(covers(data.topAlbums)));
-  if (data.topGenres.length > 0) add("genres", THEMES.violet, 9000, GenresSlide, pick(covers(data.topGenres)));
-  if (data.topSubgenres.length > 0) add("subgenres", THEMES.mint, 11000, SubgenresSlide, pick(covers(data.topSubgenres)));
-  if (data.decades.length > 0) add("eras", THEMES.sunset, 11000, ErasSlide, pick(ids([data.oldestSong])));
+  if (data.firstPick) add("bookends", THEMES.sunset, 8000, BookendsSlide, () => pick(ids([data.firstPick, data.lastPick])));
+  if (data.topArtists.length > 0) add("topArtist", THEMES.gold, 9000, TopArtistSlide, () => pick(covers(data.topArtists.slice(0, 1))));
+  if (data.topArtists.length > 1) add("topArtists", THEMES.rose, 13000, TopArtistsSlide, () => pick(covers(data.topArtists.slice(1))));
+  if (data.discoveries.length > 0) add("discoveries", THEMES.lime, 13000, DiscoveriesSlide, () => pick(covers(data.discoveries)));
+  if (data.topAlbums.length > 0) add("albums", THEMES.ocean, 13000, AlbumsSlide, () => pick(covers(data.topAlbums)));
+  if (data.topGenres.length > 0) add("genres", THEMES.violet, 9000, GenresSlide, () => pick(covers(data.topGenres)));
+  if (data.topSubgenres.length > 0) add("subgenres", THEMES.mint, 11000, SubgenresSlide, () => pick(covers(data.topSubgenres)));
+  if (data.decades.length > 0) add("eras", THEMES.sunset, 11000, ErasSlide, () => pick(ids([data.oldestSong])));
   if (data.releaseMonthFavorites.some((r) => r.song))
-    add("releaseMonths", THEMES.rose, 15000, ReleaseMonthsSlide, pick(ids(data.releaseMonthFavorites.map((r) => r.song))));
-  if (data.hallOfFame.length > 0) add("hallOfFame", THEMES.gold, 15000, HallOfFameSlide, pick(ids(data.hallOfFame)));
+    add("releaseMonths", THEMES.rose, 15000, ReleaseMonthsSlide, () => pick(ids(data.releaseMonthFavorites.map((r) => r.song))));
+  if (data.hallOfFame.length > 0) add("hallOfFame", THEMES.gold, 15000, HallOfFameSlide, () => pick(ids(data.hallOfFame)));
   if (data.discoveryMonth) add("months", THEMES.mint, 8000, MonthsSlide);
   if (data.longestStreak && data.longestStreak.length > 1)
-    add("streak", THEMES.lime, 8000, StreakSlide, pick([data.longestStreak.coverId]));
-  if (data.oneMonthWonder) add("wonder", THEMES.violet, 8000, WonderSlide, pick([data.oneMonthWonder.coverId]));
+    add("streak", THEMES.lime, 8000, StreakSlide, () => pick([data.longestStreak?.coverId]));
+  if (data.oneMonthWonder) add("wonder", THEMES.violet, 8000, WonderSlide, () => pick([data.oneMonthWonder?.coverId]));
   if (data.friends.length > 0)
-    add("sharedWith", THEMES.ocean, 12000, SharedWithSlide, pick(ids(data.sharedWithFriends.flatMap((f) => f.examples))));
+    add("sharedWith", THEMES.ocean, 12000, SharedWithSlide, () => pick(ids(data.sharedWithFriends.flatMap((f) => f.examples))));
   if (data.sharedWithEveryone.count > 0)
-    add("sharedAll", THEMES.gold, 11000, SharedAllSlide, pick(ids(data.sharedWithEveryone.examples)));
+    add("sharedAll", THEMES.gold, 11000, SharedAllSlide, () => pick(ids(data.sharedWithEveryone.examples)));
   if (data.calledFirst.length > 0 || data.putOnBy.length > 0) add("calledFirst", THEMES.rose, 12000, CalledFirstSlide);
   if (data.overlap.length > 0) add("overlap", THEMES.mint, 10000, OverlapSlide);
   add("time", THEMES.sunset, 8000, ListeningTimeSlide);
@@ -562,11 +592,11 @@ function buildSlides(data: WrappedData, top100: Top100State, spareSongs: Array<s
     if (!top100.entries) {
       add("top100Gate", THEMES.gold, 0, Top100GateSlide);
     } else if (entries.length > 0) {
-      add("top100Intro", THEMES.gold, 9000, Top100IntroSlide, pick(ids([...entries].reverse())));
+      add("top100Intro", THEMES.gold, 9000, Top100IntroSlide, () => pick(ids([...entries].reverse())));
       if (entries.length > TOP10_SIZE)
-        add("top100List", THEMES.ocean, 0, Top100ListSlide, pick(ids(entries.slice(TOP10_SIZE))));
-      add("top10", THEMES.rose, 16000, Top10Slide, pick(ids(entries.slice(1, TOP10_SIZE))));
-      add("songOfTheYear", THEMES.violet, 10000, SongOfTheYearSlide, songOfTheYear);
+        add("top100List", THEMES.ocean, 0, Top100ListSlide, () => pick(ids(entries.slice(TOP10_SIZE))));
+      add("top10", THEMES.rose, 16000, Top10Slide, () => pick(ids(entries.slice(1, TOP10_SIZE))));
+      add("songOfTheYear", THEMES.violet, 10000, SongOfTheYearSlide, () => songOfTheYear);
     }
   }
   add("summary", THEMES.violet, 0, SummarySlide);
