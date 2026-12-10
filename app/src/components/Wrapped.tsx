@@ -511,35 +511,44 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
 
 function buildSlides(data: WrappedData, top100: Top100State): SlideDef[] {
   const s: SlideDef[] = [];
-  const add = (
-    id: string,
-    theme: Theme,
-    duration: number,
-    render: SlideDef["render"],
-    track: string | null | undefined = null
-  ) => s.push({ id, theme, duration, render, track: track ?? null });
+  const add = (id: string, theme: Theme, duration: number, render: SlideDef["render"], track: string | null = null) =>
+    s.push({ id, theme, duration, render, track });
 
   const entries = top100.entries ?? [];
-  // Each slide plays the song it is about; for a ranked list, its best-ranked song.
-  add("intro", THEMES.violet, 6000, IntroSlide, data.hallOfFame[0]?.spotifyId);
+  const songOfTheYear = entries[0]?.spotifyId ?? null;
+  // Every song plays at most once: each slide takes the first of its own songs
+  // (best first) that no earlier slide has used. Song of the year is held back
+  // for its own slide. A slide left with none keeps the current song playing.
+  const used = new Set<string>(songOfTheYear ? [songOfTheYear] : []);
+  const pick = (candidates: Array<string | null | undefined>): string | null => {
+    const id = candidates.find((c): c is string => !!c && !used.has(c)) ?? null;
+    if (id) used.add(id);
+    return id;
+  };
+  const ids = (songs: Array<{ spotifyId: string | null } | null | undefined>) => songs.map((x) => x?.spotifyId);
+  const covers = (list: Array<{ coverId: string | null }>) => list.map((x) => x.coverId);
+
+  add("intro", THEMES.violet, 6000, IntroSlide, pick(ids(data.hallOfFame)));
   add("totals", THEMES.ocean, 8000, TotalsSlide);
-  if (data.firstPick) add("bookends", THEMES.sunset, 8000, BookendsSlide, data.firstPick.spotifyId);
-  if (data.topArtists.length > 0) add("topArtist", THEMES.gold, 9000, TopArtistSlide, data.topArtists[0].coverId);
-  if (data.topArtists.length > 1) add("topArtists", THEMES.rose, 13000, TopArtistsSlide, data.topArtists[1].coverId);
-  if (data.discoveries.length > 0) add("discoveries", THEMES.lime, 13000, DiscoveriesSlide, data.discoveries[0].coverId);
-  if (data.topAlbums.length > 0) add("albums", THEMES.ocean, 13000, AlbumsSlide, data.topAlbums[0].coverId);
-  if (data.topGenres.length > 0) add("genres", THEMES.violet, 9000, GenresSlide, data.topGenres[0].coverId);
-  if (data.topSubgenres.length > 0) add("subgenres", THEMES.mint, 11000, SubgenresSlide, data.topSubgenres[0].coverId);
-  if (data.decades.length > 0) add("eras", THEMES.sunset, 11000, ErasSlide, data.oldestSong?.spotifyId);
+  if (data.firstPick) add("bookends", THEMES.sunset, 8000, BookendsSlide, pick(ids([data.firstPick, data.lastPick])));
+  if (data.topArtists.length > 0) add("topArtist", THEMES.gold, 9000, TopArtistSlide, pick(covers(data.topArtists.slice(0, 1))));
+  if (data.topArtists.length > 1) add("topArtists", THEMES.rose, 13000, TopArtistsSlide, pick(covers(data.topArtists.slice(1))));
+  if (data.discoveries.length > 0) add("discoveries", THEMES.lime, 13000, DiscoveriesSlide, pick(covers(data.discoveries)));
+  if (data.topAlbums.length > 0) add("albums", THEMES.ocean, 13000, AlbumsSlide, pick(covers(data.topAlbums)));
+  if (data.topGenres.length > 0) add("genres", THEMES.violet, 9000, GenresSlide, pick(covers(data.topGenres)));
+  if (data.topSubgenres.length > 0) add("subgenres", THEMES.mint, 11000, SubgenresSlide, pick(covers(data.topSubgenres)));
+  if (data.decades.length > 0) add("eras", THEMES.sunset, 11000, ErasSlide, pick(ids([data.oldestSong])));
   if (data.releaseMonthFavorites.some((r) => r.song))
-    add("releaseMonths", THEMES.rose, 15000, ReleaseMonthsSlide, data.releaseMonthFavorites.find((r) => r.song?.spotifyId)?.song?.spotifyId);
-  if (data.hallOfFame.length > 0) add("hallOfFame", THEMES.gold, 15000, HallOfFameSlide, data.hallOfFame[1]?.spotifyId);
+    add("releaseMonths", THEMES.rose, 15000, ReleaseMonthsSlide, pick(ids(data.releaseMonthFavorites.map((r) => r.song))));
+  if (data.hallOfFame.length > 0) add("hallOfFame", THEMES.gold, 15000, HallOfFameSlide, pick(ids(data.hallOfFame)));
   if (data.discoveryMonth) add("months", THEMES.mint, 8000, MonthsSlide);
-  if (data.longestStreak && data.longestStreak.length > 1) add("streak", THEMES.lime, 8000, StreakSlide, data.longestStreak.coverId);
-  if (data.oneMonthWonder) add("wonder", THEMES.violet, 8000, WonderSlide, data.oneMonthWonder.coverId);
+  if (data.longestStreak && data.longestStreak.length > 1)
+    add("streak", THEMES.lime, 8000, StreakSlide, pick([data.longestStreak.coverId]));
+  if (data.oneMonthWonder) add("wonder", THEMES.violet, 8000, WonderSlide, pick([data.oneMonthWonder.coverId]));
   if (data.friends.length > 0)
-    add("sharedWith", THEMES.ocean, 12000, SharedWithSlide, data.sharedWithFriends.find((f) => f.examples[0])?.examples[0].spotifyId);
-  if (data.sharedWithEveryone.count > 0) add("sharedAll", THEMES.gold, 11000, SharedAllSlide, data.sharedWithEveryone.examples[0]?.spotifyId);
+    add("sharedWith", THEMES.ocean, 12000, SharedWithSlide, pick(ids(data.sharedWithFriends.flatMap((f) => f.examples))));
+  if (data.sharedWithEveryone.count > 0)
+    add("sharedAll", THEMES.gold, 11000, SharedAllSlide, pick(ids(data.sharedWithEveryone.examples)));
   if (data.calledFirst.length > 0 || data.putOnBy.length > 0) add("calledFirst", THEMES.rose, 12000, CalledFirstSlide);
   if (data.overlap.length > 0) add("overlap", THEMES.mint, 10000, OverlapSlide);
   add("time", THEMES.sunset, 8000, ListeningTimeSlide);
@@ -547,10 +556,11 @@ function buildSlides(data: WrappedData, top100: Top100State): SlideDef[] {
     if (!top100.entries) {
       add("top100Gate", THEMES.gold, 0, Top100GateSlide);
     } else if (entries.length > 0) {
-      add("top100Intro", THEMES.gold, 9000, Top100IntroSlide, entries[entries.length - 1].spotifyId);
-      if (entries.length > TOP10_SIZE) add("top100List", THEMES.ocean, 0, Top100ListSlide, entries[TOP10_SIZE].spotifyId);
-      add("top10", THEMES.rose, 16000, Top10Slide, entries[1]?.spotifyId);
-      add("songOfTheYear", THEMES.violet, 10000, SongOfTheYearSlide, entries[0].spotifyId);
+      add("top100Intro", THEMES.gold, 9000, Top100IntroSlide, pick(ids([...entries].reverse())));
+      if (entries.length > TOP10_SIZE)
+        add("top100List", THEMES.ocean, 0, Top100ListSlide, pick(ids(entries.slice(TOP10_SIZE))));
+      add("top10", THEMES.rose, 16000, Top10Slide, pick(ids(entries.slice(1, TOP10_SIZE))));
+      add("songOfTheYear", THEMES.violet, 10000, SongOfTheYearSlide, songOfTheYear);
     }
   }
   add("summary", THEMES.violet, 0, SummarySlide);
