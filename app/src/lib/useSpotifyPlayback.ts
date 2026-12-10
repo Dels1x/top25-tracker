@@ -24,9 +24,9 @@ export interface SpotifyPlayback {
 }
 
 /** Share of a song to skip so it doesn't start on the intro. */
-const START_FRACTION = 0.47;
+const START_FRACTION = 0.38;
 
-/** Where to start a song of this length: 47% in. */
+/** Where to start a song of this length: 38% in. */
 export function startPositionMs(durationMs: number | null | undefined): number {
   return durationMs ? Math.round(durationMs * START_FRACTION) : 0;
 }
