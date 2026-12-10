@@ -7,7 +7,7 @@
  */
 
 const CLIENT_ID = "90f776056e44498e8f486bee5c6f041c";
-const SCOPES = "user-modify-playback-state";
+const SCOPES = ["user-modify-playback-state", "user-read-playback-state"];
 const SESSION_KEY = "top25tracker:spotifySession";
 const LOGIN_KEY = "top25tracker:spotifyLogin";
 /** Renew the access token this long before it actually expires. */
@@ -17,6 +17,8 @@ interface Session {
   accessToken: string;
   refreshToken: string;
   expiresAt: number;
+  /** Space-separated scopes Spotify granted. */
+  scope: string;
 }
 
 /** State kept across the redirect to Spotify and back. */
@@ -31,6 +33,13 @@ interface TokenResponse {
   access_token: string;
   refresh_token?: string;
   expires_in: number;
+  scope?: string;
+}
+
+interface Device {
+  id: string | null;
+  is_active: boolean;
+  is_restricted: boolean;
 }
 
 /** Spotify rejects "localhost" redirect URIs; only the loopback IP is allowed. */
@@ -45,7 +54,10 @@ function redirectUri(): string {
 function readSession(): Session | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as Session) : null;
+    const session = raw ? (JSON.parse(raw) as Session) : null;
+    // A session from before a scope was added can't do everything; treat it as signed out.
+    const granted = new Set(session?.scope?.split(" "));
+    return session && SCOPES.every((s) => granted.has(s)) ? session : null;
   } catch {
     return null;
   }
@@ -93,7 +105,7 @@ export async function startSpotifyLogin() {
   const params = new URLSearchParams({
     response_type: "code",
     client_id: CLIENT_ID,
-    scope: SCOPES,
+    scope: SCOPES.join(" "),
     redirect_uri: redirectUri(),
     state: pending.state,
     code_challenge_method: "S256",
@@ -102,7 +114,7 @@ export async function startSpotifyLogin() {
   window.location.assign(`https://accounts.spotify.com/authorize?${params}`);
 }
 
-async function requestToken(body: Record<string, string>): Promise<Session | null> {
+async function requestToken(body: Record<string, string>, previousScope = ""): Promise<Session | null> {
   const res = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -115,6 +127,7 @@ async function requestToken(body: Record<string, string>): Promise<Session | nul
     // A refresh response may omit the refresh token, meaning the old one stays valid.
     refreshToken: json.refresh_token ?? body.refresh_token ?? "",
     expiresAt: Date.now() + json.expires_in * 1000,
+    scope: json.scope ?? previousScope,
   };
 }
 
@@ -168,7 +181,7 @@ async function accessToken(): Promise<string | null | undefined> {
   const session = readSession();
   if (!session) return null;
   if (session.expiresAt - EXPIRY_MARGIN_MS > Date.now()) return session.accessToken;
-  refreshing ??= requestToken({ grant_type: "refresh_token", refresh_token: session.refreshToken })
+  refreshing ??= requestToken({ grant_type: "refresh_token", refresh_token: session.refreshToken }, session.scope)
     .catch(() => undefined)
     .finally(() => {
       refreshing = null;
@@ -182,13 +195,30 @@ async function accessToken(): Promise<string | null | undefined> {
 
 export type PlayResult = "ok" | "signed-out" | "no-device" | "forbidden" | "error";
 
-/** Asks the viewer's active Spotify app to play this track from the start. */
+/**
+ * The device to play on: the active one, else any open Spotify app that accepts
+ * remote commands. An app that's open but hasn't played anything recently is
+ * listed but not active, and play requests without a device ID don't reach it.
+ */
+async function pickDevice(token: string): Promise<string | null> {
+  const res = await fetch("https://api.spotify.com/v1/me/player/devices", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  const { devices } = (await res.json()) as { devices: Device[] };
+  const usable = devices.filter((d) => d.id && !d.is_restricted);
+  return (usable.find((d) => d.is_active) ?? usable[0])?.id ?? null;
+}
+
+/** Asks the viewer's Spotify app to play this track from the start. */
 export async function playOnSpotify(spotifyId: string): Promise<PlayResult> {
   const token = await accessToken();
   if (token === undefined) return "error";
   if (!token) return "signed-out";
   try {
-    const res = await fetch("https://api.spotify.com/v1/me/player/play", {
+    const deviceId = await pickDevice(token);
+    if (!deviceId) return "no-device";
+    const res = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ uris: [`spotify:track:${spotifyId}`] }),

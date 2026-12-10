@@ -892,7 +892,12 @@ There is no test runner configured yet.
   secret, no backend; `main.tsx` calls `handleSpotifyRedirect` before rendering to finish the
   redirect and restore the `#/wrapped/...` hash). After that, each slide with a `track` in
   `buildSlides` tells the viewer's open Spotify app to play it via
-  `PUT /v1/me/player/play`; slides without one keep the current song. Needs Spotify Premium,
+  `PUT /v1/me/player/play?device_id=...`; slides without one keep the current song. The
+  device comes from `GET /v1/me/player/devices` (the active one, else the first open app
+  that accepts remote commands), because without a `device_id` Spotify only targets an
+  "active" device and returns 404 for an app that's open but idle - seen on the real site.
+  A stored session missing any scope in `SCOPES` counts as signed out, so adding a scope
+  makes everyone reconnect once. Needs Spotify Premium,
   and the app is on Spotify's Personal tier: only the owner plus up to 5 accounts added under
   User Management in the Spotify dashboard can sign in. The redirect URI is the site root, so
   every host the site runs on must be registered in the dashboard; `localhost` is rejected
