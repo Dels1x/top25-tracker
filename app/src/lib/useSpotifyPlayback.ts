@@ -10,7 +10,7 @@ import {
 import { usePersistedState } from "./usePersistedState";
 
 /** Wait this long on a slide before switching tracks, so tapping through quickly doesn't spam Spotify. */
-const PLAY_DELAY_MS = 350;
+const PLAY_DELAY_MS = 100;
 
 export type Problem = Exclude<PlayResult, "ok" | "signed-out"> | "localhost";
 
