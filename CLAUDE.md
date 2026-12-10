@@ -892,7 +892,8 @@ There is no test runner configured yet.
   secret, no backend; `main.tsx` calls `handleSpotifyRedirect` before rendering to finish the
   redirect and restore the `#/wrapped/...` hash). After that, each slide with a `track` in
   `buildSlides` tells the viewer's open Spotify app to play it via
-  `PUT /v1/me/player/play?device_id=...`; slides without one keep the current song. The
+  `PUT /v1/me/player/play?device_id=...`, starting 30% into the song (at most 90 s,
+  `startPositionMs` in `useSpotifyPlayback.ts`) to skip intros; slides without one keep the current song. The
   device comes from `GET /v1/me/player/devices` (the active one, else the first open app
   that accepts remote commands), because without a `device_id` Spotify only targets an
   "active" device and returns 404 for an app that's open but idle - seen on the real site.

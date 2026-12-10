@@ -210,8 +210,8 @@ async function pickDevice(token: string): Promise<string | null> {
   return (usable.find((d) => d.is_active) ?? usable[0])?.id ?? null;
 }
 
-/** Asks the viewer's Spotify app to play this track from the start. */
-export async function playOnSpotify(spotifyId: string): Promise<PlayResult> {
+/** Asks the viewer's Spotify app to play this track, starting `positionMs` in. */
+export async function playOnSpotify(spotifyId: string, positionMs = 0): Promise<PlayResult> {
   const token = await accessToken();
   if (token === undefined) return "error";
   if (!token) return "signed-out";
@@ -221,7 +221,7 @@ export async function playOnSpotify(spotifyId: string): Promise<PlayResult> {
     const res = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ uris: [`spotify:track:${spotifyId}`] }),
+      body: JSON.stringify({ uris: [`spotify:track:${spotifyId}`], position_ms: positionMs }),
     });
     if (res.ok) return "ok";
     if (res.status === 401) {

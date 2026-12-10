@@ -23,8 +23,20 @@ export interface SpotifyPlayback {
   retry: () => void;
 }
 
-/** Plays `track` in the viewer's Spotify app whenever it changes, once they've connected. */
-export function useSpotifyPlayback(track: string | null): SpotifyPlayback {
+/** Share of a song to skip so it doesn't start on the intro. */
+const START_FRACTION = 0.3;
+const MAX_START_MS = 90_000;
+
+/** Where to start a song of this length: 30% in, but never more than 90 seconds. */
+export function startPositionMs(durationMs: number | null | undefined): number {
+  return durationMs ? Math.round(Math.min(durationMs * START_FRACTION, MAX_START_MS)) : 0;
+}
+
+/**
+ * Plays `track` in the viewer's Spotify app whenever it changes, once they've
+ * connected, starting `positionMs` into it.
+ */
+export function useSpotifyPlayback(track: string | null, positionMs = 0): SpotifyPlayback {
   const [connected, setConnected] = useState(hasSpotifySession);
   const [enabled, setEnabled] = usePersistedState("top25tracker:wrapped:spotifyPlayback", true);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -45,14 +57,14 @@ export function useSpotifyPlayback(track: string | null): SpotifyPlayback {
     if (!connected || !enabled || !track || track === lastSent.current) return;
     const timer = setTimeout(() => {
       lastSent.current = track;
-      void playOnSpotify(track).then((result) => {
+      void playOnSpotify(track, positionMs).then((result) => {
         if (result !== "ok") lastSent.current = null;
         if (result === "signed-out") setConnected(false);
         setProblem(result === "ok" || result === "signed-out" ? null : result);
       });
     }, PLAY_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [track, connected, enabled, attempt]);
+  }, [track, positionMs, connected, enabled, attempt]);
 
   return {
     connected,

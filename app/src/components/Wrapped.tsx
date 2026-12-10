@@ -19,7 +19,7 @@ import {
   type Top100Entry,
 } from "../lib/wrappedTop100";
 import { RankMonths } from "./WrappedRanking";
-import { useSpotifyPlayback } from "../lib/useSpotifyPlayback";
+import { startPositionMs, useSpotifyPlayback } from "../lib/useSpotifyPlayback";
 import { SpotifyButton, SpotifyNotice } from "./WrappedSpotify";
 import { Cover } from "./WrappedCover";
 import styles from "./Wrapped.module.css";
@@ -309,6 +309,11 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
     };
   }, [dataset, person, monthLists, savedRanking]);
   const slides = useMemo(() => buildSlides(data, top100), [data, top100]);
+  const durations = useMemo(() => {
+    const byId = new Map<string, number | null>();
+    for (const list of dataset.lists) for (const t of list.tracks) if (t.spotifyId) byId.set(t.spotifyId, t.durationMs);
+    return byId;
+  }, [dataset]);
   const [ranking, setRanking] = useState(false);
 
   useEffect(() => {
@@ -325,7 +330,8 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
 
   const slide = slides[index];
   const isLast = index === slides.length - 1;
-  const spotify = useSpotifyPlayback(ranking ? null : slide.track);
+  const spotifyTrack = ranking ? null : slide.track;
+  const spotify = useSpotifyPlayback(spotifyTrack, startPositionMs(spotifyTrack ? durations.get(spotifyTrack) : null));
 
   // Where the colour burst for the next slide starts: the tap point, or the
   // screen edge in the direction of travel.
