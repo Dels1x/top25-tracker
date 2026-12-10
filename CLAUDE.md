@@ -870,9 +870,13 @@ There is no test runner configured yet.
   `wrappedStats.ts`. Scoring options are fixed (`showLinkedArtists` ON so Mount Eerie/The
   Microphones count as "Phil Elverum"; `showBandMembers` OFF so Deftones doesn't add a
   "Chino Moreno" row; producers/duos off; repeats counted once - the owner's call), not taken
-  from the main site's toggles. The background's colors are registered CSS custom
+  from the main site's toggles. The background is a comic-poster collage of Action Bronson
+  photos (`app/src/assets/wrapped/`, listed with a per-photo zoom focus point in `PHOTOS` in
+  `Wrapped.tsx`, the owner's pick): each slide picks a photo by its index and slowly zooms
+  toward the focus point, with a second diagonal panel on screens 900px and wider, a
+  theme-colored tint and a halftone dot screen on top. The tint's colors are registered CSS custom
   properties (`@property --w-c1/--w-c2/--w-base` in `Wrapped.module.css`) so they blend
-  between slide themes; ambient motion is CSS keyframes, disabled under
+  between slide themes; the zoom is a CSS keyframe animation, disabled under
   `prefers-reduced-motion`, and framer-motion's own animations follow the same setting via
   `MotionConfig reducedMotion="user"`. Cross-person stats: "shared with X" =
   this person's year picks that X had at ANY point (owner's decision); "who called it

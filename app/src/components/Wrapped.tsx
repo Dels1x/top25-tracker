@@ -21,6 +21,17 @@ import {
 import { RankMonths } from "./WrappedRanking";
 import { Cover } from "./WrappedCover";
 import styles from "./Wrapped.module.css";
+import bronsonBeach from "../assets/wrapped/bronson-beach.jpg";
+import bronsonBrick from "../assets/wrapped/bronson-brick.jpg";
+import bronsonDuo from "../assets/wrapped/bronson-duo.jpg";
+import bronsonExplosion from "../assets/wrapped/bronson-explosion.jpg";
+import bronsonLaugh from "../assets/wrapped/bronson-laugh.avif";
+import bronsonShades from "../assets/wrapped/bronson-shades.jpg";
+import bronsonSuits from "../assets/wrapped/bronson-suits.jpg";
+import bronsonWoods from "../assets/wrapped/bronson-woods.jpg";
+import bronsonYard from "../assets/wrapped/bronson-yard.jpg";
+import bronsonYard2 from "../assets/wrapped/bronson-yard2.jpg";
+import bronsonYearbook from "../assets/wrapped/bronson-yearbook.jpg";
 
 interface WrappedProps {
   dataset: Dataset;
@@ -34,6 +45,7 @@ function wrappedHash(person?: string): string {
 
 export function Wrapped({ dataset, person }: WrappedProps) {
   const valid = person && dataset.people.includes(person) ? person : null;
+  usePreloadPhotos();
 
   useEffect(() => {
     const previous = document.title;
@@ -75,94 +87,77 @@ function seeded(seed: number): number {
   return x - Math.floor(x);
 }
 
-type ShapeKind = "ring" | "dot" | "squiggle" | "plus";
-const SHAPE_KINDS: ShapeKind[] = ["ring", "dot", "squiggle", "plus", "ring"];
-
-interface ShapeSpec {
-  kind: ShapeKind;
-  size: number;
-  top: number;
-  left: number;
-  drift: number;
-  color: 1 | 2;
+interface Photo {
+  src: string;
+  /** Point the slow zoom heads toward (usually a face), as CSS percentages. */
+  focus: string;
 }
 
-/** Decorative shapes for one slide, kept to the screen edges so they sit behind text. */
-function shapeLayout(seed: number): ShapeSpec[] {
-  return SHAPE_KINDS.map((kind, i) => {
-    const r = (k: number) => seeded(seed * 31 + i * 7 + k);
-    const onLeft = i % 2 === 0;
-    return {
-      kind,
-      size: kind === "dot" ? 12 + r(1) * 16 : 40 + r(1) * 70,
-      top: 4 + r(2) * 86,
-      left: onLeft ? -10 + r(3) * 12 : 88 + r(3) * 10,
-      drift: 16 + r(4) * 14,
-      color: i % 2 === 0 ? 1 : 2,
-    };
-  });
+const PHOTOS: Photo[] = [
+  { src: bronsonLaugh, focus: "48% 18%" },
+  { src: bronsonYearbook, focus: "50% 38%" },
+  { src: bronsonExplosion, focus: "45% 12%" },
+  { src: bronsonBeach, focus: "50% 24%" },
+  { src: bronsonYard, focus: "45% 18%" },
+  { src: bronsonSuits, focus: "40% 25%" },
+  { src: bronsonBrick, focus: "50% 32%" },
+  { src: bronsonWoods, focus: "85% 28%" },
+  { src: bronsonShades, focus: "45% 24%" },
+  { src: bronsonDuo, focus: "28% 30%" },
+  { src: bronsonYard2, focus: "45% 18%" },
+];
+
+/** Download every photo up front so a slide change never shows a half-loaded image. */
+function usePreloadPhotos() {
+  useEffect(() => {
+    for (const photo of PHOTOS) new Image().src = photo.src;
+  }, []);
 }
 
-function Shape({ spec }: { spec: ShapeSpec }) {
-  const stroke = spec.color === 1 ? "var(--w-c1)" : "var(--w-c2)";
-  const inner = (() => {
-    switch (spec.kind) {
-      case "ring":
-        return <div className={styles.shapeRing} style={{ borderColor: stroke }} />;
-      case "dot":
-        return <div className={styles.shapeDot} style={{ background: stroke }} />;
-      case "plus":
-        return (
-          <svg viewBox="0 0 40 40" className={styles.shapeSvg}>
-            <path d="M20 4v32M4 20h32" stroke={stroke} strokeWidth="5" strokeLinecap="round" />
-          </svg>
-        );
-      case "squiggle":
-        return (
-          <svg viewBox="0 0 100 30" className={styles.shapeSvg}>
-            <path
-              d="M4 15c8-12 16-12 24 0s16 12 24 0 16-12 24 0 16 12 20 4"
-              fill="none"
-              stroke={stroke}
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-          </svg>
-        );
-    }
-  })();
+/** Full-bleed photo that slowly zooms toward its focus point, cross-fading in on change. */
+function PhotoPanel({ photo, className }: { photo: Photo; className: string }) {
   return (
-    <motion.div
-      className={styles.shape}
-      style={{ top: `${spec.top}%`, left: `${spec.left}%`, width: spec.size, height: spec.size }}
-      initial={{ opacity: 0, scale: 0, rotate: -45 }}
-      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-      exit={{ opacity: 0, scale: 0.4, rotate: 45 }}
-      transition={{ type: "spring", stiffness: 90, damping: 14 }}
-    >
-      <div className={styles.shapeDrift} style={{ animationDuration: `${spec.drift}s` }}>
-        {inner}
-      </div>
-    </motion.div>
+    <div className={className}>
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={photo.src}
+          className={styles.photoLayer}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.2, ease: "easeInOut" }}
+        >
+          <img
+            className={styles.photo}
+            src={photo.src}
+            alt=""
+            draggable={false}
+            style={{ objectPosition: photo.focus, transformOrigin: photo.focus }}
+          />
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
 
+/**
+ * Comic-poster background: a slowly zooming photo tinted with the slide's
+ * theme colours under a halftone screen, plus a second diagonal panel on wide
+ * screens. `seed` picks the photos, so each slide gets its own.
+ */
 function Backdrop({ theme, seed = 0 }: { theme: Theme; seed?: number }) {
   const [primary, secondary, base] = theme;
   const vars = { "--w-c1": primary, "--w-c2": secondary, "--w-base": base } as React.CSSProperties;
+  const main = PHOTOS[seed % PHOTOS.length];
+  const side = PHOTOS[(seed + 5) % PHOTOS.length];
   return (
     <div className={styles.backdrop} style={vars} aria-hidden="true">
-      <div className={styles.aurora} />
-      <div className={`${styles.blob} ${styles.blobA}`} />
-      <div className={`${styles.blob} ${styles.blobB}`} />
-      <div className={`${styles.blob} ${styles.blobC}`} />
-      <AnimatePresence>
-        {shapeLayout(seed).map((spec, i) => (
-          <Shape key={`${seed}-${i}`} spec={spec} />
-        ))}
-      </AnimatePresence>
-      <div className={styles.vignette} />
-      <div className={styles.grain} />
+      <PhotoPanel photo={main} className={styles.mainPanel} />
+      <PhotoPanel photo={side} className={styles.sidePanel} />
+      <div className={styles.tint} />
+      <div className={styles.halftone} />
+      <div className={styles.scrim} />
+      <div className={styles.gutter} />
     </div>
   );
 }
