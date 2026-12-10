@@ -887,6 +887,16 @@ There is no test runner configured yet.
   track ID per page load, found URLs also kept in localStorage, failures not persisted), since the
   CSV has no image URLs. A failed lookup shows a first-letter placeholder; `spotify:local:` tracks always do. The
   plan and remaining ideas are in `WRAPPED_PLAN.md` at the repo root.
+  **Spotify playback** (`app/src/lib/spotify.ts`, `useSpotifyPlayback.ts`, `WrappedSpotify.tsx`):
+  a "Connect Spotify" button signs in with Spotify's PKCE flow (client ID in `spotify.ts`, no
+  secret, no backend; `main.tsx` calls `handleSpotifyRedirect` before rendering to finish the
+  redirect and restore the `#/wrapped/...` hash). After that, each slide with a `track` in
+  `buildSlides` tells the viewer's open Spotify app to play it via
+  `PUT /v1/me/player/play`; slides without one keep the current song. Needs Spotify Premium,
+  and the app is on Spotify's Personal tier: only the owner plus up to 5 accounts added under
+  User Management in the Spotify dashboard can sign in. The redirect URI is the site root, so
+  every host the site runs on must be registered in the dashboard; `localhost` is rejected
+  by Spotify, which is why `vite.config.ts` serves dev on `127.0.0.1`.
   **Top 100** (`app/src/lib/wrappedTop100.ts` + `WrappedRanking.tsx`): near the end of the
   slideshow a gate slide asks the person to order their year's monthly lists best to worst
   (drag handle or up/down buttons), saved under

@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  hasSpotifySession,
+  isLocalhostHost,
+  playOnSpotify,
+  spotifyLoginSettled,
+  startSpotifyLogin,
+  type PlayResult,
+} from "./spotify";
+import { usePersistedState } from "./usePersistedState";
+
+/** Wait this long on a slide before switching tracks, so tapping through quickly doesn't spam Spotify. */
+const PLAY_DELAY_MS = 600;
+
+export type Problem = Exclude<PlayResult, "ok" | "signed-out"> | "localhost";
+
+export interface SpotifyPlayback {
+  connected: boolean;
+  enabled: boolean;
+  problem: Problem | null;
+  connect: () => void;
+  toggle: () => void;
+  retry: () => void;
+}
+
+/** Plays `track` in the viewer's Spotify app whenever it changes, once they've connected. */
+export function useSpotifyPlayback(track: string | null): SpotifyPlayback {
+  const [connected, setConnected] = useState(hasSpotifySession);
+  const [enabled, setEnabled] = usePersistedState("top25tracker:wrapped:spotifyPlayback", true);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const lastSent = useRef<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void spotifyLoginSettled().then((ok) => {
+      if (live) setConnected(ok);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!connected || !enabled || !track || track === lastSent.current) return;
+    const timer = setTimeout(() => {
+      lastSent.current = track;
+      void playOnSpotify(track).then((result) => {
+        if (result !== "ok") lastSent.current = null;
+        if (result === "signed-out") setConnected(false);
+        setProblem(result === "ok" || result === "signed-out" ? null : result);
+      });
+    }, PLAY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [track, connected, enabled, attempt]);
+
+  return {
+    connected,
+    enabled,
+    problem,
+    connect: () => {
+      if (isLocalhostHost()) setProblem("localhost");
+      // crypto.subtle needs a secure context, e.g. not a plain-http LAN address.
+      else startSpotifyLogin().catch(() => setProblem("error"));
+    },
+    toggle: () => {
+      lastSent.current = null;
+      setProblem(null);
+      setEnabled(!enabled);
+    },
+    retry: () => {
+      lastSent.current = null;
+      setAttempt((a) => a + 1);
+    },
+  };
+}
