@@ -897,12 +897,12 @@ There is no test runner configured yet.
   The real Spotify app ignored the play request's `position_ms` (owner's report), so
   `seekAfterLoad` also sends `PUT /v1/me/player/seek` 50 ms after a successful play, skipped
   if a newer play request has started since.
-  No song is assigned to two slides (owner's call): `buildSlides`' `pick` takes each slide's
+  The #1 artist slide picks from all of that artist's year songs, best placement first, so it stays on the artist when its top song is taken. No song is assigned to two slides (owner's call): `buildSlides`' `pick` takes each slide's
   first not-yet-used song from its own list, best first, holding the song of the year back for
   its own slide. `app/src/lib/wrappedSongChoices.ts` holds hand-picked overrides per person
   (keyed by Spotify track ID, times as "m:ss"): `slides` fixes a slide's song, `replace` swaps
   a song for another wherever it would play (or `null` to never play it), and `start` sets a
-  song's start time instead of the percentage rule. Only delsix has entries so far, from the
+  song's start time (a `slides` entry may omit its own) instead of the percentage rule. Only delsix has entries so far, from the
   owner's `song_timings.txt` at the repo root. Slides that aren't about a song (or whose songs are all used) then take the next unused song from `spareSongs` (each month's top 5, best-ranked first). The
   device comes from `GET /v1/me/player/devices` (the active one, else the first open app
   that accepts remote commands), because without a `device_id` Spotify only targets an
@@ -913,7 +913,7 @@ There is no test runner configured yet.
   User Management in the Spotify dashboard can sign in. The redirect URI is the site root, so
   every host the site runs on must be registered in the dashboard; `localhost` is rejected
   by Spotify, which is why `vite.config.ts` serves dev on `127.0.0.1`.
-  **Odds and ends** and **Not my thing, but…** slides (`buildOddities`/`buildOffTaste` in `wrappedStats.ts`): the first shows the most spots one artist took in a single month (shown only at 3+), the longest and shortest song, and the word in the most song titles (stopwords and words under 3 letters skipped). The second lists up to 3 artists (grouped by first credited artist) whose year songs have every genre under 5% of the person's picks BEFORE the year - measured against earlier years so a genre that took over this year (hryash's 2026 folk) can't push itself out. Ordered by how often the shown genre (the song's rarest) was picked before, then by rarity of the song's most common genre, then by song count.
+  **Odds and ends** and **Not my thing, but…** slides (`buildOddities`/`buildOffTaste` in `wrappedStats.ts`): the first shows the most spots one artist took in a single month (shown only at 3+), the longest and shortest song, and the word in the most song titles with those songs listed (stopwords and words under 3 letters skipped). The second lists up to 3 artists (grouped by first credited artist) whose year songs have every genre under 5% of the person's picks BEFORE the year - measured against earlier years so a genre that took over this year (hryash's 2026 folk) can't push itself out. Ordered by how often the shown genre (the song's rarest) was picked before, then by rarity of the song's most common genre, then by song count.
   **Top 100** (`app/src/lib/wrappedTop100.ts` + `WrappedRanking.tsx`): near the end of the
   slideshow a gate slide asks the person to order their year's monthly lists best to worst
   (drag handle or up/down buttons), saved under

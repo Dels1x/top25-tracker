@@ -1110,6 +1110,25 @@
   word-break: break-word;
 }
 
+.oddWordSongs {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #fff;
+}
+
+.oddWordSongs li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oddWordArtist {
+  color: rgba(255, 255, 255, 0.6);
+}
+
 .oddTime {
   font-weight: 700;
   color: rgba(255, 255, 255, 0.65);

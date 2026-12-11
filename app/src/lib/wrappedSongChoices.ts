@@ -7,7 +7,8 @@
 
 export interface SongChoice {
   track: string;
-  start: string;
+  /** "m:ss"; omitted, the song starts at the usual point (startPositionMs). */
+  start?: string;
 }
 
 export interface PersonSongChoices {
@@ -23,13 +24,16 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
   delsix: {
     slides: {
       bookends: { track: "2yebN9Tq5EreCAYQ4oKsY5", start: "0:31" },
-      oddities: { track: "1BNZMXjqqULiV0DmFU1B8S", start: "6:40" }, // Slint - Good Morning, Captain
+      months: { track: "1zegQf2IjsYYJGBgJMsbNk", start: "0:39" }, // Red House Painters - Katy Song
+      wonder: { track: "1BNZMXjqqULiV0DmFU1B8S", start: "6:40" }, // Slint - Good Morning, Captain
+      // Have A Nice Life - Waiting for Black Metal Records to Come in the Mail
+      oddities: { track: "3uIA46kBcrbOII0DEXFfkI", start: "2:21" },
+      calledFirst: { track: "3dT2RKV6s4JEDf9l5TRiln" }, // Mount Eerie - I Need New Eyes
+      offTaste: { track: "1TTdSQ41KQo8EexOrV0tGT", start: "1:10" }, // Kero Kero Bonito - Only Acting
       overlap: { track: "0ZTOTyYZp650bn0vM796nw", start: "0:44" }, // Open Mike Eagle - She Swear I'm Colorblind
       summary: { track: "00g0GvhNxHFcGKLJsDSx9J", start: "2:39" }, // Red House Painters - Smokey
     },
     replace: {
-      // Fishmans - LONG SEASON - Live -> Kero Kero Bonito - Only Acting
-      "61QOvLPX4kjn3TQ7OJV2dL": { track: "1TTdSQ41KQo8EexOrV0tGT", start: "1:10" },
       // Newfound Interest in Connecticut - The Arctic Circle -> Sun Kil Moon - Duk Koo Kim
       "75AacXzNaHreQemVPhiW8P": { track: "5LlfYiHiK7xYMuP6NYaR5w", start: "3:23" },
       "228GcDvINSeUpeoiZ46eB0": null, // The Microphones - I Felt My Size
@@ -41,14 +45,12 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
       "7AFzpZBgZUXK4rZOcSq90S": "2:19", // Mount Eerie - I Walk
       "47T4t4ljQwKpjJd425Qx13": "2:11", // R.A.P. Ferreira - CYCLES
       "51c94ac31swyDQj9B3Lzs3": "3:36", // Deftones - Change (In the House of Flies)
-      "3uIA46kBcrbOII0DEXFfkI": "2:21", // Have A Nice Life - Waiting for Black Metal Records to Come in the Mail
       "6ul6WX5JLACYp8tenNV0LC": "2:28", // Swans - Killing for Company
       "1uBsu3PbD2909UBIfEMLvK": "0:35", // The Rolling Stones - Jumpin' Jack Flash
       "7xDAU9IAMyWjl7ia3hRxs7": "2:16", // Team Sleep - Blvd. Nights
       "06RKqktximm0kH8NVvxTyN": "0:58", // Deftones - Cherry Waves
       "5VlNOYN5NBdd67quEPeTsW": "1:54", // Rav, Kill Bill the Rapper - Save Face As...
       "3oNP9Gh1NY4sjqaVUaNjTQ": "6:48", // Slint - Washer
-      "1zegQf2IjsYYJGBgJMsbNk": "0:39", // Red House Painters - Katy Song
       "5YQ1Lx8xVaRST3wAAF8p4J": "0:50", // Kill Bill: The Rapper - BLUE GENDER
       "2N9DSzHxPdD3g1eZi2s8Zk": "4:51", // Mount Eerie - Ravens
       "7dJUyCOPIBSFYZja7BHNNW": "3:44", // Bark Psychosis - Shapeshifting
@@ -74,7 +76,7 @@ export function chosenStarts(choices: PersonSongChoices): Map<string, number> {
   const starts = new Map<string, number>();
   for (const [track, time] of Object.entries(choices.start ?? {})) starts.set(track, parseTime(time));
   for (const choice of [...Object.values(choices.replace ?? {}), ...Object.values(choices.slides ?? {})]) {
-    if (choice) starts.set(choice.track, parseTime(choice.start));
+    if (choice?.start) starts.set(choice.track, parseTime(choice.start));
   }
   return starts;
 }

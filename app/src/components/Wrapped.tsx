@@ -578,7 +578,7 @@ function buildSlides(
   add("intro", THEMES.violet, 6000, IntroSlide, () => pick(ids(data.hallOfFame)));
   add("totals", THEMES.ocean, 8000, TotalsSlide);
   if (data.firstPick) add("bookends", THEMES.sunset, 8000, BookendsSlide, () => pick(ids([data.firstPick, data.lastPick])));
-  if (data.topArtists.length > 0) add("topArtist", THEMES.gold, 9000, TopArtistSlide, () => pick(covers(data.topArtists.slice(0, 1))));
+  if (data.topArtists.length > 0) add("topArtist", THEMES.gold, 9000, TopArtistSlide, () => pick(data.topArtistSongs));
   if (data.topArtists.length > 1) add("topArtists", THEMES.rose, 13000, TopArtistsSlide, () => pick(covers(data.topArtists.slice(1))));
   if (data.discoveries.length > 0) add("discoveries", THEMES.lime, 13000, DiscoveriesSlide, () => pick(covers(data.discoveries)));
   if (data.topAlbums.length > 0) add("albums", THEMES.ocean, 13000, AlbumsSlide, () => pick(covers(data.topAlbums)));
@@ -1450,7 +1450,14 @@ function OdditiesSlide({ data }: SlideProps) {
         <Reveal delay={0.9} className={styles.duel}>
           <div className={styles.duelLabel}>Word of the year</div>
           <div className={styles.duelValue}>“{titleWord.word}”</div>
-          <div className={styles.duelSub}>shows up in {titleWord.count} of your song titles</div>
+          <div className={styles.duelSub}>shows up in {titleWord.songs.length} of your song titles:</div>
+          <ul className={styles.oddWordSongs}>
+            {titleWord.songs.map((song) => (
+              <li title={`${song.title} · ${song.artists}`} key={`${song.month}-${song.title}`}>
+                {song.title} <span className={styles.oddWordArtist}>· {song.artists}</span>
+              </li>
+            ))}
+          </ul>
         </Reveal>
       )}
     </Shell>

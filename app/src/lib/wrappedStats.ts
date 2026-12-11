@@ -92,7 +92,7 @@ export interface Oddities {
   longest: TimedSong | null;
   shortest: TimedSong | null;
   /** The word that shows up in the most song titles. */
-  titleWord: { word: string; count: number } | null;
+  titleWord: { word: string; songs: SongRef[] } | null;
 }
 
 /** An artist from a genre the person barely picked before this year. */
@@ -116,6 +116,8 @@ export interface WrappedData {
   lastPick: SongRef | null;
   topArtists: TopArtistEntry[];
   topArtistFriendCounts: Array<{ person: string; count: number }>;
+  /** Spotify IDs of the top artist's songs this year, best placement first. */
+  topArtistSongs: string[];
   discoveries: DiscoveryEntry[];
   topAlbums: RankedEntry[];
   topGenres: RankedEntry[];
@@ -202,7 +204,16 @@ function buildOddities(tracks: YearTrack[]): Oddities {
     takeover,
     longest: timedRef(timed[0]),
     shortest: timed.length > 1 ? timedRef(timed[timed.length - 1]) : null,
-    titleWord: count >= ODDITY_MIN_COUNT ? { word, count } : null,
+    titleWord:
+      count >= ODDITY_MIN_COUNT
+        ? {
+            word,
+            songs: tracks
+              .filter((t) => titleWords(t.title).has(word))
+              .sort((a, b) => a.month.localeCompare(b.month) || a.rank - b.rank)
+              .map((t) => songRef(t, t.month)),
+          }
+        : null,
   };
 }
 
@@ -326,6 +337,10 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     lastYearRank: lastYearRank.get(a.artist) ?? null,
   }));
   const topArtistName = topArtists[0]?.name;
+  const topArtistSongs = tracks
+    .filter((t) => t.spotifyId && topArtistName && t.scoringArtists.includes(topArtistName))
+    .sort((a, b) => a.rank - b.rank || a.month.localeCompare(b.month))
+    .map((t) => t.spotifyId!);
   const topArtistFriendCounts = topArtistName
     ? friends.map((f) => ({
         person: f,
@@ -542,6 +557,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     lastPick: lastPickTrack ? songRef(lastPickTrack, lastPickTrack.month) : null,
     topArtists,
     topArtistFriendCounts,
+    topArtistSongs,
     discoveries,
     topAlbums,
     topGenres,
