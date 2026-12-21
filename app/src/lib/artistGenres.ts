@@ -120,6 +120,13 @@ export const GENRES = [
     "Folk Rock",
     "Industrial Hip-Hop",
     "Rage",
+  "Country",
+    "Alt-Country",
+    "Country Rock",
+    "Contemporary Folk",
+    "Chamber Pop",
+    "Crank Wave",
+    "Baggy",
 ] as const;
 
 export type Genre = (typeof GENRES)[number];
@@ -221,6 +228,12 @@ const PARENT_GENRE: Record<string, Genre[]> = {
   "Folk Rock": ["Rock"],
   "Industrial Hip-Hop": ["Alternative Hip-Hop"],
   "Rage": ["Trap"],
+  "Alt-Country": ["Country"],
+  "Country Rock": ["Country", "Rock"],
+  "Contemporary Folk": ["Folk"],
+  "Chamber Pop": ["Pop"],
+  "Crank Wave": ["Post-Punk"],
+  "Baggy": ["Indie Rock"],
 };
 
 /** Shown for a track with no artist we can classify at all. */
@@ -565,6 +578,8 @@ export const ARTIST_GENRES: Record<string, Genre[]> = {
   "slowthai": ["Hip-Hop"],
   "Dreamville": ["Hip-Hop"],
 
+  "dälek": ["Experimental Hip-Hop", "Industrial Hip-Hop", "Abstract Hip-Hop"],
+
   // ===== Rap/metal/rock crossover acts (own entry, not major-genre inferred) =====
   "JID": ["Southern Hip-Hop", "Alternative Trap"],
   "Joyner Lucas": ["Hip-Hop"],
@@ -677,6 +692,9 @@ export const ARTIST_GENRES: Record<string, Genre[]> = {
   "Queen": ["Hard Rock", "Pop Rock"],
   "Carissa's Wierd": ["Slowcore", "Indie Folk"],
 
+  "Black Country, New Road": ["Experimental Rock", "Post-Rock", "Crank Wave", "Art Rock", "Chamber Pop"],
+  "Dev Lemons": ["Baggy", "Neo-Psychedelia"],
+
   // ===== Metal =====
   "Black Sabbath": ["Metal", "Rock", "Heavy Metal"],
   "TOOL": ["Alternative Metal", "Progressive Metal"],
@@ -710,6 +728,11 @@ export const ARTIST_GENRES: Record<string, Genre[]> = {
   Fishmans: ["Neo-Psychedelia", "Dream Pop", "Post-Rock"],
   "Newfound Interest in Connecticut": ["Midwest Emo", "Post-Rock"],
   "On The Might Of Princes": ["Midwest Emo", "Post-Rock"],
+
+  "Songs: Ohia": ["Slowcore", "Contemporary Folk", "Singer-Songwriter", "Alt-Country", "Country Rock"],
+  "Jason Molina": ["Slowcore", "Contemporary Folk", "Singer-Songwriter", "Alt-Country", "Country Rock"],
+  "Sea Power": ["Post-Rock", "Ambient", "Trip Hop"],
+  "Akira Yamaoka": ["Ambient", "Trip Hop", "Alternative Rock"],
 
   // ===== Trip Hop / downtempo / electronic =====
   "Massive Attack": ["Trip Hop"],
