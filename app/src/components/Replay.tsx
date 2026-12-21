@@ -5,7 +5,7 @@ import { listsForPerson } from "../lib/stats";
 import { sliderTickIndices } from "../lib/sliderTicks";
 import { directGenresForArtists, UNTAGGED_GENRE } from "../lib/artistGenres";
 import { decadeBucketForTrack, formatReleaseDate, yearBucketForTrack } from "../lib/releaseEra";
-import { DURATION_BUCKETS, durationBucketForTrack, formatDuration } from "../lib/durationBuckets";
+import { DURATION_BUCKETS, durationBucketForTrack, formatDuration, formatTotalDuration } from "../lib/durationBuckets";
 import { buildArtistColorMap } from "../lib/colors";
 import { AlbumArt } from "./AlbumArt";
 import styles from "./Replay.module.css";
@@ -383,6 +383,9 @@ export function Replay({ dataset, person }: ReplayProps) {
         </button>
 
         <span className={styles.monthLabel}>{formatMonthLong(current.month)}</span>
+        <span className={styles.monthLength} title="Total length of this month's songs">
+          {formatTotalDuration(current.tracks.reduce((sum, t) => sum + (t.durationMs ?? 0), 0))} total
+        </span>
 
         <button
           type="button"

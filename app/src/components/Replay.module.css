@@ -49,6 +49,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.monthLength {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .copyButton {
   margin-left: auto;
   border: 1px solid var(--border);

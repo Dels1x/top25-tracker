@@ -715,7 +715,7 @@ export const ARTIST_GENRES: Record<string, Genre[]> = {
   "my bloody valentine": ["Shoegaze", "Noise Pop"],
   "Beach House": ["Dream Pop", "Indie Pop", "Neo-Psychedelia"],
   Panchiko: ["Shoegaze", "Indie Rock"],
-  "Red House Painters": ["Slowcore"],
+  "Red House Painters": ["Slowcore", "Folk Rock"],
   "Sun Kil Moon": ["Singer-Songwriter", "Folk Rock"],
   "Tacoma Radar": ["Slowcore", "Dream Pop"],
   "Have A Nice Life": ["Shoegaze", "Post-Rock", "Post-Punk", "Gothic Rock"],
