@@ -5,7 +5,7 @@ import { listsForPerson } from "../lib/stats";
 import { sliderTickIndices } from "../lib/sliderTicks";
 import { directGenresForArtists, UNTAGGED_GENRE } from "../lib/artistGenres";
 import { decadeBucketForTrack, formatReleaseDate, yearBucketForTrack } from "../lib/releaseEra";
-import { DURATION_BUCKETS, durationBucketForTrack, formatDuration, formatTotalDuration } from "../lib/durationBuckets";
+import { DURATION_BUCKETS, durationBucketForTrack, formatDuration, formatTotalDurationWords } from "../lib/durationBuckets";
 import { buildArtistColorMap } from "../lib/colors";
 import { AlbumArt } from "./AlbumArt";
 import styles from "./Replay.module.css";
@@ -363,6 +363,8 @@ export function Replay({ dataset, person }: ReplayProps) {
   // each other within the one chart they're drawn on.
   const monthArtistColors = buildArtistColorMap(monthStats.artists.map((r) => r.name));
 
+  const monthLengthMs = current.tracks.reduce((sum, t) => sum + (t.durationMs ?? 0), 0);
+
   return (
     <div className={styles.wrap}>
       <div className={styles.headRow}>
@@ -384,7 +386,8 @@ export function Replay({ dataset, person }: ReplayProps) {
 
         <span className={styles.monthLabel}>{formatMonthLong(current.month)}</span>
         <span className={styles.monthLength} title="Total length of this month's songs">
-          {formatTotalDuration(current.tracks.reduce((sum, t) => sum + (t.durationMs ?? 0), 0))} total
+          <span className={styles.lengthLong}>{formatTotalDurationWords(monthLengthMs)} total</span>
+          <span className={styles.lengthShort}>{formatTotalDurationWords(monthLengthMs, true)} total</span>
         </span>
 
         <button

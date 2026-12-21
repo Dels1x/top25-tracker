@@ -81,3 +81,20 @@ export function formatTotalDuration(totalMs: number): string {
   }
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
+
+/**
+ * Spelled-out summed duration with zero parts left out: "2 hours 16 minutes 27 seconds",
+ * or with `short` "2 hr 16 min 27 sec".
+ */
+export function formatTotalDurationWords(totalMs: number, short = false): string {
+  const totalSeconds = Math.round(totalMs / 1000);
+  const parts: Array<[number, string, string]> = [
+    [Math.floor(totalSeconds / 3600), "hour", "hr"],
+    [Math.floor((totalSeconds % 3600) / 60), "minute", "min"],
+    [totalSeconds % 60, "second", "sec"],
+  ];
+  const words = parts
+    .filter(([n]) => n > 0)
+    .map(([n, unit, abbr]) => (short ? `${n} ${abbr}` : `${n} ${unit}${n === 1 ? "" : "s"}`));
+  return words.length > 0 ? words.join(" ") : short ? "0 sec" : "0 seconds";
+}

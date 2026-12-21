@@ -55,6 +55,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lengthShort {
+  display: none;
+}
+
 .copyButton {
   margin-left: auto;
   border: 1px solid var(--border);
@@ -435,6 +439,14 @@
 }
 
 @media (max-width: 560px) {
+  .lengthLong {
+    display: none;
+  }
+
+  .lengthShort {
+    display: inline;
+  }
+
   .wrap {
     padding: 20px 18px 22px;
   }
