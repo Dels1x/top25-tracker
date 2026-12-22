@@ -25,7 +25,8 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
     slides: {
       bookends: { track: "2yebN9Tq5EreCAYQ4oKsY5", start: "0:31" },
       months: { track: "1zegQf2IjsYYJGBgJMsbNk", start: "0:39" }, // Red House Painters - Katy Song
-      wonder: { track: "1BNZMXjqqULiV0DmFU1B8S", start: "6:40" }, // Slint - Good Morning, Captain
+      subgenres: { track: "1BNZMXjqqULiV0DmFU1B8S", start: "6:40" }, // Slint - Good Morning, Captain
+      wonder: { track: "7dJUyCOPIBSFYZja7BHNNW", start: "3:44" }, // Bark Psychosis - Shapeshifting
       // Have A Nice Life - Waiting for Black Metal Records to Come in the Mail
       oddities: { track: "3uIA46kBcrbOII0DEXFfkI", start: "2:21" },
       calledFirst: { track: "3dT2RKV6s4JEDf9l5TRiln" }, // Mount Eerie - I Need New Eyes
@@ -53,7 +54,6 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
       "3oNP9Gh1NY4sjqaVUaNjTQ": "6:48", // Slint - Washer
       "5YQ1Lx8xVaRST3wAAF8p4J": "0:50", // Kill Bill: The Rapper - BLUE GENDER
       "2N9DSzHxPdD3g1eZi2s8Zk": "4:51", // Mount Eerie - Ravens
-      "7dJUyCOPIBSFYZja7BHNNW": "3:44", // Bark Psychosis - Shapeshifting
       "4Uiw0Sl9yskBaC6P4DcdVD": "3:55", // Deftones - Be Quiet and Drive (Far Away)
     },
   },
