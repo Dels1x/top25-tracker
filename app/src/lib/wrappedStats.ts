@@ -75,6 +75,8 @@ export interface SongRef {
 export interface RankedEntry {
   name: string;
   count: number;
+  /** Placement points behind the ranking (a #1 pick is 100). */
+  points: number;
   /** A representative track for cover art. */
   coverId: string | null;
 }
@@ -392,6 +394,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
   const topArtists: TopArtistEntry[] = artistRows.slice(0, LIST_SIZE).map((a) => ({
     name: a.artist,
     count: a.count,
+    points: a.total,
     coverId: coverFor(tracks, (t) => t.scoringArtists.includes(a.artist)),
     lastYearRank: lastYearRank.get(a.artist) ?? null,
   }));
@@ -416,13 +419,14 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     .filter((a) => a.count >= DISCOVERY_MIN_SONGS)
     .map((a) => {
       const priorCount = priorCounts.get(a.artist) ?? 0;
-      return { artist: a.artist, count: a.count, priorCount, score: rankingScore(a) / (priorCount + 1) };
+      return { artist: a.artist, count: a.count, points: a.total, priorCount, score: rankingScore(a) / (priorCount + 1) };
     })
     .sort((a, b) => b.score - a.score || b.count - a.count)
     .slice(0, LIST_SIZE)
     .map((d) => ({
       name: d.artist,
       count: d.count,
+      points: d.points,
       priorCount: d.priorCount,
       coverId: coverFor(tracks, (t) => t.scoringArtists.includes(d.artist)),
     }));
@@ -434,15 +438,17 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     .map((a) => ({
       name: a.album,
       count: a.count,
+      points: a.total,
       coverId: coverFor(tracks, (t) => t.album === a.album),
     }));
 
   const genreRows = genreTotals(dataset, person, YEAR_POINTS_OPTIONS)
     .filter((g) => g.genre !== UNTAGGED_GENRE)
     .sort(byRankingScore);
-  const toEntry = (g: { genre: string; count: number }): RankedEntry => ({
+  const toEntry = (g: { genre: string; count: number; total: number }): RankedEntry => ({
     name: g.genre,
     count: g.count,
+    points: g.total,
     coverId: null,
   });
   const topGenres = genreRows.filter((g) => MAIN_GENRES.has(g.genre)).slice(0, 5).map(toEntry);

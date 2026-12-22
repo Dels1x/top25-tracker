@@ -826,6 +826,16 @@ function SongList({ songs, accent, showMonth }: { songs: SongRef[]; accent: stri
   );
 }
 
+/** A ranking row's value: the song count with its placement points underneath. */
+function PointsAndSongs({ entry }: { entry: RankedEntry }) {
+  return (
+    <>
+      {entry.count}
+      <span className={styles.rowPoints}>{Math.round(entry.points).toLocaleString()} pts</span>
+    </>
+  );
+}
+
 function rankedRows(entries: RankedEntry[], accent: string, unit: string, withCovers: boolean) {
   const max = Math.max(1, ...entries.map((e) => e.count));
   return (
@@ -836,7 +846,7 @@ function rankedRows(entries: RankedEntry[], accent: string, unit: string, withCo
           i={i}
           name={e.name}
           coverId={withCovers ? e.coverId : undefined}
-          value={e.count}
+          value={<PointsAndSongs entry={e} />}
           barShare={e.count / max}
           accent={accent}
         />
@@ -1004,13 +1014,13 @@ function TopArtistsSlide({ data, theme }: SlideProps) {
             i={i}
             name={a.name}
             coverId={a.coverId}
-            value={a.count}
+            value={<PointsAndSongs entry={a} />}
             barShare={a.count / max}
             accent={theme[0]}
             badge={<Movement rank={i + 1} lastYearRank={a.lastYearRank} />}
           />
         ))}
-        <li className={styles.listUnit}>songs · arrows compare with your {WRAPPED_YEAR - 1} ranking</li>
+        <li className={styles.listUnit}>songs and points · arrows compare with your {WRAPPED_YEAR - 1} ranking</li>
       </ol>
     </Shell>
   );
@@ -1028,12 +1038,12 @@ function DiscoveriesSlide({ data, theme }: SlideProps) {
             name={d.name}
             sub={d.priorCount === 0 ? "brand new to you" : `only ${plural(d.priorCount, "song")} before ${WRAPPED_YEAR}`}
             coverId={d.coverId}
-            value={d.count}
+            value={<PointsAndSongs entry={d} />}
             barShare={d.count / max}
             accent={theme[0]}
           />
         ))}
-        <li className={styles.listUnit}>songs this year</li>
+        <li className={styles.listUnit}>songs and points this year</li>
       </ol>
     </Shell>
   );
@@ -1042,7 +1052,7 @@ function DiscoveriesSlide({ data, theme }: SlideProps) {
 function AlbumsSlide({ data, theme }: SlideProps) {
   return (
     <Shell eyebrow="TOP 10 ALBUMS" title="The records you kept coming back to">
-      {rankedRows(data.topAlbums, theme[0], "songs picked from each", true)}
+      {rankedRows(data.topAlbums, theme[0], "songs picked from each, and their points", true)}
     </Shell>
   );
 }
@@ -1059,7 +1069,7 @@ function GenresSlide({ data, theme }: SlideProps) {
         </p>
       </Reveal>
       <Reveal delay={0.8} className={styles.fullWidth}>
-        {rankedRows(data.topGenres, theme[0], "songs per genre (a song can count toward several)", false)}
+        {rankedRows(data.topGenres, theme[0], "songs and points per genre (a song can count toward several)", false)}
       </Reveal>
     </Shell>
   );
@@ -1068,7 +1078,7 @@ function GenresSlide({ data, theme }: SlideProps) {
 function SubgenresSlide({ data, theme }: SlideProps) {
   return (
     <Shell eyebrow="TOP 10 SUBGENRES" title="Zooming in">
-      {rankedRows(data.topSubgenres, theme[0], "songs per subgenre", false)}
+      {rankedRows(data.topSubgenres, theme[0], "songs and points per subgenre", false)}
     </Shell>
   );
 }
