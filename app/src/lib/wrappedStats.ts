@@ -39,6 +39,24 @@ const SCORING: StatsOptions = {
 };
 const YEAR_OPTIONS: StatsOptions = { ...SCORING, startMonth: YEAR_START, endMonth: YEAR_END };
 
+/** YEAR_OPTIONS with each row's `total` as placement points instead of a song count. */
+const YEAR_POINTS_OPTIONS: StatsOptions = { ...YEAR_OPTIONS, weightByRank: true };
+
+/** Placement points worth as much as one extra song in a ranking (a #1 pick is 100). */
+const POINTS_PER_SONG_GAP = 200;
+
+/**
+ * Ranking score: song count decides, placement points break ties, and only a
+ * very large points lead makes up for having fewer songs.
+ */
+function rankingScore(row: { count: number; total: number }): number {
+  return row.count + row.total / POINTS_PER_SONG_GAP;
+}
+
+function byRankingScore(a: { count: number; total: number }, b: { count: number; total: number }): number {
+  return rankingScore(b) - rankingScore(a);
+}
+
 /** Minimum songs this year for an artist to qualify as a Discovery of the Year. */
 const DISCOVERY_MIN_SONGS = 5;
 const LIST_SIZE = 10;
@@ -104,6 +122,18 @@ export interface OffTasteEntry {
   coverId: string | null;
 }
 
+export interface DiverseMonth {
+  month: string;
+  artists: number;
+  /** Songs by the month's most-picked artist. */
+  topArtistCount: number;
+}
+
+export interface MonthLength {
+  month: string;
+  durationMs: number;
+}
+
 export interface WrappedData {
   person: string;
   friends: string[];
@@ -130,6 +160,9 @@ export interface WrappedData {
   hallOfFame: SongRef[];
   discoveryMonth: MonthCount | null;
   loyalMonth: MonthCount | null;
+  diverseMonth: DiverseMonth | null;
+  longestMonth: MonthLength | null;
+  shortestMonth: MonthLength | null;
   longestStreak: { name: string; length: number; start: string; end: string; coverId: string | null } | null;
   oneMonthWonder: { name: string; month: string; count: number; coverId: string | null } | null;
   sharedWithFriends: Array<{ person: string; count: number; examples: SongRef[] }>;
@@ -172,6 +205,32 @@ function titleWords(title: string): Set<string> {
   const base = title.replace(/\(.*?\)|\[.*?\]| - .*$/g, "").toLowerCase();
   const words = base.match(/[a-z0-9']+/g) ?? [];
   return new Set(words.map((w) => w.replace(/^'+|'+$/g, "")).filter((w) => w.length >= 3 && !TITLE_STOPWORDS.has(w)));
+}
+
+/** The month whose most-picked artist has the fewest songs, then the one with the most artists. */
+function findDiverseMonth(monthTracks: YearTrack[]): DiverseMonth | null {
+  const countsByMonth = new Map<string, Map<string, number>>();
+  for (const t of monthTracks) {
+    const counts = countsByMonth.get(t.month) ?? new Map<string, number>();
+    countsByMonth.set(t.month, counts);
+    for (const a of t.scoringArtists) counts.set(a, (counts.get(a) ?? 0) + 1);
+  }
+  const months = Array.from(countsByMonth, ([month, counts]) => ({
+    month,
+    artists: counts.size,
+    topArtistCount: Math.max(0, ...counts.values()),
+  }));
+  months.sort((a, b) => a.topArtistCount - b.topArtistCount || b.artists - a.artists || a.month.localeCompare(b.month));
+  return months[0] ?? null;
+}
+
+/** Total length of each month's list, longest first. */
+function monthLengths(monthTracks: YearTrack[]): MonthLength[] {
+  const lengths = new Map<string, number>();
+  for (const t of monthTracks) lengths.set(t.month, (lengths.get(t.month) ?? 0) + (t.durationMs ?? 0));
+  return Array.from(lengths, ([month, durationMs]) => ({ month, durationMs })).sort(
+    (a, b) => b.durationMs - a.durationMs
+  );
 }
 
 function buildOddities(tracks: YearTrack[]): Oddities {
@@ -324,11 +383,11 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
   const yearMonths = Array.from(new Set(tracks.map((t) => t.month))).sort();
 
   // Top artists, with last year's position for the movement badge.
-  const artistRows = artistTotals(dataset, person, YEAR_OPTIONS);
+  const artistRows = artistTotals(dataset, person, YEAR_POINTS_OPTIONS).sort(byRankingScore);
   const lastYearRank = new Map(
-    artistTotals(dataset, person, { ...SCORING, startMonth: PREV_START, endMonth: PREV_END }).map(
-      (a, i) => [a.artist, i + 1]
-    )
+    artistTotals(dataset, person, { ...YEAR_POINTS_OPTIONS, startMonth: PREV_START, endMonth: PREV_END })
+      .sort(byRankingScore)
+      .map((a, i) => [a.artist, i + 1])
   );
   const topArtists: TopArtistEntry[] = artistRows.slice(0, LIST_SIZE).map((a) => ({
     name: a.artist,
@@ -348,7 +407,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
       }))
     : [];
 
-  // Discovery of the Year: yearCount / (priorCount + 1), so a couple of old
+  // Discovery of the Year: this year's ranking score / (priorCount + 1), so a couple of old
   // picks barely dent the score while an established favorite drops out.
   const priorCounts = new Map(
     artistTotals(dataset, person, { ...SCORING, endMonth: PREV_END }).map((a) => [a.artist, a.count])
@@ -357,7 +416,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     .filter((a) => a.count >= DISCOVERY_MIN_SONGS)
     .map((a) => {
       const priorCount = priorCounts.get(a.artist) ?? 0;
-      return { artist: a.artist, count: a.count, priorCount, score: a.count / (priorCount + 1) };
+      return { artist: a.artist, count: a.count, priorCount, score: rankingScore(a) / (priorCount + 1) };
     })
     .sort((a, b) => b.score - a.score || b.count - a.count)
     .slice(0, LIST_SIZE)
@@ -368,7 +427,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
       coverId: coverFor(tracks, (t) => t.scoringArtists.includes(d.artist)),
     }));
 
-  const albumRows = albumTotals(dataset, person, YEAR_OPTIONS);
+  const albumRows = albumTotals(dataset, person, YEAR_POINTS_OPTIONS).sort(byRankingScore);
   const topAlbums: RankedEntry[] = albumRows
     .filter((a) => a.album !== UNKNOWN_ALBUM)
     .slice(0, LIST_SIZE)
@@ -378,7 +437,9 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
       coverId: coverFor(tracks, (t) => t.album === a.album),
     }));
 
-  const genreRows = genreTotals(dataset, person, YEAR_OPTIONS).filter((g) => g.genre !== UNTAGGED_GENRE);
+  const genreRows = genreTotals(dataset, person, YEAR_POINTS_OPTIONS)
+    .filter((g) => g.genre !== UNTAGGED_GENRE)
+    .sort(byRankingScore);
   const toEntry = (g: { genre: string; count: number }): RankedEntry => ({
     name: g.genre,
     count: g.count,
@@ -441,6 +502,10 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     if (!loyalMonth || count < loyalMonth.count) loyalMonth = { month, count };
   }
 
+  // Repeats count here: these describe each month's list exactly as it was made.
+  const monthTracks: YearTrack[] = allTracks(dataset, person, { ...YEAR_OPTIONS, includeDuplicates: true });
+  const lengths = monthLengths(monthTracks);
+
   const monthsByArtist = new Map<string, Set<string>>();
   for (const t of tracks) {
     for (const a of t.scoringArtists) {
@@ -449,6 +514,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     }
   }
   const yearCount = new Map(artistRows.map((a) => [a.artist, a.count]));
+  const yearScore = new Map(artistRows.map((a) => [a.artist, rankingScore(a)]));
 
   let longestStreak: WrappedData["longestStreak"] = null;
   for (const [name, months] of monthsByArtist) {
@@ -460,7 +526,7 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
       const better =
         !longestStreak ||
         length > longestStreak.length ||
-        (length === longestStreak.length && (yearCount.get(name) ?? 0) > (yearCount.get(longestStreak.name) ?? 0));
+        (length === longestStreak.length && (yearScore.get(name) ?? 0) > (yearScore.get(longestStreak.name) ?? 0));
       if (better) {
         longestStreak = { name, length, start: sorted[runStart], end: sorted[i], coverId: null };
       }
@@ -475,7 +541,11 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
   for (const [name, months] of monthsByArtist) {
     if (months.size !== 1) continue;
     const count = yearCount.get(name) ?? 0;
-    if (count > 1 && (!oneMonthWonder || count > oneMonthWonder.count)) {
+    const better =
+      !oneMonthWonder ||
+      count > oneMonthWonder.count ||
+      (count === oneMonthWonder.count && (yearScore.get(name) ?? 0) > (yearScore.get(oneMonthWonder.name) ?? 0));
+    if (count > 1 && better) {
       const month = Array.from(months)[0];
       oneMonthWonder = {
         name,
@@ -525,10 +595,10 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     if (beatAll) calledFirst.push(entry);
     else if (beaten.length > 0) putOnBy.push({ ...entry, others: beaten });
   }
-  const byYearCount = (a: CalledFirstEntry, b: CalledFirstEntry) =>
-    (yearCount.get(b.artist) ?? 0) - (yearCount.get(a.artist) ?? 0);
-  calledFirst.sort(byYearCount);
-  putOnBy.sort(byYearCount);
+  const byYearScore = (a: CalledFirstEntry, b: CalledFirstEntry) =>
+    (yearScore.get(b.artist) ?? 0) - (yearScore.get(a.artist) ?? 0);
+  calledFirst.sort(byYearScore);
+  putOnBy.sort(byYearScore);
 
   // Taste overlap: shared artists / combined artists, this year only.
   const myArtists = new Set(monthsByArtist.keys());
@@ -570,6 +640,9 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     hallOfFame,
     discoveryMonth,
     loyalMonth,
+    diverseMonth: findDiverseMonth(monthTracks),
+    longestMonth: lengths[0] ?? null,
+    shortestMonth: lengths.length > 1 ? lengths[lengths.length - 1] : null,
     longestStreak,
     oneMonthWonder,
     sharedWithFriends,

@@ -11,7 +11,7 @@ import {
   type WrappedData,
 } from "../lib/wrappedStats";
 import { fetchCover } from "../lib/useCoverArt";
-import { formatDuration } from "../lib/durationBuckets";
+import { formatDuration, formatTotalDurationWords } from "../lib/durationBuckets";
 import { usePersistedState } from "../lib/usePersistedState";
 import {
   buildTop100,
@@ -588,7 +588,7 @@ function buildSlides(
   if (data.releaseMonthFavorites.some((r) => r.song))
     add("releaseMonths", THEMES.rose, 15000, ReleaseMonthsSlide, () => pick(ids(data.releaseMonthFavorites.map((r) => r.song))));
   if (data.hallOfFame.length > 0) add("hallOfFame", THEMES.gold, 15000, HallOfFameSlide, () => pick(ids(data.hallOfFame)));
-  if (data.discoveryMonth) add("months", THEMES.mint, 8000, MonthsSlide);
+  if (data.discoveryMonth) add("months", THEMES.mint, 10000, MonthsSlide);
   if (data.longestStreak && data.longestStreak.length > 1)
     add("streak", THEMES.lime, 8000, StreakSlide, () => pick([data.longestStreak?.coverId]));
   if (data.oneMonthWonder) add("wonder", THEMES.violet, 8000, WonderSlide, () => pick([data.oneMonthWonder?.coverId]));
@@ -598,7 +598,7 @@ function buildSlides(
     add("sharedAll", THEMES.gold, 11000, SharedAllSlide, () => pick(ids(data.sharedWithEveryone.examples)));
   if (data.calledFirst.length > 0 || data.putOnBy.length > 0) add("calledFirst", THEMES.rose, 12000, CalledFirstSlide);
   if (data.overlap.length > 0) add("overlap", THEMES.mint, 10000, OverlapSlide);
-  add("time", THEMES.sunset, 8000, ListeningTimeSlide);
+  add("time", THEMES.sunset, 10000, ListeningTimeSlide);
   const odd = data.oddities;
   if (odd.takeover || odd.longest || odd.titleWord)
     add("oddities", THEMES.lime, 12000, OdditiesSlide, () => pick([...ids([odd.longest, odd.shortest]), odd.takeover?.coverId]));
@@ -827,7 +827,7 @@ function SongList({ songs, accent, showMonth }: { songs: SongRef[]; accent: stri
 }
 
 function rankedRows(entries: RankedEntry[], accent: string, unit: string, withCovers: boolean) {
-  const max = entries[0]?.count ?? 1;
+  const max = Math.max(1, ...entries.map((e) => e.count));
   return (
     <ol className={styles.list}>
       {entries.map((e, i) => (
@@ -994,7 +994,7 @@ function Movement({ rank, lastYearRank }: { rank: number; lastYearRank: number |
 }
 
 function TopArtistsSlide({ data, theme }: SlideProps) {
-  const max = data.topArtists[0].count;
+  const max = Math.max(...data.topArtists.map((a) => a.count));
   return (
     <Shell eyebrow="TOP 10 ARTISTS" title="Who you couldn't stop picking">
       <ol className={styles.list}>
@@ -1158,6 +1158,7 @@ function HallOfFameSlide({ data, theme }: SlideProps) {
 function MonthsSlide({ data }: SlideProps) {
   const disc = data.discoveryMonth!;
   const loyal = data.loyalMonth;
+  const diverse = data.diverseMonth;
   return (
     <Shell eyebrow="EXPLORER VS. LOYALIST">
       <Reveal delay={0.2} className={styles.duel}>
@@ -1173,6 +1174,15 @@ function MonthsSlide({ data }: SlideProps) {
           <div className={styles.duelValue}>{monthLabel(loyal.month)}</div>
           <div className={styles.duelSub}>
             {loyal.count === 0 ? "not a single new artist" : `only ${plural(loyal.count, "new artist")}`}
+          </div>
+        </Reveal>
+      )}
+      {diverse && (
+        <Reveal delay={1.2} className={styles.duel}>
+          <div className={styles.duelLabel}>Most diverse</div>
+          <div className={styles.duelValue}>{monthLabel(diverse.month)}</div>
+          <div className={styles.duelSub}>
+            {plural(diverse.artists, "artist")}, none with more than {plural(diverse.topArtistCount, "song")}
           </div>
         </Reveal>
       )}
@@ -1350,6 +1360,20 @@ function ListeningTimeSlide({ data }: SlideProps) {
       <Reveal delay={0.6}>
         <p className={styles.lead}>to play every song in your {WRAPPED_YEAR} top 25s back to back, once each</p>
       </Reveal>
+      {data.longestMonth && data.shortestMonth && (
+        <div className={styles.duelGroup}>
+          <Reveal delay={0.9} className={styles.duel}>
+            <div className={styles.duelLabel}>Longest top 25</div>
+            <div className={styles.duelValue}>{monthLabel(data.longestMonth.month)}</div>
+            <div className={styles.duelSub}>{formatTotalDurationWords(data.longestMonth.durationMs)}</div>
+          </Reveal>
+          <Reveal delay={1.2} className={styles.duel}>
+            <div className={styles.duelLabel}>Shortest top 25</div>
+            <div className={styles.duelValue}>{monthLabel(data.shortestMonth.month)}</div>
+            <div className={styles.duelSub}>{formatTotalDurationWords(data.shortestMonth.durationMs)}</div>
+          </Reveal>
+        </div>
+      )}
     </Shell>
   );
 }
