@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Dataset, Track } from "../data/types";
 import { listsForPerson } from "../lib/stats";
 import { sliderTickIndices } from "../lib/sliderTicks";
-import { directGenresForArtists, UNTAGGED_GENRE } from "../lib/artistGenres";
+import { directGenresForArtists, genresForArtists, UNTAGGED_GENRE } from "../lib/artistGenres";
 import { decadeBucketForTrack, formatReleaseDate, yearBucketForTrack } from "../lib/releaseEra";
 import { DURATION_BUCKETS, durationBucketForTrack, formatDuration, formatTotalDurationWords } from "../lib/durationBuckets";
 import { buildArtistColorMap } from "../lib/colors";
@@ -134,7 +134,8 @@ function buildMonthStats(tracks: Track[]): Record<
     for (const artist of track.creditedArtists) {
       artists.set(artist, (artists.get(artist) ?? 0) + 1);
     }
-    for (const genre of directGenresForArtists(track.scoringArtists)) {
+    // Parent genres count too, once per song: a Baggy song is also Indie Rock, Alternative Rock and Rock.
+    for (const genre of genresForArtists(track.scoringArtists)) {
       if (genre === UNTAGGED_GENRE) continue; // same "too noisy to show" call as the card chips
       genres.set(genre, (genres.get(genre) ?? 0) + 1);
     }

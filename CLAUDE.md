@@ -839,7 +839,8 @@ There is no test runner configured yet.
   so these breakdowns stay consistent with that existing, deliberate design choice: "what does the
   card actually say," not a scored/resolved view. Genre/decade/year/duration bucketing itself doesn't
   care which artist-name source it's fed, so this is a one-line choice (pass `creditedArtists`), not
-  a divergence requiring new plumbing. Every dimension sorts by count descending EXCEPT Length, which
+  a divergence requiring new plumbing. The Genres list counts every parent genre too (`genresForArtists`, once per song), unlike the
+  card chips' `directGenresForArtists`. Every dimension sorts by count descending EXCEPT Length, which
   sorts by `DURATION_BUCKETS`' own fixed short-to-long order - the exact same exception
   `durationTotals`/`sharedSongDurationTotals` make in `stats.ts`, for the same reason (a duration
   breakdown reads naturally short-to-long, not ranked by whichever band happens to have the most
