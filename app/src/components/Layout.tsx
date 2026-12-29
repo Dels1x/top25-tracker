@@ -94,11 +94,13 @@ export function Layout({
         </div>
       </header>
 
-      <a className={styles.wrappedLink} href={wrappedHash()}>
-        Top 25 Wrapped {WRAPPED_YEAR} <span aria-hidden="true">→</span>
-      </a>
-
       <main className={styles.main}>{children}</main>
+
+      <footer className={styles.footer}>
+        <a className={styles.wrappedLink} href={wrappedHash()}>
+          Top 25 Wrapped {WRAPPED_YEAR} <span aria-hidden="true">→</span>
+        </a>
+      </footer>
     </div>
   );
 }

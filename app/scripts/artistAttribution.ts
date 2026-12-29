@@ -47,11 +47,14 @@ export const SPOTIFY_MISSPELLINGS: Record<string, string> = {
   "Kill Bill: the Rapper": "Kill Bill: The Rapper",
   "RAP FERRERIA": "R.A.P. Ferreira",
   "Sickboyrari": "Black Kray",
+  "BLACK KRAY": "Black Kray",
+  "Darkground Archive": "Black Kray", // credit on hryash's "SOULJA LUV RARI WORLD (OG)" track
   "BLACK KRAY AKA SICKBOYRARI": "Black Kray", // all-caps local-file credit on hryash's "GOTH LUV" tracks
   "Roc Marci": "Roc Marciano",
   "Roc Mariano": "Roc Marciano",
   "Stove God Cook$": "Stove God Cooks",
   "Al.Divino": "al.divino",
+  "Estee Nack x Sadhugold.": "Estee Nack", // local-file credit that names the producer too
   KA: "Ka",
   Alchemist: "The Alchemist", // missing "The", a handful of credits drop it
   "Laurie Bird": "Natural Snow Buildings", // Spotify mislabels this project under a member's name
@@ -105,6 +108,7 @@ export const GROUP_MEMBERS: Record<string, string[]> = {
   "Earl Sweatshirt, The Alchemist": ["Earl Sweatshirt", "The Alchemist"],
   "Action Bronson & Alchemist": ["Action Bronson", "The Alchemist"],
   "Boldy James & Rome Streetz": ["Boldy James", "Rome Streetz"],
+  "al.divino x ESTEE NACK": ["al.divino", "Estee Nack"],
   "ShrapKnel": ["PremRock", "Curly Castro"],
   // The Roots have had a large, shifting lineup over the years - only their
   // MC/frontman is expanded here, not every past member, same pattern as

@@ -859,7 +859,7 @@ There is no test runner configured yet.
   month anyway, so there's no "same artist stays the same color across renders" property worth
   preserving here the way there is for Leaderboard/Timeline's persistent per-artist colors.
 - **`app/src/components/Wrapped.tsx`** + **`app/src/lib/wrappedStats.ts`** — the
-  year-end recap ("Top 25 Wrapped"), reached from the button under `Layout`'s header or at `/#/wrapped` (person picker) or
+  year-end recap ("Top 25 Wrapped"), reached from the link in `Layout`'s footer or at `/#/wrapped` (person picker) or
   `/#/wrapped/<person>`; not a `View`. Every slide and the picker have a corner ✕ link back to the main site (`ExitLink`). The route helpers and `WRAPPED_YEAR` live in `app/src/lib/wrappedRoute.ts`, apart from `wrappedStats.ts`, so the main page can link to Wrapped without loading its code. `App.tsx` checks the hash
   before rendering `Layout` and listens for `hashchange`. A hash route rather than a
   `/wrapped` path so it works on any static host with no server-side fallback. Full-screen
