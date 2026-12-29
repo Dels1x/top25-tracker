@@ -858,9 +858,9 @@ There is no test runner configured yet.
   since this whole panel's row set swaps out completely every time the scrubber moves to a different
   month anyway, so there's no "same artist stays the same color across renders" property worth
   preserving here the way there is for Leaderboard/Timeline's persistent per-artist colors.
-- **`app/src/components/Wrapped.tsx`** + **`app/src/lib/wrappedStats.ts`** — the hidden
-  year-end recap ("Top 25 Wrapped"), reached only at `/#/wrapped` (person picker) or
-  `/#/wrapped/<person>`; not a `View`, not linked from `Layout`. `App.tsx` checks the hash
+- **`app/src/components/Wrapped.tsx`** + **`app/src/lib/wrappedStats.ts`** — the
+  year-end recap ("Top 25 Wrapped"), reached from the button under `Layout`'s header or at `/#/wrapped` (person picker) or
+  `/#/wrapped/<person>`; not a `View`. Every slide and the picker have a corner ✕ link back to the main site (`ExitLink`). The route helpers and `WRAPPED_YEAR` live in `app/src/lib/wrappedRoute.ts`, apart from `wrappedStats.ts`, so the main page can link to Wrapped without loading its code. `App.tsx` checks the hash
   before rendering `Layout` and listens for `hashchange`. A hash route rather than a
   `/wrapped` path so it works on any static host with no server-side fallback. Full-screen
   Spotify-Wrapped-style story: auto-advancing slides (per-slide `duration`, progress bar
@@ -868,7 +868,7 @@ There is no test runner configured yet.
   every frame), tap right/left to navigate, hold or Space to pause, arrow keys. Always
   dark and ignores the site theme; every text class sets its own `color` because
   `index.css` colors `h1`-`h3`/`p` directly. The year is `WRAPPED_YEAR` in
-  `wrappedStats.ts`. Scoring options are fixed (`showLinkedArtists` ON so Mount Eerie/The
+  `wrappedRoute.ts`. Scoring options are fixed (`showLinkedArtists` ON so Mount Eerie/The
   Microphones count as "Phil Elverum"; `showBandMembers` OFF so Deftones doesn't add a
   "Chino Moreno" row; producers/duos off; repeats counted once - the owner's call), not taken
   from the main site's toggles. The background is a comic-poster collage of Action Bronson
@@ -889,7 +889,7 @@ There is no test runner configured yet.
   CSV has no image URLs. A failed lookup shows a first-letter placeholder; `spotify:local:` tracks always do. The
   plan and remaining ideas are in `WRAPPED_PLAN.md` at the repo root.
   **Spotify playback** (`app/src/lib/spotify.ts`, `useSpotifyPlayback.ts`, `WrappedSpotify.tsx`):
-  a "Connect Spotify" button signs in with Spotify's PKCE flow (client ID in `spotify.ts`, no
+  a "Connect Spotify" button (on the person picker and every slide) signs in with Spotify's PKCE flow (client ID in `spotify.ts`, no
   secret, no backend; `main.tsx` calls `handleSpotifyRedirect` before rendering to finish the
   redirect and restore the `#/wrapped/...` hash). After that, each slide with a `track` in
   `buildSlides` tells the viewer's open Spotify app to play it via

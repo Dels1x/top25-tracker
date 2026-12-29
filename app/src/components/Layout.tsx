@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTheme } from "../lib/useTheme";
+import { WRAPPED_YEAR, wrappedHash } from "../lib/wrappedRoute";
 import styles from "./Layout.module.css";
 
 type View =
@@ -92,6 +93,10 @@ export function Layout({
           </button>
         </div>
       </header>
+
+      <a className={styles.wrappedLink} href={wrappedHash()}>
+        Top 25 Wrapped {WRAPPED_YEAR} <span aria-hidden="true">→</span>
+      </a>
 
       <main className={styles.main}>{children}</main>
     </div>

@@ -6,6 +6,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ToggleCheckbox } from "./components/ToggleCheckbox";
 import { ViewLoading } from "./components/ViewLoading";
 import { usePersistedState } from "./lib/usePersistedState";
+import { wrappedRoute } from "./lib/wrappedRoute";
 import type { StatsOptions } from "./lib/stats";
 
 const dataset = rawData as Dataset;
@@ -27,18 +28,6 @@ const GuessTheSong = lazy(() =>
   import("./components/GuessTheSong").then((m) => ({ default: m.GuessTheSong }))
 );
 const Wrapped = lazy(() => import("./components/Wrapped").then((m) => ({ default: m.Wrapped })));
-
-/**
- * "#/wrapped" (optionally "#/wrapped/<person>") is a hidden, URL-only route
- * for the yearly recap - not one of the Views below and not linked from
- * Layout's nav. A hash route rather than a "/wrapped" path so it works on any
- * static host without a server-side fallback to index.html.
- */
-function wrappedRoute(hash: string): { active: boolean; person: string | null } {
-  const match = hash.match(/^#\/wrapped(?:\/([^/]*))?\/?$/);
-  if (!match) return { active: false, person: null };
-  return { active: true, person: match[1] ? decodeURIComponent(match[1]) : null };
-}
 
 function useLocationHash(): string {
   const [hash, setHash] = useState(window.location.hash);

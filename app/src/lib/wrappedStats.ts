@@ -23,8 +23,8 @@ import {
 import { directGenresForArtists, genresForArtists, MAIN_GENRES, UNTAGGED_GENRE } from "./artistGenres";
 import { UNKNOWN_ALBUM } from "./albumBuckets";
 import { releaseMonth, releaseYear, UNKNOWN_ERA } from "./releaseEra";
+import { WRAPPED_YEAR } from "./wrappedRoute";
 
-export const WRAPPED_YEAR = 2026;
 const YEAR_START = `${WRAPPED_YEAR}-01`;
 const YEAR_END = `${WRAPPED_YEAR}-12`;
 const PREV_START = `${WRAPPED_YEAR - 1}-01`;

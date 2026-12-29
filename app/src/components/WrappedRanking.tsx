@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, Reorder, useDragControls } from "framer-motion";
-import { monthLabel, WRAPPED_YEAR } from "../lib/wrappedStats";
+import { WRAPPED_YEAR } from "../lib/wrappedRoute";
+import { monthLabel } from "../lib/wrappedStats";
 import type { MonthListSummary } from "../lib/wrappedTop100";
 import { Cover } from "./WrappedCover";
 import styles from "./WrappedRanking.module.css";

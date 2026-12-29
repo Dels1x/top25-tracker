@@ -5,11 +5,11 @@ import {
   buildWrappedData,
   monthLabel,
   monthName,
-  WRAPPED_YEAR,
   type RankedEntry,
   type SongRef,
   type WrappedData,
 } from "../lib/wrappedStats";
+import { MAIN_SITE_HASH, WRAPPED_YEAR, wrappedHash } from "../lib/wrappedRoute";
 import { fetchCover } from "../lib/useCoverArt";
 import { formatDuration, formatTotalDurationWords } from "../lib/durationBuckets";
 import { usePersistedState } from "../lib/usePersistedState";
@@ -43,8 +43,14 @@ interface WrappedProps {
   person: string | null;
 }
 
-function wrappedHash(person?: string): string {
-  return person ? `#/wrapped/${encodeURIComponent(person)}` : "#/wrapped";
+/** Corner link out of Wrapped. */
+function ExitLink() {
+  return (
+    <a className={styles.exitLink} href={MAIN_SITE_HASH} aria-label="Back to main site" title="Back to main site">
+      <span aria-hidden="true">✕</span>
+      <span className={styles.exitText}>Main site</span>
+    </a>
+  );
 }
 
 export function Wrapped({ dataset, person }: WrappedProps) {
@@ -205,9 +211,12 @@ function Confetti({ colors, delay = 0, count = 40 }: { colors: readonly string[]
 // Person picker
 
 function PersonPicker({ people }: { people: string[] }) {
+  // No track: this only offers connecting (or turning playback off) before the slides start.
+  const spotify = useSpotifyPlayback(null);
   return (
     <div className={styles.stage}>
       <Backdrop theme={THEMES.violet} />
+      <ExitLink />
       <div className={styles.pickerScreen}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -233,6 +242,10 @@ function PersonPicker({ people }: { people: string[] }) {
                 {p}
               </motion.a>
             ))}
+          </div>
+          <div className={styles.pickerSpotify}>
+            <SpotifyButton playback={spotify} />
+            <SpotifyNotice playback={spotify} />
           </div>
         </motion.div>
       </div>
@@ -455,6 +468,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
       onPointerLeave={cancelHold}
     >
       <Backdrop theme={slide.theme} seed={index + 1} />
+      <ExitLink />
 
       {index > 0 && (
         <motion.div

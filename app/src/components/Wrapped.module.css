@@ -277,7 +277,50 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
+.pickerSpotify {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
 /* ---- chrome ---- */
+
+.exitLink {
+  position: absolute;
+  top: 26px;
+  right: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+}
+
+.exitLink:hover {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* Narrower screens only have room for the ✕ beside the slide's heading. */
+@media (max-width: 899px) {
+  .exitLink {
+    padding: 9px 11px;
+  }
+
+  .exitText {
+    display: none;
+  }
+}
 
 .progressRow {
   position: relative;

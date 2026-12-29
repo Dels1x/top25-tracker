@@ -18,7 +18,8 @@
  */
 import type { Dataset } from "../data/types";
 import { rankPoints, trackKey } from "./stats";
-import { songRef, WRAPPED_YEAR, type SongRef } from "./wrappedStats";
+import { WRAPPED_YEAR } from "./wrappedRoute";
+import { songRef, type SongRef } from "./wrappedStats";
 
 export const MONTH_WEIGHT_FLOOR = 0.5;
 export const TOP_SIZE = 100;
