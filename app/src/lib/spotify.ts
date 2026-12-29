@@ -242,6 +242,8 @@ export async function playOnSpotify(spotifyId: string, positionMs = 0): Promise<
   const generation = ++playGeneration;
   try {
     const deviceId = await pickDevice(token);
+    // Paused or moved on to another song in the meantime.
+    if (generation !== playGeneration) return "ok";
     if (!deviceId) return "no-device";
     const res = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
       method: "PUT",
@@ -261,5 +263,20 @@ export async function playOnSpotify(spotifyId: string, positionMs = 0): Promise<
     return "error";
   } catch {
     return "error";
+  }
+}
+
+/** Pauses the viewer's Spotify app. Best effort: a failure only leaves the song playing. */
+export async function pauseSpotify() {
+  playGeneration++;
+  const token = await accessToken();
+  if (!token) return;
+  try {
+    await fetch("https://api.spotify.com/v1/me/player/pause", {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    // Network hiccup: the song keeps playing.
   }
 }

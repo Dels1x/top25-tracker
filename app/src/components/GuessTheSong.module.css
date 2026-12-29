@@ -48,6 +48,7 @@
 
 .startRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   margin: 16px 0 20px;
@@ -68,6 +69,34 @@
 
 .startButton:hover {
   opacity: 0.9;
+}
+
+.spotifyButton {
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.spotifyNotice {
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.retryButton {
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--series-1);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .scoreDisplay {

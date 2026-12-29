@@ -22,7 +22,7 @@ import {
 import { RankMonths } from "./WrappedRanking";
 import { startPositionMs, useSpotifyPlayback } from "../lib/useSpotifyPlayback";
 import { chosenStarts, songChoicesFor, type PersonSongChoices } from "../lib/wrappedSongChoices";
-import { SpotifyButton, SpotifyNotice } from "./WrappedSpotify";
+import { SpotifyButton, SpotifyNotice } from "./SpotifyControls";
 import { Cover } from "./WrappedCover";
 import styles from "./Wrapped.module.css";
 import bronsonBeach from "../assets/wrapped/bronson-beach.jpg";
@@ -244,8 +244,8 @@ function PersonPicker({ people }: { people: string[] }) {
             ))}
           </div>
           <div className={styles.pickerSpotify}>
-            <SpotifyButton playback={spotify} />
-            <SpotifyNotice playback={spotify} />
+            <SpotifyButton playback={spotify} className={styles.navButton} />
+            <SpotifyNotice playback={spotify} className={styles.spotifyNotice} retryClassName={styles.linkButton} />
           </div>
         </motion.div>
       </div>
@@ -512,7 +512,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
         </motion.div>
       </AnimatePresence>
 
-      <SpotifyNotice playback={spotify} />
+      <SpotifyNotice playback={spotify} className={styles.spotifyNotice} retryClassName={styles.linkButton} />
 
       <div className={styles.navRow}>
         <button type="button" className={styles.navButton} onClick={() => prev()} disabled={index === 0}>
@@ -542,7 +542,7 @@ function WrappedShow({ dataset, person }: { dataset: Dataset; person: string }) 
             Next
           </button>
         )}
-        <SpotifyButton playback={spotify} />
+        <SpotifyButton playback={spotify} className={styles.navButton} />
       </div>
     </div>
   );

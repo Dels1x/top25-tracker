@@ -888,7 +888,7 @@ There is no test runner configured yet.
   track ID per page load, found URLs also kept in localStorage, failures not persisted), since the
   CSV has no image URLs. A failed lookup shows a first-letter placeholder; `spotify:local:` tracks always do. The
   plan and remaining ideas are in `WRAPPED_PLAN.md` at the repo root.
-  **Spotify playback** (`app/src/lib/spotify.ts`, `useSpotifyPlayback.ts`, `WrappedSpotify.tsx`):
+  **Spotify playback** (`app/src/lib/spotify.ts`, `useSpotifyPlayback.ts`, `SpotifyControls.tsx`):
   a "Connect Spotify" button (on the person picker and every slide) signs in with Spotify's PKCE flow (client ID in `spotify.ts`, no
   secret, no backend; `main.tsx` calls `handleSpotifyRedirect` before rendering to finish the
   redirect and restore the `#/wrapped/...` hash). After that, each slide with a `track` in
@@ -929,7 +929,7 @@ There is no test runner configured yet.
   tap-to-advance.
 - **`app/src/components/GuessTheSong.tsx`** — an 8th view, "Guess the Song": a timed (30s)
   multiple-choice quiz. A random Spotify-matched track from the selected people/time range plays in
-  a height-clipped Spotify embed (title/artist hidden); 3 fake options prefer the same artist, then
+  a height-clipped Spotify embed (title/artist hidden), or in the viewer's own Spotify app when they've connected (the same `useSpotifyPlayback` Wrapped uses, with its own on/off setting, paused when the game ends or the tab is left; falls back to the embed if Spotify can't play); 3 fake options prefer the same artist, then
   the same genre, then random. A correct answer scores 10-100 points by time left; wrong/timeout
   scores 0. A game is a fixed number of rounds (5/10/20, picked before starting, persisted under
   `top25tracker:guessRounds`, locked once the game starts), then a "Game over" screen with the score

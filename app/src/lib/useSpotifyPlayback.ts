@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   hasSpotifySession,
   isLocalhostHost,
+  pauseSpotify,
   playOnSpotify,
   spotifyLoginSettled,
   startSpotifyLogin,
@@ -31,16 +32,28 @@ export function startPositionMs(durationMs: number | null | undefined): number {
   return durationMs ? Math.round(durationMs * START_FRACTION) : 0;
 }
 
+interface PlaybackOptions {
+  /** localStorage key for the on/off switch. */
+  settingKey?: string;
+  /** Pause Spotify once there's no track to play, it's switched off, or the component unmounts. */
+  pauseWhenDone?: boolean;
+}
+
 /**
  * Plays `track` in the viewer's Spotify app whenever it changes, once they've
  * connected, starting `positionMs` into it.
  */
-export function useSpotifyPlayback(track: string | null, positionMs = 0): SpotifyPlayback {
+export function useSpotifyPlayback(
+  track: string | null,
+  positionMs = 0,
+  { settingKey = "top25tracker:wrapped:spotifyPlayback", pauseWhenDone = false }: PlaybackOptions = {}
+): SpotifyPlayback {
   const [connected, setConnected] = useState(hasSpotifySession);
-  const [enabled, setEnabled] = usePersistedState("top25tracker:wrapped:spotifyPlayback", true);
+  const [enabled, setEnabled] = usePersistedState(settingKey, true);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [attempt, setAttempt] = useState(0);
   const lastSent = useRef<string | null>(null);
+  const active = connected && enabled && track !== null;
 
   useEffect(() => {
     let live = true;
@@ -64,6 +77,14 @@ export function useSpotifyPlayback(track: string | null, positionMs = 0): Spotif
     }, PLAY_DELAY_MS);
     return () => clearTimeout(timer);
   }, [track, positionMs, connected, enabled, attempt]);
+
+  useEffect(() => {
+    if (!pauseWhenDone || !active) return;
+    return () => {
+      lastSent.current = null;
+      void pauseSpotify();
+    };
+  }, [pauseWhenDone, active]);
 
   return {
     connected,

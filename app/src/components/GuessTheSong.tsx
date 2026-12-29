@@ -3,9 +3,11 @@ import type { Dataset, Track } from "../data/types";
 import { sortedMonths } from "../lib/stats";
 import { directGenresForArtists } from "../lib/artistGenres";
 import { useMonthRange } from "../lib/useMonthRange";
+import { startPositionMs, useSpotifyPlayback } from "../lib/useSpotifyPlayback";
 import { usePersistedSetState, usePersistedState } from "../lib/usePersistedState";
 import { ModeSwitch } from "./ModeSwitch";
 import { RangePicker } from "./RangePicker";
+import { SpotifyButton, SpotifyNotice } from "./SpotifyControls";
 import styles from "./GuessTheSong.module.css";
 
 interface GuessTheSongProps {
@@ -315,6 +317,13 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
   }
 
   const inProgress = started && !finished;
+  const mysteryTrack = inProgress && round ? round.correct.track : null;
+  const spotify = useSpotifyPlayback(mysteryTrack?.spotifyId ?? null, startPositionMs(mysteryTrack?.durationMs), {
+    settingKey: "top25tracker:guessSpotifyPlayback",
+    pauseWhenDone: true,
+  });
+  // The embed stays as the player for anyone not connected, or when Spotify can't play.
+  const playsInSpotify = spotify.connected && spotify.enabled && !spotify.problem;
   const pctRemaining = (remainingMs / (ROUND_SECONDS * 1000)) * 100;
 
   return (
@@ -371,9 +380,15 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
           <button type="button" className={styles.startButton} onClick={startGame}>
             {inProgress ? "Restart" : started ? "Play again" : "Start game"}
           </button>
+          {/* Connecting leaves the page, so it isn't offered mid-game. */}
+          {(!inProgress || spotify.connected) && (
+            <SpotifyButton playback={spotify} className={styles.spotifyButton} />
+          )}
           {inProgress && <div className={styles.scoreDisplay}>Score: {score}</div>}
         </div>
       )}
+
+      <SpotifyNotice playback={spotify} className={styles.spotifyNotice} retryClassName={styles.retryButton} />
 
       {started && noRound && (
         <p className={styles.empty}>
@@ -404,7 +419,7 @@ export function GuessTheSong({ dataset }: GuessTheSongProps) {
             <div className={styles.timerLabel}>{Math.ceil(remainingMs / 1000)}s</div>
           </div>
 
-          {round.correct.track.spotifyId && (
+          {!playsInSpotify && round.correct.track.spotifyId && (
             <HiddenSpotifyEmbed spotifyId={round.correct.track.spotifyId} />
           )}
 
