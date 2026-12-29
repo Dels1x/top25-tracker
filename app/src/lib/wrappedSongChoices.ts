@@ -32,6 +32,7 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
       calledFirst: { track: "3dT2RKV6s4JEDf9l5TRiln" }, // Mount Eerie - I Need New Eyes
       offTaste: { track: "1TTdSQ41KQo8EexOrV0tGT", start: "1:10" }, // Kero Kero Bonito - Only Acting
       overlap: { track: "0ZTOTyYZp650bn0vM796nw", start: "0:44" }, // Open Mike Eagle - She Swear I'm Colorblind
+      time: { track: "4FEr6dIdH6EqLKR0jB560J", start: "1:42" }, // Deftones - Rosemary
       summary: { track: "00g0GvhNxHFcGKLJsDSx9J", start: "2:39" }, // Red House Painters - Smokey
     },
     replace: {
