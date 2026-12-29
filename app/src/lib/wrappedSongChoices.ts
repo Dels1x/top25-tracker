@@ -39,6 +39,7 @@ export const WRAPPED_SONG_CHOICES: Record<string, PersonSongChoices> = {
       // Newfound Interest in Connecticut - The Arctic Circle -> Sun Kil Moon - Duk Koo Kim
       "75AacXzNaHreQemVPhiW8P": { track: "5LlfYiHiK7xYMuP6NYaR5w", start: "3:23" },
       "228GcDvINSeUpeoiZ46eB0": null, // The Microphones - I Felt My Size
+      "61QOvLPX4kjn3TQ7OJV2dL": null, // Fishmans - LONG SEASON
       // By Storm, Injury Reserve - In My Town -> Aesop Rock, Blockhead - Church Key
       "1wlYr1YDvk1Y7NBYdIdi6N": { track: "7q7dJX3okagNXDdUgjxKl1", start: "1:38" },
     },
