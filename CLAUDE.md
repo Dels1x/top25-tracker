@@ -213,7 +213,7 @@ There is no test runner configured yet.
   case-insensitive. List only the most specific genres, parents are added. A full list must repeat the artist's regional
   genre. Owner's naming rules: never "Sadcore" (it's Slowcore), and "Lo-Fi Indie" is two genres, "Lo-Fi" (top-level) plus the
   fitting indie genre. Pasted Google AI genres can be wrong, so
-  review them before adding, but keep its specific genres by adding new ones (owner's call), not by folding them into broader ones; a genre it read on the song's own RYM page outranks a review. Every per-song genre lookup must go through
+  review them before adding, but keep its specific genres by adding new ones (owner's call), not by folding them into broader ones; a genre it read on the song's own RYM page outranks a review. RYM gives a song only one genre (per the owner), so a genre missing there isn't evidence against it. Every per-song genre lookup must go through
   `genresForSong`/`directGenresForSong`/`genresOfArtistOnSong`, never `genresForArtists` directly.
   The "Song-specific genres" checkbox (`StatsOptions.useSongGenres`, default on) turns this table off on the main site, so every
   song gets its artists' genres; every genre option object must pass it on. Replay shows only this checkbox. Wrapped and Guess

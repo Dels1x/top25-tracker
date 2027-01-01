@@ -79,7 +79,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Funhouse": ["Slowcore"],
     "Things Mean A Lot": ["Slowcore"],
     "Katy Song": ["Slowcore", "Folk Rock"],
-    "Medicine Bottle": ["Slowcore"],
+    "Medicine Bottle": ["Slowcore", "Post-Rock"],
   },
   "Carissa's Wierd": {
     "September Come Take This Heart Away": ["Slowcore", "Chamber Pop", "Indie Folk"],
@@ -468,7 +468,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Defenestration Song": ["Shoegaze", "Deathrock", "Industrial Rock"],
     "Waiting for Black Metal Records to Come in the Mail": ["Deathrock", "Post-Punk"],
     "There Is No Food": ["Drone Metal", "Ambient"],
-    "Who Would Leave Their Son out in the Sun?": ["Neofolk", "Indie Folk", "Slowcore"],
+    "Who Would Leave Their Son out in the Sun?": ["Neofolk", "Indie Folk", "Slowcore", "Post-Rock"],
     "Earthmover": ["Post-Rock", "Shoegaze", "Post-Metal"],
     "Bloodhail": ["Gothic Rock", "Post-Punk"],
     "I Don't Love": ["Shoegaze", "Noise Rock"],
