@@ -183,6 +183,7 @@ export const GENRES = [
     "Hypnagogic Pop",
     "Chiptune",
   "Musique Concrète",
+  "Post-Rap",
 ] as const;
 
 export type Genre = (typeof GENRES)[number];
@@ -337,6 +338,7 @@ const PARENT_GENRE: Record<string, Genre[]> = {
   "Psychedelic Rock": ["Rock"],
   "Hypnagogic Pop": ["Pop"],
   "Chiptune": ["Electronic"],
+  "Post-Rap": ["Experimental Hip-Hop"],
 };
 
 /** Shown for a track with no artist we can classify at all. */
