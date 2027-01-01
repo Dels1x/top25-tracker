@@ -164,8 +164,8 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Speak Volumes": ["Abstract Hip-Hop", "Industrial Hip-Hop", "Post-Rap"],
   },
   "clipping.": {
-    "Say the Name": ["Horrorcore", "Industrial Hip-Hop", "Electro-Industrial", "Experimental Hip-Hop"],
-    "Story 2": ["Experimental Hip-Hop", "Industrial Hip-Hop", "Hardcore Hip-Hop", "Abstract Hip-Hop"],
+    "Say the Name": ["Horrorcore", "Industrial Hip-Hop", "Electro-Industrial", "Post-Rap"],
+    "Story 2": ["Post-Rap", "Industrial Hip-Hop", "Hardcore Hip-Hop", "Abstract Hip-Hop"],
   },
   "E L U C I D": {
     "She'd Rather Be a Cyborg Than a Goddess": ["Post-Rap", "Industrial Hip-Hop", "Sound Collage", "Abstract Hip-Hop", "East Coast Hip-Hop"],
