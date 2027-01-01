@@ -63,11 +63,6 @@ function formatMonthForCopy(month: string, tracks: Track[], useSongGenres: boole
   const header = `Top 25 of ${formatMonthLong(month)}`;
   const lines = tracks.map((track) => {
     const artists = track.creditedArtists.join(", ");
-    // scoringArtists (not creditedArtists) for the genre lookup specifically -
-    // ARTIST_GENRES is keyed by canonical name, so a track credited under a
-    // misspelling/alias (e.g. "Sickboyrari", resolved to "Black Kray" at
-    // build time) still finds its genre tags this way, even though the
-    // artist name itself is still shown literally as credited.
     const genres = directGenresForSong(track, useSongGenres).filter((g) => g !== UNTAGGED_GENRE);
     const parts = [`${track.rank}. ${artists} - ${track.title}`];
     if (track.album) parts.push(`(${track.album})`);
@@ -104,15 +99,11 @@ interface MonthStatRow {
  * card grid - Artists/Genres/Decades/Years/Duration, the same dimensions
  * Leaderboard/Timeline/Shared/Compare's own mode switch already covers, but
  * scoped to just the 25 tracks in the currently displayed month rather than
- * a person's whole history. Deliberately buckets by each track's literal
+ * a person's whole history. Deliberately buckets by each track's
  * creditedArtists, never scoringArtists - Replay has never looked at the
  * artist-identity toggles (see NO_TOGGLES_VIEWS in App.tsx) and always shows
- * the literal per-track credit, so these breakdowns stay consistent with
- * that: "who does the card actually say", not a scored/resolved view.
- * Genre lookup specifically uses scoringArtists, not creditedArtists, so a
- * misspelled/aliased credit (e.g. "Sickboyrari" -> "Black Kray") still finds
- * its ARTIST_GENRES entry, which is keyed by canonical name - the Artists
- * breakdown itself still buckets by literal creditedArtists, unaffected.
+ * the per-track credit, so these breakdowns stay consistent with that: "who
+ * does the card actually say", with groups not expanded into members.
  * Era/duration bucketing is artist-identity-independent either way
  * (decadeBucketForTrack/durationBucketForTrack don't look at artist names).
  *

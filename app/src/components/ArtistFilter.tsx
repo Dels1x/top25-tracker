@@ -41,7 +41,9 @@ export function ArtistFilter({ options, selected, onToggle, onClear }: ArtistFil
     return options.filter((o) => o.name.toLowerCase().includes(q)).slice(0, MATCH_LIMIT);
   }, [options, query]);
 
-  const selectedNames = useMemo(() => options.filter((o) => selected.has(o.name)), [options, selected]);
+  // Not limited to `options`: a selected artist the other filters hide still
+  // narrows the list, so it has to stay visible and removable.
+  const selectedNames = useMemo(() => Array.from(selected).sort((a, b) => a.localeCompare(b)), [selected]);
 
   return (
     <div className={compareStyles.picker}>
@@ -91,15 +93,15 @@ export function ArtistFilter({ options, selected, onToggle, onClear }: ArtistFil
 
       {selectedNames.length > 0 && (
         <div className={compareStyles.chips}>
-          {selectedNames.map((o) => (
+          {selectedNames.map((name) => (
             <button
-              key={o.name}
+              key={name}
               type="button"
               className={compareStyles.chip}
-              onClick={() => onToggle(o.name)}
+              onClick={() => onToggle(name)}
               title="Remove"
             >
-              {o.name}
+              {name}
               <span className={compareStyles.chipX} aria-hidden="true">
                 ×
               </span>

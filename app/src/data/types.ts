@@ -3,7 +3,11 @@ export interface Track {
   /** 1 = favorite, 25 = least favorite (but still a favorite that month). */
   rank: number;
   title: string;
-  /** All artists credited on the track as written in the source data (no group expansion). */
+  /**
+   * All artists credited on the track, for display, search and the artist
+   * filters. Misspellings and aliases are already resolved to one name per
+   * artist (scripts/artistAttribution.ts); groups are not expanded.
+   */
   creditedArtists: string[];
   /**
    * All artists who get a scoring point for this track: creditedArtists plus

@@ -46,8 +46,7 @@ export type SongGenreEntry = SongGenreList | SongGenreChange;
  * `npm run build:api` warns about entries that match no song.
  */
 export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
-  // Natural Snow Buildings, as credited on Spotify.
-  "Laurie Bird": {
+  "Natural Snow Buildings": {
     "Go Away, Disappear": ["Psychedelic Folk", "Free Folk"],
     "Dead Horses": ["Post-Rock", "Drone", "Ambient"],
     "I Was Always Cold": ["Ambient", "Drone", "Post-Rock"],
@@ -193,6 +192,16 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "LEAVING HELL": ["Jazz Rap", "Abstract Hip-Hop"],
     "MYTHICAL": ["Jazz Rap", "Abstract Hip-Hop"],
     "spicer and I": ["Jazz Rap", "Abstract Hip-Hop"],
+    "zen scientist": ["Abstract Hip-Hop", "Jazz Rap", "Art Rap"],
+    "just us (a reprise for Robert who will never be forgotten)": ["Abstract Hip-Hop", "Glitch Hop", "Post-Rap"],
+    "true nen": ["Abstract Hip-Hop", "Jazz Rap", "West Coast Hip-Hop"],
+    "Worlds to Run": ["Experimental Hip-Hop", "Neo-Soul"],
+    "rapper": ["Jazz Rap", "Experimental Hip-Hop"],
+    "Monologion": ["Abstract Hip-Hop", "Art Rap"],
+    "yomilo": ["Abstract Hip-Hop", "Jazz Rap"],
+    "an encyclopedia": ["Conscious Hip-Hop", "Abstract Hip-Hop", "Jazz Rap"],
+    "Folk-Metaphysics": ["Abstract Hip-Hop", "Art Rap"],
+    "song about a raygunn (an ode to Driver)": ["Abstract Hip-Hop", "Jazz Rap"],
   },
   "Open Mike Eagle": {
     "Legendary Iron Hood": ["Conscious Hip-Hop", "Abstract Hip-Hop", "West Coast Hip-Hop"],
@@ -236,21 +245,6 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
   },
   "Teller Bank$": {
     "40 Nights ($$$$$$$)": ["Abstract Hip-Hop", "Experimental Hip-Hop"],
-  },
-  "Kill Bill: the Rapper": {
-    "Pork [Remix]": ["Lo-Fi Hip-Hop", "Jazz Rap", "Abstract Hip-Hop"],
-  },
-  "Milo": {
-    "zen scientist": ["Abstract Hip-Hop", "Jazz Rap", "Art Rap"],
-    "just us (a reprise for Robert who will never be forgotten)": ["Abstract Hip-Hop", "Glitch Hop", "Post-Rap"],
-    "true nen": ["Abstract Hip-Hop", "Jazz Rap", "West Coast Hip-Hop"],
-    "Worlds to Run": ["Experimental Hip-Hop", "Neo-Soul"],
-    "rapper": ["Jazz Rap", "Experimental Hip-Hop"],
-    "Monologion": ["Abstract Hip-Hop", "Art Rap"],
-    "yomilo": ["Abstract Hip-Hop", "Jazz Rap"],
-    "an encyclopedia": ["Conscious Hip-Hop", "Abstract Hip-Hop", "Jazz Rap"],
-    "Folk-Metaphysics": ["Abstract Hip-Hop", "Art Rap"],
-    "song about a raygunn (an ode to Driver)": ["Abstract Hip-Hop", "Jazz Rap"],
   },
   "Cities Aviv": {
     "Power Approaches": ["Post-Rap", "Sound Collage", "Plunderphonics", "Ambient"],
@@ -365,6 +359,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "PARKER'S FERRY": ["Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
     "ANIMIDNIGHT": ["Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
     "VIDEO2": ["Cloud Rap", "Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
+    "Pork [Remix]": ["Lo-Fi Hip-Hop", "Jazz Rap", "Abstract Hip-Hop"],
   },
   "Mount Eerie": {
     "With My Hands Out": ["Indie Folk", "Singer-Songwriter"],

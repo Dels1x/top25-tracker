@@ -66,7 +66,7 @@ const VALID_VIEWS: View[] = [
   "fight",
   "guess",
 ];
-// Replay always shows literal creditedArtists, never scoringArtists, so the
+// Replay always shows creditedArtists, never scoringArtists, so the
 // identity toggles (and the dedup toggle) have nothing to affect there.
 // Shared DOES use scoringArtists (via sharedSongs) so it keeps the toggles.
 // Fight/Guess don't use scoringArtists either - they play raw, individual

@@ -89,8 +89,7 @@ export interface StatsOptions {
    * since whether a given track credits its producer at all is inconsistent
    * in this data, making producer counts unreliable by default. Does NOT
    * touch `creditedArtists` - the raw per-track credit list (song dropdown,
-   * Replay) always shows what's literally on the record regardless of this
-   * setting.
+   * Replay) always shows the producer regardless of this setting.
    */
   showProducers?: boolean;
   /**
@@ -100,8 +99,8 @@ export interface StatsOptions {
    * (see expandCreditedArtists in artistAttribution.ts), so showing the
    * group's own entry too is additional/optional context, not new points.
    * Does NOT touch `creditedArtists` - the raw per-track credit list (song
-   * dropdown, Replay) always shows the group name if that's what's
-   * literally on the record, regardless of this setting.
+   * dropdown, Replay) always shows the group name if that's who is
+   * credited, regardless of this setting.
    */
   showDuos?: boolean;
   /**
@@ -167,9 +166,9 @@ export interface StatsOptions {
   /** Same as yearFilter, but against decadeBucketForTrack. */
   decadeFilter?: Set<string>;
   /**
-   * When set, drops any track whose literal `creditedArtists` doesn't
+   * When set, drops any track whose `creditedArtists` doesn't
    * include at least one of these names - matches AllSongs' own Artist
-   * filter semantics (literal credit, NOT the group/alias-resolved
+   * filter semantics (the credited artists, NOT the group-expanded
    * scoringArtists list) so a person filtering by "billy woods" narrows to
    * tracks where that exact name is credited, not every Armand Hammer track
    * too. A per-TRACK cutoff, applied before scoringArtists resolution.
@@ -1412,11 +1411,11 @@ export interface SharedSong {
   album: string;
   creditedArtists: string[];
   /**
-   * The resolved scoring artists (alias/misspelling/group-expanded) for this
+   * The resolved scoring artists (group-expanded, identity toggles applied) for this
    * song - same list a Leaderboard entry would credit, used by
    * sharedSongArtistTotals below rather than re-deriving it from
    * creditedArtists. Not shown directly in the Shared song list UI, which
-   * still displays creditedArtists (the literal credit) like every other
+   * still displays creditedArtists (groups not expanded) like every other
    * song list in the app.
    */
   scoringArtists: string[];
@@ -1645,8 +1644,8 @@ export function sharedSongArtistTotals(
 }
 
 /**
- * The subset of sharedSongs a given artist is credited on (by
- * scoringArtists) - backs a click-to-expand row in the Shared tab's artist
+ * The subset of sharedSongs counting toward a given artist in
+ * sharedSongArtistTotals (same options, genre filter included) - backs a click-to-expand row in the Shared tab's artist
  * leaderboard. `presence` works the same way as in sharedSongArtistTotals -
  * omitted falls back to the original "shared by everyone" set.
  */
@@ -1657,7 +1656,7 @@ export function sharedSongsForArtist(
   presence?: Map<string, PresenceRequirement>
 ): SharedSong[] {
   const songs = presence ? songsByPresence(dataset, presence, options) : sharedSongs(dataset, options);
-  return songs.filter((song) => song.scoringArtists.includes(artist));
+  return songs.filter((song) => genreFilteredScoringArtists(song, options).includes(artist));
 }
 
 /**

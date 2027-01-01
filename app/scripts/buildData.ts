@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import Papa from "papaparse";
-import { expandCreditedArtists, GROUP_MEMBERS } from "./artistAttribution.ts";
+import { canonicalArtists, expandCreditedArtists, GROUP_MEMBERS } from "./artistAttribution.ts";
 import { correctedReleaseDate } from "./releaseDateCorrections.ts";
 import type { Dataset, MonthlyList, Track } from "../src/data/types.ts";
 
@@ -104,7 +104,8 @@ function parseMonthFile(person: string, filename: string, csvText: string): Mont
   const tracks: Track[] = parsed.data
     .filter((row) => row["Track Name"] && row["Artist Name(s)"])
     .map((row, index) => {
-      const creditedArtists = splitArtists(row["Artist Name(s)"]);
+      const rawArtists = splitArtists(row["Artist Name(s)"]);
+      const creditedArtists = canonicalArtists(rawArtists);
       const album = (row["Album Name"] ?? "").trim();
       return {
         rank: index + 1,
@@ -113,7 +114,7 @@ function parseMonthFile(person: string, filename: string, csvText: string): Mont
         scoringArtists: expandCreditedArtists(creditedArtists),
         album,
         releaseDate: correctedReleaseDate(
-          creditedArtists[0] ?? "",
+          rawArtists[0] ?? "",
           album,
           row["Release Date"]?.trim() || null
         ),

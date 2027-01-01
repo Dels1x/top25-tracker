@@ -632,7 +632,6 @@ export const ARTIST_GENRES: Record<string, Genre[]> = {
   "Curren$y": ["Southern Hip-Hop", "Jazz Rap", "Gangsta Rap", "Drumless"],
   "Larry June": ["West Coast Hip-Hop", "Jazz Rap", "Trap", "Gangsta Rap", "Drumless"],
   "Action Bronson": ["East Coast Hip-Hop", "Drumless", "Jazz Rap"],
-  "Action Bronson & Alchemist": ["East Coast Hip-Hop"],
   "EST Gee": ["Southern Hip-Hop", "Trap", "Gangsta Rap"],
   "Big Sean": ["Hip-Hop"],
   "Future": ["Southern Hip-Hop", "Trap"],

@@ -123,8 +123,8 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
 
   // Passes the full scoringOptions through (not just includeDuplicates) for
   // consistency with every other view, even though unite/producers/duos are
-  // pure no-ops here: this list displays creditedArtists (the literal
-  // credit), never scoringArtists, and has no genre/artist filter of its
+  // pure no-ops here: this list displays creditedArtists (groups
+  // not expanded), never scoringArtists, and has no genre/artist filter of its
   // own for those options to affect either - same "visible but inert"
   // precedent every non-artist Leaderboard/Timeline mode already follows
   // rather than this component needing to special-case which options it

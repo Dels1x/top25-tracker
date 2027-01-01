@@ -76,9 +76,10 @@ There is no test runner configured yet.
   `/api/index.html`/`/api/index.json`, for the handful of crawlers/LLMs that check that convention
   before trying to parse a page at all.
 - **`app/scripts/artistAttribution.ts`** — the hand-maintained `SPOTIFY_MISSPELLINGS`,
-  `ARTIST_ALIASES`, and `GROUP_MEMBERS` lookup tables, all applied at BUILD TIME (baked into
-  `scoringArtists` in data.json) because they're certainties, not judgment calls. Add new cases here
-  as they show up in someone's top 25. Resolution order matters: misspellings correct first, then
+  `ARTIST_ALIASES`, `JOINT_CREDITS` (one combined credit like "Boldy James & Rome Streetz" -> the separate artists),
+  and `GROUP_MEMBERS` lookup tables, all applied at BUILD TIME (the first three baked into both
+  `creditedArtists` and `scoringArtists` in data.json, group expansion into `scoringArtists` only) because they're certainties, not judgment calls. Add new cases here
+  as they show up in someone's top 25. Resolution order matters: joint credits split first, then misspellings are corrected, then
   aliases, then group expansion — so a group whose listed members are themselves aliased or
   misspelled still collapses to the right canonical person. See the scoring rules below for what each
   table is for and the current entries.
@@ -90,8 +91,9 @@ There is no test runner configured yet.
   (opt-in, default OFF), also applied at runtime - see the scoring rules below for why this can't be
   derived from the CSV and has to be a hand-maintained allowlist.
 - **`app/src/data/types.ts`** — shared shape (`Dataset` / `MonthlyList` / `Track`) for the JSON produced
-  by the build script and consumed by the frontend. Each `Track` carries both `creditedArtists` (as
-  literally written in the CSV) and `scoringArtists` (after group expansion) — stats/charts should
+  by the build script and consumed by the frontend. Each `Track` carries both `creditedArtists` (the
+  credited names after misspellings, aliases and joint credits are resolved by `canonicalArtists`; what every song list,
+  search and artist filter uses, so an artist has one name everywhere) and `scoringArtists` (after group expansion) — stats/charts should
   always aggregate on `scoringArtists`. `Dataset.groupNames` carries the `GROUP_MEMBERS` keys through
   to the frontend (see the "show duos" toggle below) — it's how the frontend learns which names are
   groups without duplicating that build-time table in `src/lib/`.
@@ -106,8 +108,8 @@ There is no test runner configured yet.
   person's top 25, matched via the same `trackKey` used for duplicate detection (so re-release title
   variants still count as the same song across people, not just within one person's history). Each
   `SharedSong` carries the track's `album` and `scoringArtists` alongside `creditedArtists`/`title` -
-  not shown directly in the Shared song list UI (which still displays `creditedArtists`, the literal
-  credit, like every other song list in the app) but used by `sharedSongArtistTotals`/
+  not shown directly in the Shared song list UI (which still displays `creditedArtists`, groups
+  not expanded, like every other song list in the app) but used by `sharedSongArtistTotals`/
   `sharedSongsForArtist` to power the artist leaderboard at the top of the Shared tab: which artists
   show up on the most of the shared songs, counted by `scoringArtists` (so a shared Armand Hammer
   song credits billy woods and E L U C I D individually too, same as the regular per-person
@@ -127,7 +129,7 @@ There is no test runner configured yet.
   "Armand Hammer") back onto a shared song's `scoringArtists` alongside its already-expanded members,
   and toggling "Show producers" on stops silently dropping a `KNOWN_PRODUCERS` name from the same
   song. This only affects WHO gets counted, never WHICH songs qualify as "shared" - that membership
-  test is still keyed by the raw `trackKey` (title + literal credited artists) and was verified
+  test is still keyed by the raw `trackKey` (title + credited artists) and was verified
   unchanged (identical song count and `trackKey` set) across every toggle combination before relying
   on it. `includeDuplicates` has no effect here either way - each shared song already appears exactly
   once in the output regardless of how many months/people it shows up across, so there's nothing for
@@ -209,7 +211,7 @@ There is no test runner configured yet.
 - **`app/src/lib/songGenres.ts`** — hand-maintained per-song genres (`SONG_GENRES`: artist -> title -> entry), for every
   artist on the song and in everyone's lists. An entry is either a full genre list (an array, main genre first), which replaces the artists'
   `ARTIST_GENRES`, or `{ include?, exclude? }`, applied on top of them. Excluding a genre also excludes its subgenres; `include` is applied after `exclude`. Unlisted songs just use their
-  artists' genres. Matched by any credited artist (literal credit, as shown in song lists) + `normalizeTitle`d title,
+  artists' genres. Matched by any credited artist (canonical name, as shown in song lists, e.g. "Natural Snow Buildings", never "Laurie Bird") + `normalizeTitle`d title,
   case-insensitive. List only the most specific genres, parents are added. A full list must repeat the artist's regional
   genre. Owner's naming rules: never "Sadcore" (it's Slowcore), and "Lo-Fi Indie" is two genres, "Lo-Fi" (top-level) plus the
   fitting indie genre. Pasted Google AI genres can be wrong, so
@@ -296,7 +298,7 @@ There is no test runner configured yet.
   unlike every other view this one is NOT scoped to the active person, and (like every view besides
   Leaderboard) has no `StatsRow` either — but it DOES still receive `scoringOptions` and show the
   `includeDuplicates`/`showLinkedArtists`/`showProducers`/`showDuos` checkboxes (`Shared` is not in
-  `NO_TOGGLES_VIEWS`, only `Replay` is, since Replay always shows literal `creditedArtists` and never
+  `NO_TOGGLES_VIEWS`, only `Replay` is, since Replay always shows `creditedArtists` and never
   looks at `scoringArtists` at all) — the three identity checkboxes change who gets credit on a shared
   song exactly like they change the regular per-person Leaderboard (see the `sharedSongs` note above);
   `includeDuplicates` is accepted but inert here since a shared song already appears once regardless.
@@ -623,7 +625,7 @@ There is no test runner configured yet.
   duplicates" toggle) - same reasoning as every other paginated list's own reset effect in this app.
   `scoringOptions` is passed through in full (not just `includeDuplicates`) for consistency with every
   other view, even though linked/producers/duos are pure no-ops here - this list displays
-  `creditedArtists` (the literal credit, like every other song list in the app), never
+  `creditedArtists` (groups not expanded, like every other song list in the app), never
   `scoringArtists`, and has no per-artist identity concept of its own for those three toggles to
   affect.
   **Later grew a collapsible "Filters" panel** (closed by default, behind a "Filters" button in the
@@ -848,9 +850,9 @@ There is no test runner configured yet.
   displayed month rather than a person's whole history, and shown side by side rather than toggled.
   A new `buildMonthStats` in `Replay.tsx` (not `stats.ts` - these aren't reusable aggregate functions
   the other components call, just a small per-call helper scoped to this one view) computes all 5 in
-  a single pass over `current.tracks`, deliberately bucketing by each track's literal
+  a single pass over `current.tracks`, deliberately bucketing by each track's
   `creditedArtists` rather than `scoringArtists` - Replay has never looked at the artist-identity
-  toggles at all (see `NO_TOGGLES_VIEWS` in `App.tsx`; it always shows the literal per-track credit),
+  toggles at all (see `NO_TOGGLES_VIEWS` in `App.tsx`; it always shows the per-track credit),
   so these breakdowns stay consistent with that existing, deliberate design choice: "what does the
   card actually say," not a scored/resolved view. Genre/decade/year/duration bucketing itself doesn't
   care which artist-name source it's fed, so this is a one-line choice (pass `creditedArtists`), not
@@ -1019,12 +1021,9 @@ There is no test runner configured yet.
   (passing a literal `maxRank: 25` would incorrectly drop any such track), not a historical artifact to
   special-case around. Persisted per person via `usePersistedState`,
   defaulting to 25 (unfiltered), same convention
-  as the genre filter. The per-artist drill-down (`tracksForArtist` call in `Leaderboard.tsx`) also
-  passes `maxRank` through - a song excluded from an artist's total by the rank filter shouldn't
-  reappear in their own song list either - but deliberately does NOT pass `genreFilter`, matching its
-  pre-existing behavior of always showing an artist's full song list regardless of the genre
-  checkboxes (genreFilter decides whether an artist qualifies at all, not which of their own songs to
-  hide once they're shown). `AllSongs.tsx`'s own "Filters" panel reuses both `RankFilter`/
+  as the genre filter. The per-artist drill-down (`tracksForArtist` call in `Leaderboard.tsx`) takes the same
+  `combinedOptions` as the artist's total, genre filter included, so it lists exactly the songs behind
+  that number (owner's call; `sharedSongsForArtist` does the same on the Shared tab). `AllSongs.tsx`'s own "Filters" panel reuses both `RankFilter`/
   `useRankFilter` directly under an `"allSongs"` persistence key, separate from Leaderboard's
   per-person one - see that component's own CLAUDE.md entry above for how it composes with its other
   filters.
@@ -1184,7 +1183,7 @@ There is no test runner configured yet.
   names that are unambiguously producer-only in this data (Kenny Segal, The Alchemist, Madlib, DJ
   Premier, etc.) - when the checkbox is off, those names are dropped from `scoringArtists` entirely
   (zero points, invisible in Leaderboard/Timeline), and restored when it's on. This never touches
-  `creditedArtists` - the raw per-track list (song dropdown, Replay) always shows the literal credit
+  `creditedArtists` - the raw per-track list (song dropdown, Replay) always shows the producer
   regardless of the setting. Deliberately excludes anyone who is ALSO a legitimate lead artist
   somewhere in the data - e.g. J Dilla (sole credited artist on his own instrumental album, "Donuts")
   and El-P (a vocalist in Run The Jewels, already in `GROUP_MEMBERS`) - check for a dual-role case like

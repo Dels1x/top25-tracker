@@ -59,6 +59,10 @@ export const SPOTIFY_MISSPELLINGS: Record<string, string> = {
   Alchemist: "The Alchemist", // missing "The", a handful of credits drop it
   "Laurie Bird": "Natural Snow Buildings", // Spotify mislabels this project under a member's name
   "NSB Archive": "Natural Snow Buildings", // same project, different Spotify artifact/catalog entry
+  WhiteGold: "White Gold",
+  "Ab Liva": "Ab-Liva",
+  "Booka 600": "Booka600",
+  "Baby Tron": "BabyTron",
   // Add more here as they turn up, e.g.:
   // "Kendrik Lamar": "Kendrick Lamar",
 };
@@ -92,6 +96,20 @@ export const ARTIST_ALIASES: Record<string, string> = {
 };
 
 /**
+ * One credit that names several separate artists -> those artists. Spotify
+ * sometimes lists a collaboration as a single combined "artist"; it isn't a
+ * group with a name of its own, so the credit is split everywhere.
+ */
+const JOINT_CREDITS: Record<string, string[]> = {
+  "Stove God Cook$, Roc Marciano": ["Stove God Cooks", "Roc Marciano"],
+  "Stove God Cook$, Roc Marciano, Earl Sweatshirt": ["Stove God Cooks", "Roc Marciano", "Earl Sweatshirt"],
+  "Earl Sweatshirt, The Alchemist": ["Earl Sweatshirt", "The Alchemist"],
+  "Action Bronson & Alchemist": ["Action Bronson", "The Alchemist"],
+  "Boldy James & Rome Streetz": ["Boldy James", "Rome Streetz"],
+  "al.divino x ESTEE NACK": ["al.divino", "Estee Nack"],
+};
+
+/**
  * Group/duo -> constituent member attribution.
  *
  * Rule (per project owner): if a track credit names a group/duo whose members
@@ -103,12 +121,6 @@ export const GROUP_MEMBERS: Record<string, string[]> = {
   "Armand Hammer": ["billy woods", "E L U C I D"],
   "Run The Jewels": ["Killer Mike", "El-P"],
   "Bad Meets Evil": ["Eminem", "Royce Da 5'9\""],
-  "Stove God Cook$, Roc Marciano": ["Stove God Cooks", "Roc Marciano"],
-  "Stove God Cook$, Roc Marciano, Earl Sweatshirt": ["Stove God Cooks", "Roc Marciano", "Earl Sweatshirt"],
-  "Earl Sweatshirt, The Alchemist": ["Earl Sweatshirt", "The Alchemist"],
-  "Action Bronson & Alchemist": ["Action Bronson", "The Alchemist"],
-  "Boldy James & Rome Streetz": ["Boldy James", "Rome Streetz"],
-  "al.divino x ESTEE NACK": ["al.divino", "Estee Nack"],
   "ShrapKnel": ["PremRock", "Curly Castro"],
   // The Roots have had a large, shifting lineup over the years - only their
   // MC/frontman is expanded here, not every past member, same pattern as
@@ -130,30 +142,29 @@ function canonicalize(name: string): string {
 }
 
 /**
- * Given the list of credited artist names for a track (already split on the
- * schema's artist delimiter), return the full list of artists who should get
- * a point: each credited name resolved to its canonical identity, plus any
- * group members implied by GROUP_MEMBERS for credited names that are known
- * groups.
+ * A track's credited names (already split on the schema's artist delimiter)
+ * as the app shows them: joint credits split, then misspellings and aliases
+ * resolved. Two names of the same artist become one.
+ */
+export function canonicalArtists(rawNames: string[]): string[] {
+  const names = rawNames.map((name) => name.trim()).filter(Boolean);
+  return Array.from(new Set(names.flatMap((name) => JOINT_CREDITS[name] ?? [name]).map(canonicalize)));
+}
+
+/**
+ * Given a track's canonical credited artists (see canonicalArtists), return
+ * the full list of artists who should get a point: each credited artist, plus
+ * any group members implied by GROUP_MEMBERS for the known groups among them.
  *
  * The Set naturally dedupes: a member already separately credited on the
- * track (e.g. "Armand Hammer, billy woods"), or two aliases of the same
- * person credited together (e.g. "Milo, R.A.P. Ferreira"), both collapse to
- * one entry rather than double-counting.
+ * track (e.g. "Armand Hammer, billy woods") collapses to one entry rather
+ * than double-counting.
  */
-export function expandCreditedArtists(creditedNames: string[]): string[] {
+export function expandCreditedArtists(creditedArtists: string[]): string[] {
   const result = new Set<string>();
-  for (const name of creditedNames) {
-    const trimmed = name.trim();
-    if (!trimmed) continue;
-    const canonical = canonicalize(trimmed);
-    result.add(canonical);
-    const members = GROUP_MEMBERS[canonical];
-    if (members) {
-      for (const member of members) {
-        result.add(canonicalize(member));
-      }
-    }
+  for (const artist of creditedArtists) {
+    result.add(artist);
+    for (const member of GROUP_MEMBERS[artist] ?? []) result.add(canonicalize(member));
   }
   return Array.from(result);
 }

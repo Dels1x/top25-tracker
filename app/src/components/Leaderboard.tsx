@@ -506,22 +506,9 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
       ? tracksForEra(dataset, eraGranularity, activeExpanded, person, genreOptions)
       : isGenreMode
         ? tracksForGenre(dataset, activeExpanded, person, genreOptions)
-        : // Deliberately includes maxRank/yearFilter/decadeFilter/artistFilter
-          // (all per-TRACK cutoffs, so a song excluded from the artist's
-          // total by one of these doesn't show up in their drill-down
-          // either) but not genreFilter - the drill-down has always shown an
-          // artist's full song list regardless of the genre checkboxes,
-          // since genreFilter is a per-ARTIST cutoff (did THIS artist
-          // qualify), not a reason to hide one of their own songs from them
-          // once they're shown at all.
-          tracksForArtist(dataset, activeExpanded, person, {
-            ...scoringOptions,
-            ...rangeOptions,
-            maxRank: maxRank === 25 ? undefined : maxRank,
-            yearFilter: selectedYears,
-            decadeFilter: selectedDecades,
-            artistFilter: selectedArtists,
-          });
+        : // The same options as the row's own total, so the list is exactly
+          // the songs behind that number.
+          tracksForArtist(dataset, activeExpanded, person, combinedOptions);
     return [...tracks].sort((a, b) => {
       let cmp: number;
       switch (sortKey) {
@@ -580,12 +567,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
     eraGranularity,
     isGenreMode,
     genreOptions,
-    scoringOptions,
-    rangeOptions,
-    maxRank,
-    selectedYears,
-    selectedDecades,
-    selectedArtists,
+    combinedOptions,
     sortKey,
     sortDir,
   ]);
