@@ -48,10 +48,10 @@ export type SongGenreEntry = SongGenreList | SongGenreChange;
 export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
   // Natural Snow Buildings, as credited on Spotify.
   "Laurie Bird": {
-    "Go Away, Disappear": ["Psychedelic Folk", "Avant-Folk"],
+    "Go Away, Disappear": ["Psychedelic Folk", "Free Folk"],
     "Dead Horses": ["Post-Rock", "Drone", "Ambient"],
     "I Was Always Cold": ["Ambient", "Drone", "Post-Rock"],
-    "Away, My Ghosts": ["Psychedelic Folk", "Avant-Folk"],
+    "Away, My Ghosts": ["Psychedelic Folk", "Free Folk"],
     "Bloody Snow": ["Psychedelic Folk", "Lo-Fi"],
     "John Carpenter": ["Post-Rock", "Drone", "Psychedelic Folk"],
     "Carved Heart": ["Avant-Folk", "Ambient"],
@@ -96,10 +96,10 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Falling Dead Stars": ["Slowcore", "Dream Pop", "Shoegaze"],
   },
   "The Microphones": {
-    "I. The Sun": ["Avant-Folk", "Psychedelic Folk", "Post-Rock"],
+    "I. The Sun": ["Avant-Folk", "Psychedelic Folk", "Post-Rock", "Tribal Ambient"],
     "II. Solar System": ["Psychedelic Folk", "Indie Folk", "Lo-Fi"],
     "III. Universe": ["Psychedelic Folk", "Avant-Folk"],
-    "IV. Mount Eerie": ["Avant-Folk", "Psychedelic Folk", "Sound Collage"],
+    "IV. Mount Eerie": ["Avant-Folk", "Psychedelic Folk", "Sound Collage", "Tribal Ambient", "Musique Concrète"],
     "The Glow": ["Psychedelic Folk", "Drone", "Noise Rock"],
     "The Pull": ["Indie Folk", "Psychedelic Folk"],
     "The Breeze": ["Indie Folk", "Psychedelic Folk"],
@@ -137,17 +137,17 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
   },
   "TOOL": {
     "The Patient": ["Progressive Metal", "Alternative Metal"],
-    "Parabola": ["Alternative Metal", "Progressive Metal"],
-    "Stinkfist": ["Alternative Metal", "Progressive Metal"],
+    "Parabola": ["Alternative Metal", "Progressive Metal", "Progressive Rock"],
+    "Stinkfist": ["Alternative Metal", "Progressive Metal", "Progressive Rock"],
     "Forty Six & 2": ["Progressive Metal", "Alternative Metal"],
   },
   "Black Country, New Road": {
-    "Athens, France": ["Post-Rock", "Crank Wave", "Math Rock"],
+    "Athens, France": ["Post-Rock", "Crank Wave", "Math Rock", "Spoken Word"],
     "Science Fair": ["Crank Wave", "Experimental Rock", "Noise Rock"],
   },
   "Dev Lemons": {
     "another word you say": ["Post-Hardcore", "Shoegaze"],
-    "let you": ["Baggy", "Neo-Psychedelia"],
+    "let you": ["Baggy", "Neo-Psychedelia", "Alt-Pop"],
   },
   "Kero Kero Bonito": {
     "You Know How It Is": ["Noise Pop", "Power Pop", "Twee Pop"],
@@ -157,14 +157,14 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Visiting Hours": ["Twee Pop", "Noise Pop"],
     "Well Rested": ["House", "Synthpop"],
     "Swimming": ["Dream Pop", "Indie Pop"],
-    "Make Believe": ["Synthpop", "Twee Pop"],
+    "Make Believe": ["Synthpop", "Twee Pop", "Hypnagogic Pop"],
   },
   "dälek": {
-    "Spiritual Healing": ["Industrial Hip-Hop", "Experimental Hip-Hop"],
+    "Spiritual Healing": ["Industrial Hip-Hop", "Noise Rap", "Experimental Hip-Hop"],
     "Speak Volumes": ["Abstract Hip-Hop", "Industrial Hip-Hop"],
   },
   "clipping.": {
-    "Say the Name": ["Horrorcore", "Industrial Hip-Hop", "Experimental Hip-Hop"],
+    "Say the Name": ["Horrorcore", "Industrial Hip-Hop", "Electro-Industrial", "Experimental Hip-Hop"],
     "Story 2": ["Experimental Hip-Hop", "Hardcore Hip-Hop", "Abstract Hip-Hop"],
   },
   "E L U C I D": {
@@ -175,14 +175,14 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
   },
   "Aesop Rock": {
     "Buffering": ["Abstract Hip-Hop", "Boom Bap", "East Coast Hip-Hop"],
-    "One Thing": ["Jazz Rap", "Abstract Hip-Hop", "East Coast Hip-Hop", "West Coast Hip-Hop"],
+    "One Thing": ["Jazz Rap", "Abstract Hip-Hop", "Art Rap", "East Coast Hip-Hop", "West Coast Hip-Hop"],
     "Church Key": ["Cloud Rap", "Abstract Hip-Hop", "East Coast Hip-Hop"],
     "Coyote Summer": ["Boom Bap", "Jazz Rap", "Abstract Hip-Hop", "East Coast Hip-Hop"],
     "Black List": ["Glitch Hop", "Abstract Hip-Hop", "East Coast Hip-Hop"],
     "Black Plums": ["Abstract Hip-Hop", "Funk", "East Coast Hip-Hop"],
   },
   "R.A.P. Ferreira": {
-    "redguard snipers": ["Abstract Hip-Hop", "Jazz Rap"],
+    "redguard snipers": ["Abstract Hip-Hop", "Jazz Rap", "Art Rap"],
     "RO TALK": ["Jazz Rap", "Abstract Hip-Hop"],
     "NO STARVING ARTISTS": ["Jazz Rap", "Abstract Hip-Hop"],
     "Sound of Horns": ["Abstract Hip-Hop", "Jazz Rap"],
@@ -214,7 +214,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "sunshine etrnl_we're better as friends (prod. matatabi)": ["Lo-Fi Hip-Hop", "Cloud Rap", "Abstract Hip-Hop"],
   },
   "Bark Psychosis": {
-    "Shapeshifting": ["Post-Rock", "Experimental Rock"],
+    "Shapeshifting": ["Post-Rock", "Experimental Rock", "Psychedelic Rock"],
     "The Black Meat": ["Post-Rock", "Trip Hop", "Art Rock"],
     "From What Is Said to When It's Read": ["Post-Rock", "Ambient Pop", "Art Rock"],
     "Absent Friend": ["Post-Rock", "Slowcore"],
@@ -241,7 +241,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Pork [Remix]": ["Lo-Fi Hip-Hop", "Jazz Rap", "Abstract Hip-Hop"],
   },
   "Milo": {
-    "zen scientist": ["Abstract Hip-Hop", "Jazz Rap"],
+    "zen scientist": ["Abstract Hip-Hop", "Jazz Rap", "Art Rap"],
     "just us (a reprise for Robert who will never be forgotten)": ["Abstract Hip-Hop", "Glitch Hop"],
     "true nen": ["Abstract Hip-Hop", "Jazz Rap", "West Coast Hip-Hop"],
     "Worlds to Run": ["Experimental Hip-Hop", "Neo-Soul"],
@@ -279,7 +279,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Okay, You Can Be Tigers, But No Crashing": ["Midwest Emo", "Math Rock", "Post-Rock"],
   },
   "Nightmargin": {
-    "On Little Cat Feet": ["Video Game Music", "Downtempo", "Ambient"],
+    "On Little Cat Feet": ["Video Game Music", "Chiptune", "Downtempo", "Ambient"],
     "Phosphor": ["Video Game Music", "Ambient", "Downtempo"],
   },
   "underscores": {
@@ -303,7 +303,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
   },
   "Della Zyr": {
     "여름: 모호함 속의 너 / 2악장 / 놓아줄 때가 되면 놓아주기 (Concerto)": ["Shoegaze", "Dream Pop", "Post-Rock"],
-    "Autumn: Nebulous You / 겨울: 대나무꽃": ["Dream Pop", "Shoegaze", "Post-Rock"],
+    "Autumn: Nebulous You / 겨울: 대나무꽃": ["Dream Pop", "Shoegaze", "Post-Rock", "Ambient Pop"],
     "봄: 별은 노래한다 (Constellation’s Song)": ["Shoegaze", "Dream Pop"],
   },
   "Deftones": {

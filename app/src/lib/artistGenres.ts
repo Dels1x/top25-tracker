@@ -174,6 +174,15 @@ export const GENRES = [
     "Glitch",
     "Vaporwave",
     "Speed House",
+    "Noise Rap",
+    "Free Folk",
+    "Tribal Ambient",
+    "Electro-Industrial",
+    "Progressive Rock",
+    "Psychedelic Rock",
+    "Hypnagogic Pop",
+    "Chiptune",
+  "Musique Concrète",
 ] as const;
 
 export type Genre = (typeof GENRES)[number];
@@ -320,6 +329,14 @@ const PARENT_GENRE: Record<string, Genre[]> = {
   "Glitch": ["Electronic"],
   "Vaporwave": ["Electronic"],
   "Speed House": ["House"],
+  "Noise Rap": ["Experimental Hip-Hop"],
+  "Free Folk": ["Avant-Folk"],
+  "Tribal Ambient": ["Ambient"],
+  "Electro-Industrial": ["Electronic"],
+  "Progressive Rock": ["Rock"],
+  "Psychedelic Rock": ["Rock"],
+  "Hypnagogic Pop": ["Pop"],
+  "Chiptune": ["Electronic"],
 };
 
 /** Shown for a track with no artist we can classify at all. */
