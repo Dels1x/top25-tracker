@@ -346,7 +346,16 @@ export const UNTAGGED_GENRE = "Unknown/Untagged";
 export interface GenreNode {
   genre: string;
   subgenres: GenreNode[];
+  /** A filter-only heading, not a genre: no song counts toward it. */
+  isGroup?: boolean;
 }
+
+/**
+ * Genres with no parent that the filter shows under a "Misc" heading. Misc is
+ * not in GENRES or PARENT_GENRE, so each of these still counts as its own
+ * main genre everywhere else.
+ */
+const MISC_GENRES: Genre[] = ["Sound Collage", "Spoken Word", "Video Game Music", "Dub", "Musique Concrète"];
 
 /**
  * The full genre tree, built from PARENT_GENRE, nested to WHATEVER DEPTH the
@@ -390,12 +399,13 @@ export const GENRE_HIERARCHY: GenreNode[] = (() => {
     return { genre: g, subgenres: children.map(buildNode) };
   }
   const isSubgenre = new Set(Object.keys(PARENT_GENRE));
-  const topLevel = GENRES.filter((g) => !isSubgenre.has(g)).map(buildNode);
+  const topLevel = GENRES.filter((g) => !isSubgenre.has(g) && !MISC_GENRES.includes(g)).map(buildNode);
+  const misc: GenreNode = { genre: "Misc", subgenres: MISC_GENRES.map(buildNode), isGroup: true };
   // Unknown/Untagged isn't a real Genre (it's a separate fallback bucket for
   // tracks with no classifiable artist), but it's included here too so the
   // Leaderboard's genre filter can show/hide untagged artists the same way
   // as any other top-level genre, with no subgenres of its own.
-  return [...topLevel, buildNode(UNTAGGED_GENRE)];
+  return [...topLevel, misc, buildNode(UNTAGGED_GENRE)];
 })();
 
 /**

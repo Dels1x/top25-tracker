@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GENRE_HIERARCHY, type GenreNode } from "../lib/artistGenres";
+import { genreNodeState } from "../lib/useGenreFilter";
 import styles from "./GenreFilter.module.css";
 
 interface GenreFilterProps {
@@ -92,9 +93,7 @@ function GenreNodeRow({
   const { genre, subgenres } = node;
   const isOpen = expanded.has(genre);
   const hasChildren = subgenres.length > 0;
-  const isIncluded = selected.has(genre);
-  const isExcluded = excluded.has(genre);
-  const state = isIncluded ? "included" : isExcluded ? "excluded" : "unchecked";
+  const state = genreNodeState(node, selected, excluded);
 
   return (
     <div className={styles.item}>
@@ -121,7 +120,7 @@ function GenreNodeRow({
           aria-label={`${genre}: ${state} - click to cycle include/unchecked/exclude`}
         >
           <span className={styles.checkbox} data-state={state} aria-hidden="true">
-            {isIncluded ? "✓" : isExcluded ? "✕" : ""}
+            {state === "included" ? "✓" : state === "excluded" ? "✕" : ""}
           </span>
           <span>{genre}</span>
         </button>

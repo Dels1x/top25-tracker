@@ -712,7 +712,9 @@ There is no test runner configured yet.
   a correct "everyone shown" filter - every artist's resolved genre set from `genresForArtists` always
   includes at least one top-level genre (every ancestor chain terminates there, no matter how many
   subgenre hops it took to get there), so `filter.has(...)` always finds a match for a tagged artist
-  as long as the top-level entries are all present; this held before the 3-level change and still
+  as long as the top-level entries are all present. The exception to "every node is a genre" is the "Misc" heading
+  (`MISC_GENRES`, `GenreNode.isGroup`): it only groups Sound Collage, Spoken Word, Video Game Music, Dub and Musique Concrète in
+  the filter, no song counts toward it, and its checkbox state comes from its genres (`genreNodeState`). This held before the 3-level change and still
   holds after it, verified directly.
   **`genresForArtists` (`artistGenres.ts`) walks the FULL transitive ancestor chain**, not just one
   hop up - via a small recursive `addAncestors` helper - so an `ARTIST_GENRES` entry only ever needs

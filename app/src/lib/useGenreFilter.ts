@@ -4,6 +4,20 @@ import { usePersistedSetState } from "./usePersistedState";
 
 const ALL_TOP_LEVEL = [...GENRES, UNTAGGED_GENRE];
 
+export type GenreFilterState = "included" | "excluded" | "unchecked";
+
+/** A node's checkbox state. A group has none of its own: it takes its genres' state if they all agree, else "unchecked". */
+export function genreNodeState(
+  node: GenreNode,
+  selected: Set<string>,
+  excluded: Set<string>
+): GenreFilterState {
+  const genres = node.isGroup ? node.subgenres.map((n) => n.genre) : [node.genre];
+  if (genres.every((g) => selected.has(g))) return "included";
+  if (genres.every((g) => excluded.has(g))) return "excluded";
+  return "unchecked";
+}
+
 /**
  * Selection state for the Leaderboard's genre filter checkboxes. Persisted
  * per person (key includes person) since each person's relevant genres
@@ -49,12 +63,12 @@ export function useGenreFilter(storageKey: string) {
   // Every genre's FULL (transitive) descendant list, not just its direct
   // children - so cycling "Rock" cascades through "Punk" down to
   // "Pop Punk"/"Post-Punk" too, however many levels deep the tree goes.
-  const descendantsByGenre = useMemo(() => {
-    const map = new Map<string, string[]>();
+  const nodesByGenre = useMemo(() => {
+    const map = new Map<string, { node: GenreNode; descendants: string[] }>();
     function walk(node: GenreNode): string[] {
       const childLists = node.subgenres.map(walk);
       const all = node.subgenres.map((c) => c.genre).concat(...childLists);
-      map.set(node.genre, all);
+      map.set(node.genre, { node, descendants: all });
       return all;
     }
     for (const node of GENRE_HIERARCHY) walk(node);
@@ -64,20 +78,21 @@ export function useGenreFilter(storageKey: string) {
   /** Cycle any node (top-level or nested at any depth): include -> unchecked -> exclude -> include. Cascades to its whole subtree. */
   const toggleNode = useCallback(
     (genre: string) => {
-      const descendants = descendantsByGenre.get(genre) ?? [];
-      const ids = [genre, ...descendants];
-      const wasIncluded = selected.has(genre);
-      const wasExcluded = excluded.has(genre);
+      const entry = nodesByGenre.get(genre);
+      if (!entry) return;
+      const { node, descendants } = entry;
+      const ids = node.isGroup ? descendants : [genre, ...descendants];
+      const state = genreNodeState(node, selected, excluded);
 
       const nextSelected = new Set(selected);
       const nextExcluded = new Set(excluded);
-      if (wasIncluded) {
+      if (state === "included") {
         // include -> unchecked
         for (const id of ids) {
           nextSelected.delete(id);
           nextExcluded.delete(id);
         }
-      } else if (wasExcluded) {
+      } else if (state === "excluded") {
         // exclude -> include
         for (const id of ids) {
           nextExcluded.delete(id);
@@ -93,7 +108,7 @@ export function useGenreFilter(storageKey: string) {
       setSelected(nextSelected);
       setExcluded(nextExcluded);
     },
-    [descendantsByGenre, selected, excluded, setSelected, setExcluded]
+    [nodesByGenre, selected, excluded, setSelected, setExcluded]
   );
 
   function selectAll() {
