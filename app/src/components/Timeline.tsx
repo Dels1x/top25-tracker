@@ -152,6 +152,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
   const genreOptions: StatsOptions = useMemo(
     () => ({
       includeDuplicates: scoringOptions.includeDuplicates,
+      useSongGenres: scoringOptions.useSongGenres,
       ...rangeOptions,
       genreFilter: selectedGenres,
       genreExcludeFilter: excludedGenres,
@@ -162,6 +163,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
     }),
     [
       scoringOptions.includeDuplicates,
+      scoringOptions.useSongGenres,
       rangeOptions,
       selectedGenres,
       excludedGenres,
@@ -283,10 +285,11 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
   );
   const stableGenreOrder = useMemo(
     () =>
-      genreTotals(dataset, person, { includeDuplicates: scoringOptions.includeDuplicates }).map(
-        (t) => t.genre
-      ),
-    [dataset, person, scoringOptions.includeDuplicates]
+      genreTotals(dataset, person, {
+        includeDuplicates: scoringOptions.includeDuplicates,
+        useSongGenres: scoringOptions.useSongGenres,
+      }).map((t) => t.genre),
+    [dataset, person, scoringOptions.includeDuplicates, scoringOptions.useSongGenres]
   );
   const stableEraOrder = useMemo(
     () =>

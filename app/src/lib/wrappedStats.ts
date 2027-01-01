@@ -20,7 +20,8 @@ import {
   trackKey,
   type StatsOptions,
 } from "./stats";
-import { directGenresForArtists, genresForArtists, MAIN_GENRES, UNTAGGED_GENRE } from "./artistGenres";
+import { MAIN_GENRES, UNTAGGED_GENRE } from "./artistGenres";
+import { directGenresForSong, genresForSong } from "./songGenres";
 import { UNKNOWN_ALBUM } from "./albumBuckets";
 import { releaseMonth, releaseYear, UNKNOWN_ERA } from "./releaseEra";
 import { WRAPPED_YEAR } from "./wrappedRoute";
@@ -281,29 +282,39 @@ function buildOddities(tracks: YearTrack[]): Oddities {
 /** A genre counts as "not your thing" below this share of your picks before the year. */
 const OFF_TASTE_MAX_SHARE = 0.05;
 const OFF_TASTE_ARTISTS = 3;
+/** Artists always on the off-taste slide, whatever their songs' genres: person -> artists as credited. */
+const OFF_TASTE_PICKS: Record<string, string[]> = {
+  delsix: ["100 gecs"],
+};
 
 /**
  * Year songs whose every genre was under OFF_TASTE_MAX_SHARE of the person's
- * earlier picks, grouped by lead artist as credited. Artists whose genre was
+ * earlier picks, grouped by lead artist as credited, plus the hand-picked
+ * OFF_TASTE_PICKS. Artists whose genre was
  * never picked before come first, then the rarest. Measured against earlier years only, so a
  * genre that took over this year still counts if it was new.
  */
-function buildOffTaste(tracks: YearTrack[], priorTracks: Track[]): OffTasteEntry[] {
+function buildOffTaste(tracks: YearTrack[], priorTracks: Track[], picks: string[]): OffTasteEntry[] {
   if (priorTracks.length === 0) return [];
   const priorCount = new Map<string, number>();
   for (const t of priorTracks) {
-    for (const g of genresForArtists(t.scoringArtists)) priorCount.set(g, (priorCount.get(g) ?? 0) + 1);
+    for (const g of genresForSong(t)) priorCount.set(g, (priorCount.get(g) ?? 0) + 1);
   }
   const limit = priorTracks.length * OFF_TASTE_MAX_SHARE;
 
   const byArtist = new Map<string, { genre: string; genreCount: number; usual: number; tracks: YearTrack[] }>();
+  const familiarSongs = new Map<string, number>();
   for (const t of tracks) {
-    const genres = genresForArtists(t.scoringArtists).filter((g) => g !== UNTAGGED_GENRE);
-    if (genres.length === 0) continue;
+    const genres = genresForSong(t).filter((g) => g !== UNTAGGED_GENRE);
+    if (genres.length === 0 || picks.includes(t.creditedArtists[0])) continue;
     const usual = Math.max(...genres.map((g) => priorCount.get(g) ?? 0));
-    if (usual >= limit) continue;
-    // Stable sort: equally rare genres keep ARTIST_GENRES' editorial order.
-    const [genre] = directGenresForArtists(t.scoringArtists)
+    if (usual >= limit) {
+      const artist = t.creditedArtists[0];
+      familiarSongs.set(artist, (familiarSongs.get(artist) ?? 0) + 1);
+      continue;
+    }
+    // Stable sort: equally rare genres keep their listed order.
+    const [genre] = directGenresForSong(t)
       .filter((g) => g !== UNTAGGED_GENRE)
       .sort((a, b) => (priorCount.get(a) ?? 0) - (priorCount.get(b) ?? 0));
     const artist = t.creditedArtists[0];
@@ -315,21 +326,29 @@ function buildOffTaste(tracks: YearTrack[], priorTracks: Track[]): OffTasteEntry
       entry.usual = Math.min(entry.usual, usual);
     }
   }
-  return [...byArtist]
+  const entryFor = (artist: string, genre: string, artistTracks: YearTrack[]): OffTasteEntry => {
+    const songs = [...artistTracks].sort((a, b) => a.rank - b.rank || a.month.localeCompare(b.month));
+    return {
+      artist,
+      genre,
+      songs: songs.map((t) => songRef(t, t.month)),
+      coverId: coverFor(artistTracks, () => true),
+    };
+  };
+  const picked = picks.flatMap((artist) => {
+    const own = tracks.filter((t) => t.creditedArtists[0] === artist);
+    return own.length > 0 ? [entryFor(artist, directGenresForSong(own[0])[0], own)] : [];
+  });
+  const found = [...byArtist]
+    // Most of the artist's year songs have to be off-taste, not just a few.
+    .filter(([artist, e]) => e.tracks.length > (familiarSongs.get(artist) ?? 0))
     .sort(
       ([, a], [, b]) =>
         a.genreCount - b.genreCount || a.usual - b.usual || b.tracks.length - a.tracks.length
     )
-    .slice(0, OFF_TASTE_ARTISTS)
-    .map(([artist, e]) => {
-      const songs = [...e.tracks].sort((a, b) => a.rank - b.rank || a.month.localeCompare(b.month));
-      return {
-        artist,
-        genre: e.genre,
-        songs: songs.map((t) => songRef(t, t.month)),
-        coverId: coverFor(e.tracks, () => true),
-      };
-    });
+    .slice(0, Math.max(0, OFF_TASTE_ARTISTS - picked.length))
+    .map(([artist, e]) => entryFor(artist, e.genre, e.tracks));
+  return [...found, ...picked];
 }
 
 /** Best-ranked track with a Spotify ID among `tracks` matching `match`. */
@@ -657,6 +676,6 @@ export function buildWrappedData(dataset: Dataset, person: string): WrappedData 
     putOnBy,
     overlap,
     oddities: buildOddities(tracks),
-    offTaste: buildOffTaste(tracks, allTracks(dataset, person, { ...SCORING, endMonth: PREV_END })),
+    offTaste: buildOffTaste(tracks, allTracks(dataset, person, { ...SCORING, endMonth: PREV_END }), OFF_TASTE_PICKS[person] ?? []),
   };
 }

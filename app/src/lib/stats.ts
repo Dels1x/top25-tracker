@@ -1,7 +1,8 @@
 import type { Dataset, MonthlyList, Track } from "../data/types";
 import { bandMembersFor, linkedArtistFor } from "./relatedProjects";
 import { isKnownProducer } from "./knownProducers";
-import { genresForArtists } from "./artistGenres";
+import { genresForSong, genresOfArtistOnSong } from "./songGenres";
+import { normalizeTitle } from "./normalizeTitle";
 import { isDistinctRecording } from "./trackDisambiguation";
 import { decadeBucketForTrack, halfDecadeBucketForTrack, yearBucketForTrack } from "./releaseEra";
 import { DURATION_BUCKETS, durationBucketForTrack } from "./durationBuckets";
@@ -25,35 +26,6 @@ export interface ArtistTotal {
    * doesn't read as a mysterious number disconnected from "how many songs."
    */
   count: number;
-}
-
-/**
- * Strips a trailing release-tag segment from a track title - e.g.
- * "Paradise II (feat. Norah Jones) - Single Version" and the same song's
- * album-release entry "Paradise II (feat. Norah Jones)" are the same
- * recording re-tagged by the distributor, not two different songs. Only
- * matches a segment built from a known descriptor word (a year, "explicit",
- * "album", "single", "radio", "extended", "anniversary", "deluxe", "tv",
- * "digital", "clean", "mono", "stereo") followed by a release noun
- * ("version"/"edit"/"edition"/"remaster[ed]") - so "(Remix)", "- Live", and
- * other suffixes that denote a genuinely different recording are left alone
- * and still count as distinct songs. "(feat. ...)" is never touched.
- */
-const RELEASE_DESCRIPTOR =
-  "(?:\\d{4}|digital|explicit|clean|album|single|radio|extended|anniversary|deluxe|tv|mono|stereo)";
-const RELEASE_NOUN = "(?:version|edit|edition|remaster(?:ed)?)";
-const RELEASE_TAG = `${RELEASE_DESCRIPTOR}(?:\\s+${RELEASE_DESCRIPTOR})*\\s+${RELEASE_NOUN}`;
-const TRAILING_DASH_TAG = new RegExp(`\\s*[-–—]\\s*(${RELEASE_TAG})\\s*$`, "i");
-const TRAILING_PAREN_TAG = new RegExp(`\\s*[([]\\s*(${RELEASE_TAG})\\s*[)\\]]\\s*$`, "i");
-
-export function normalizeTitle(title: string): string {
-  let t = title.trim();
-  let prev: string;
-  do {
-    prev = t;
-    t = t.replace(TRAILING_DASH_TAG, "").replace(TRAILING_PAREN_TAG, "").trim();
-  } while (t !== prev);
-  return t;
 }
 
 /**
@@ -132,6 +104,11 @@ export interface StatsOptions {
    * literally on the record, regardless of this setting.
    */
   showDuos?: boolean;
+  /**
+   * When false (default true), SONG_GENRES (src/lib/songGenres.ts) is ignored
+   * and every song gets its artists' genres. "Song-specific genres" checkbox.
+   */
+  useSongGenres?: boolean;
   /**
    * When set, drops any scoringArtist whose OWN genre(s) (via
    * genresForArtists on that single artist, not the whole track) don't
@@ -407,14 +384,14 @@ export function allTracks(
       if (
         options?.genreExcludeFilter &&
         options.genreExcludeFilter.size > 0 &&
-        scoringArtists.some((a) => genresForArtists([a]).some((g) => options.genreExcludeFilter!.has(g)))
+        scoringArtists.some((a) => genresOfArtistOnSong(a, track, options?.useSongGenres).some((g) => options.genreExcludeFilter!.has(g)))
       ) {
         continue;
       }
       if (options?.genreFilter) {
         const filter = options.genreFilter;
         scoringArtists = scoringArtists.filter((a) =>
-          genresForArtists([a]).some((g) => filter.has(g))
+          genresOfArtistOnSong(a, track, options?.useSongGenres).some((g) => filter.has(g))
         );
       }
       // A track that no longer credits anyone (every artist filtered out,
@@ -520,16 +497,20 @@ export interface GenreMonthCount {
 }
 
 /**
- * The major genre(s) a track counts toward, classified by its (already
- * attribution-resolved) scoringArtists rather than Spotify's own per-track
- * genre tags - see artistGenres.ts for why. Returns [UNTAGGED_GENRE] if none
+ * The genre(s) a track counts toward: its (already attribution-resolved)
+ * scoringArtists' genres, plus/minus its own SONG_GENRES entry if it has one
+ * (songGenres.ts), never Spotify's own per-track genre tags - see artistGenres.ts for
+ * why. Returns [UNTAGGED_GENRE] if none
  * of the track's artists are in ARTIST_GENRES. A track whose artists span
  * more than one genre (e.g. a Deftones feature on a rap song) counts toward
  * every one of them - same "counts toward everything it touches" rule as
  * scoringArtists itself.
  */
-function genreBucketsForTrack(track: Pick<Track, "scoringArtists">): string[] {
-  return genresForArtists(track.scoringArtists);
+function genreBucketsForTrack(
+  track: Pick<Track, "title" | "creditedArtists" | "scoringArtists">,
+  options?: StatsOptions
+): string[] {
+  return genresForSong(track, options?.useSongGenres);
 }
 
 /** Total tracks per major genre across all months (optionally for one person). */
@@ -541,7 +522,7 @@ export function genreTotals(
   const totals = new Map<string, number>();
   const counts = new Map<string, number>();
   for (const track of allTracks(dataset, person, options)) {
-    for (const genre of genreBucketsForTrack(track)) {
+    for (const genre of genreBucketsForTrack(track, options)) {
       totals.set(genre, (totals.get(genre) ?? 0) + track.points);
       counts.set(genre, (counts.get(genre) ?? 0) + 1);
     }
@@ -559,7 +540,7 @@ export function genreMonthCounts(
 ): GenreMonthCount[] {
   const counts = new Map<string, number>(); // key: `${genre}\u0000${month}`
   for (const track of allTracks(dataset, person, options)) {
-    for (const genre of genreBucketsForTrack(track)) {
+    for (const genre of genreBucketsForTrack(track, options)) {
       const key = `${genre}\u0000${track.month}`;
       counts.set(key, (counts.get(key) ?? 0) + track.points);
     }
@@ -582,7 +563,7 @@ export function tracksForGenre(
   options?: StatsOptions
 ): Array<Track & { month: string; person: string; firstMonth?: string }> {
   return allTracks(dataset, person, options)
-    .filter((track) => genreBucketsForTrack(track).includes(genre))
+    .filter((track) => genreBucketsForTrack(track, options).includes(genre))
     .sort((a, b) => b.month.localeCompare(a.month));
 }
 
@@ -1137,7 +1118,7 @@ export function personGenreSummaries(
     let total = 0;
     let firstMonth: string | null = null;
     for (const track of allTracks(dataset, person, options)) {
-      const matches = genreBucketsForTrack(track).filter((g) => genreSet.has(g)).length;
+      const matches = genreBucketsForTrack(track, options).filter((g) => genreSet.has(g)).length;
       if (matches === 0) continue;
       total += matches;
       // track.firstMonth (set only when includeDuplicates: false collapsed
@@ -1168,7 +1149,7 @@ export function cumulativeGenreSeriesByPerson(
   const perMonth = new Map<string, number>();
   for (const person of people) {
     for (const track of allTracks(dataset, person, options)) {
-      const matches = genreBucketsForTrack(track).filter((g) => genreSet.has(g)).length;
+      const matches = genreBucketsForTrack(track, options).filter((g) => genreSet.has(g)).length;
       if (matches === 0) continue;
       const key = `${person}\u0000${track.month}`;
       perMonth.set(key, (perMonth.get(key) ?? 0) + matches);
@@ -1617,14 +1598,14 @@ function genreFilteredScoringArtists(song: SharedSong, options?: StatsOptions): 
     options?.genreExcludeFilter &&
     options.genreExcludeFilter.size > 0 &&
     song.scoringArtists.some((a) =>
-      genresForArtists([a]).some((g) => options.genreExcludeFilter!.has(g))
+      genresOfArtistOnSong(a, song, options?.useSongGenres).some((g) => options.genreExcludeFilter!.has(g))
     )
   ) {
     return [];
   }
   if (!options?.genreFilter) return song.scoringArtists;
   const filter = options.genreFilter;
-  return song.scoringArtists.filter((a) => genresForArtists([a]).some((g) => filter.has(g)));
+  return song.scoringArtists.filter((a) => genresOfArtistOnSong(a, song, options?.useSongGenres).some((g) => filter.has(g)));
 }
 
 /**
@@ -1703,7 +1684,7 @@ export function sharedSongGenreTotals(
   for (const song of songs) {
     const scoringArtists = genreFilteredScoringArtists(song, options);
     if (scoringArtists.length === 0) continue;
-    for (const genre of genresForArtists(scoringArtists)) {
+    for (const genre of genresForSong({ ...song, scoringArtists }, options?.useSongGenres)) {
       totals.set(genre, (totals.get(genre) ?? 0) + sharedSongPoints(song, options));
       counts.set(genre, (counts.get(genre) ?? 0) + 1);
     }
@@ -1725,7 +1706,7 @@ export function sharedSongsForGenre(
   const songs = presence ? songsByPresence(dataset, presence, options) : sharedSongs(dataset, options);
   return songs.filter((song) => {
     const scoringArtists = genreFilteredScoringArtists(song, options);
-    return scoringArtists.length > 0 && genresForArtists(scoringArtists).includes(genre);
+    return scoringArtists.length > 0 && genresForSong({ ...song, scoringArtists }, options?.useSongGenres).includes(genre);
   });
 }
 

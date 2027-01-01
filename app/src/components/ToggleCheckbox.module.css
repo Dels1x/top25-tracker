@@ -6,6 +6,37 @@
   color: var(--text-secondary);
   cursor: pointer;
   user-select: none;
+  position: relative;
+}
+
+.hinted {
+  text-decoration: underline dotted var(--text-muted);
+  text-underline-offset: 3px;
+}
+
+.hint {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: min(320px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  color: var(--text-primary);
+  line-height: 1.45;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.label:hover .hint,
+.checkbox:focus-visible ~ .hint {
+  visibility: visible;
+  opacity: 1;
 }
 
 .checkbox {

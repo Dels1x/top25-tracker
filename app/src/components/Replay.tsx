@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Dataset, Track } from "../data/types";
 import { listsForPerson } from "../lib/stats";
 import { sliderTickIndices } from "../lib/sliderTicks";
-import { directGenresForArtists, genresForArtists, UNTAGGED_GENRE } from "../lib/artistGenres";
+import { UNTAGGED_GENRE } from "../lib/artistGenres";
+import { directGenresForSong, genresForSong } from "../lib/songGenres";
 import { decadeBucketForTrack, formatReleaseDate, yearBucketForTrack } from "../lib/releaseEra";
 import { DURATION_BUCKETS, durationBucketForTrack, formatDuration, formatTotalDurationWords } from "../lib/durationBuckets";
 import { buildArtistColorMap } from "../lib/colors";
@@ -14,6 +15,7 @@ import { formatMonthLong } from "../lib/monthFormat";
 interface ReplayProps {
   dataset: Dataset;
   person: string;
+  useSongGenres: boolean;
 }
 
 /**
@@ -51,13 +53,13 @@ function SpotifyEmbed({ spotifyId }: { spotifyId: string }) {
  * one line per track as "<rank>. <artist> - <title> (<album>) [<duration>]
  * [<genres>] [<release date>]" - mirroring the same per-track fields already
  * shown on each Replay card (album/release date/duration via
- * formatReleaseDate/formatDuration, genres via directGenresForArtists with
+ * formatReleaseDate/formatDuration, genres via directGenresForSong with
  * UNTAGGED_GENRE dropped, same "too noisy to show" call the cards already
  * make) rather than inventing a different field set just for the copy
  * output. A bracketed field is omitted entirely when its value is missing
  * (no album, no release date, no genres) rather than printing empty brackets.
  */
-function formatMonthForCopy(month: string, tracks: Track[]): string {
+function formatMonthForCopy(month: string, tracks: Track[], useSongGenres: boolean): string {
   const header = `Top 25 of ${formatMonthLong(month)}`;
   const lines = tracks.map((track) => {
     const artists = track.creditedArtists.join(", ");
@@ -66,7 +68,7 @@ function formatMonthForCopy(month: string, tracks: Track[]): string {
     // misspelling/alias (e.g. "Sickboyrari", resolved to "Black Kray" at
     // build time) still finds its genre tags this way, even though the
     // artist name itself is still shown literally as credited.
-    const genres = directGenresForArtists(track.scoringArtists).filter((g) => g !== UNTAGGED_GENRE);
+    const genres = directGenresForSong(track, useSongGenres).filter((g) => g !== UNTAGGED_GENRE);
     const parts = [`${track.rank}. ${artists} - ${track.title}`];
     if (track.album) parts.push(`(${track.album})`);
     const duration = formatDuration(track.durationMs);
@@ -120,7 +122,7 @@ interface MonthStatRow {
  * the same reason (a duration histogram reads naturally short-to-long, not
  * ranked by which band happens to have the most songs this month).
  */
-function buildMonthStats(tracks: Track[]): Record<
+function buildMonthStats(tracks: Track[], useSongGenres: boolean): Record<
   "artists" | "genres" | "decades" | "years" | "duration",
   MonthStatRow[]
 > {
@@ -135,7 +137,7 @@ function buildMonthStats(tracks: Track[]): Record<
       artists.set(artist, (artists.get(artist) ?? 0) + 1);
     }
     // Parent genres count too, once per song: a Baggy song is also Indie Rock, Alternative Rock and Rock.
-    for (const genre of genresForArtists(track.scoringArtists)) {
+    for (const genre of genresForSong(track, useSongGenres)) {
       if (genre === UNTAGGED_GENRE) continue; // same "too noisy to show" call as the card chips
       genres.set(genre, (genres.get(genre) ?? 0) + 1);
     }
@@ -211,7 +213,7 @@ function MonthStatList({
   );
 }
 
-export function Replay({ dataset, person }: ReplayProps) {
+export function Replay({ dataset, person, useSongGenres }: ReplayProps) {
   const months = useMemo(() => {
     const lists = listsForPerson(dataset, person);
     return [...lists].sort((a, b) => a.month.localeCompare(b.month));
@@ -354,7 +356,7 @@ export function Replay({ dataset, person }: ReplayProps) {
   const current = months[index];
   const max = Math.max(months.length - 1, 0);
   const progressPct = (index / max) * 100;
-  const monthStats = buildMonthStats(current.tracks);
+  const monthStats = buildMonthStats(current.tracks, useSongGenres);
   // Colors here deliberately do NOT follow the codebase's usual
   // "stableOrder built from all-time totals" rule (see colors.ts) - this
   // panel is scoped to a single month and swaps its entire row set out
@@ -395,7 +397,7 @@ export function Replay({ dataset, person }: ReplayProps) {
           type="button"
           className={styles.copyButton}
           onClick={async () => {
-            const text = formatMonthForCopy(current.month, current.tracks);
+            const text = formatMonthForCopy(current.month, current.tracks, useSongGenres);
             await navigator.clipboard.writeText(text);
             setCopied(true);
             if (copiedTimeoutRef.current) clearTimeout(copiedTimeoutRef.current);
@@ -483,7 +485,7 @@ export function Replay({ dataset, person }: ReplayProps) {
                     // bucket). scoringArtists (not creditedArtists) so a
                     // misspelled/aliased credit (e.g. "Sickboyrari") still
                     // resolves to its canonical name's ARTIST_GENRES entry.
-                    const genres = directGenresForArtists(track.scoringArtists).filter(
+                    const genres = directGenresForSong(track, useSongGenres).filter(
                       (g) => g !== UNTAGGED_GENRE
                     );
                     if (genres.length === 0) return null;

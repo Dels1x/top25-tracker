@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dataset, Track } from "../data/types";
 import { sortedMonths } from "../lib/stats";
-import { directGenresForArtists } from "../lib/artistGenres";
+import { directGenresForSong } from "../lib/songGenres";
 import { useMonthRange } from "../lib/useMonthRange";
 import { startPositionMs, useSpotifyPlayback } from "../lib/useSpotifyPlayback";
 import { usePersistedSetState, usePersistedState } from "../lib/usePersistedState";
@@ -75,7 +75,7 @@ function buildRound(pool: PoolTrack[]): Round | null {
   if (!correct) return null;
   const correctKey = optionKey(correct);
   const correctArtists = new Set(correct.track.creditedArtists);
-  const correctGenres = new Set(directGenresForArtists(correct.track.scoringArtists));
+  const correctGenres = new Set(directGenresForSong(correct.track));
 
   const sameArtist: PoolTrack[] = [];
   const sameGenre: PoolTrack[] = [];
@@ -90,7 +90,7 @@ function buildRound(pool: PoolTrack[]): Round | null {
       sameArtist.push(p);
       continue;
     }
-    const genres = directGenresForArtists(p.track.scoringArtists);
+    const genres = directGenresForSong(p.track);
     if (genres.some((g) => correctGenres.has(g))) {
       sameGenre.push(p);
     } else {

@@ -206,6 +206,19 @@ There is no test runner configured yet.
   show up (same tradeoff as the other hand-maintained tables in this project). The raw Spotify
   `genres` field is still parsed and stored on `Track.genres` untouched (unused by the Genres
   tabs now, but kept in the data in case it's useful later).
+- **`app/src/lib/songGenres.ts`** — hand-maintained per-song genres (`SONG_GENRES`: artist -> title -> entry), for every
+  artist on the song and in everyone's lists. An entry is either a full genre list (an array, main genre first), which replaces the artists'
+  `ARTIST_GENRES`, or `{ include?, exclude? }`, applied on top of them. Excluding a genre also excludes its subgenres; `include` is applied after `exclude`. Unlisted songs just use their
+  artists' genres. Matched by any credited artist (literal credit, as shown in song lists) + `normalizeTitle`d title,
+  case-insensitive. List only the most specific genres, parents are added. A full list must repeat the artist's regional
+  genre. Owner's naming rules: never "Sadcore" (it's Slowcore), and "Lo-Fi Indie" is two genres, "Lo-Fi" (top-level) plus the
+  fitting indie genre. Pasted Google AI genres can be wrong, so
+  review them before adding, but keep its specific genres by adding new ones (owner's call), not by folding them into broader ones; a genre it read on the song's own RYM page outranks a review. Every per-song genre lookup must go through
+  `genresForSong`/`directGenresForSong`/`genresOfArtistOnSong`, never `genresForArtists` directly.
+  The "Song-specific genres" checkbox (`StatsOptions.useSongGenres`, default on) turns this table off on the main site, so every
+  song gets its artists' genres; every genre option object must pass it on. Replay shows only this checkbox. Wrapped and Guess
+  the Song always use the table. Scene labels that aren't a sound of their own (Shimokita-kei, Yakousei) become the plain genre (Indie Rock). `build:api` warns about
+  entries matching no song.
 - **`app/src/lib/colors.ts`** — assigns each artist a fixed categorical color slot by stable rank order
   (see the dataviz skill's "color follows the entity, never its rank" rule) — a toggled-off artist must
   never cause the remaining artists to repaint. `buildArtistColorMap(orderedArtists)` itself just
@@ -914,7 +927,7 @@ There is no test runner configured yet.
   User Management in the Spotify dashboard can sign in. The redirect URI is the site root, so
   every host the site runs on must be registered in the dashboard; `localhost` is rejected
   by Spotify, which is why `vite.config.ts` serves dev on `127.0.0.1`.
-  **Odds and ends** and **Not my thing, but…** slides (`buildOddities`/`buildOffTaste` in `wrappedStats.ts`): the first shows the most spots one artist took in a single month (shown only at 3+), the longest and shortest song, and the word in the most song titles with those songs listed (stopwords and words under 3 letters skipped). The second lists up to 3 artists (grouped by first credited artist) whose year songs have every genre under 5% of the person's picks BEFORE the year - measured against earlier years so a genre that took over this year (hryash's 2026 folk) can't push itself out. Ordered by how often the shown genre (the song's rarest) was picked before, then by rarity of the song's most common genre, then by song count.
+  **Odds and ends** and **Not my thing, but…** slides (`buildOddities`/`buildOffTaste` in `wrappedStats.ts`): the first shows the most spots one artist took in a single month (shown only at 3+), the longest and shortest song, and the word in the most song titles with those songs listed (stopwords and words under 3 letters skipped). The second lists up to 3 artists (grouped by first credited artist) whose year songs have every genre under 5% of the person's picks BEFORE the year - measured against earlier years so a genre that took over this year (hryash's 2026 folk) can't push itself out. An artist is left out unless most of their year songs are off-taste. `OFF_TASTE_PICKS` names artists who are always listed (the owner's 100 gecs), whatever their genres. Ordered by how often the shown genre (the song's rarest) was picked before, then by rarity of the song's most common genre, then by song count.
   **Ranking order** (artists, albums, genres, discoveries, "who called it first") is `rankingScore` in `wrappedStats.ts`: song count + placement points / `POINTS_PER_SONG_GAP` (200). Equal counts are decided by points, and an artist one song behind only moves ahead with 200+ more points (owner's call: a middle ground, never a plain points sort), so a row can sit above one with a slightly higher count; bars scale to the largest count, not the first row's, and each row shows its points under the count. The main site's Leaderboard is not affected.
   **Month notes**: "Most diverse" (`findDiverseMonth`: fewest songs by the month's top artist, then most artists) is on the Explorer vs. loyalist slide; longest/shortest top 25 by total length are on Time well spent. Both read each month's full list, repeats included.
   **Top 100** (`app/src/lib/wrappedTop100.ts` + `WrappedRanking.tsx`): near the end of the

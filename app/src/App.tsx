@@ -73,6 +73,8 @@ const VALID_VIEWS: View[] = [
 // tracks (head-to-head or as multiple-choice quiz rounds), not an
 // aggregated/attributed stat, so the toggles have nothing to affect there.
 const NO_TOGGLES_VIEWS: View[] = ["replay", "fight", "guess"];
+// Replay shows genres, so it still gets the song genres toggle.
+const NO_SONG_GENRES_TOGGLE_VIEWS: View[] = ["fight", "guess"];
 
 function App() {
   const wrapped = wrappedRoute(useLocationHash());
@@ -96,6 +98,7 @@ function App() {
     false
   );
   const [showDuos, setShowDuos] = usePersistedState("top25tracker:showDuos", false);
+  const [useSongGenres, setUseSongGenres] = usePersistedState("top25tracker:useSongGenres", true);
 
   // A stored person/view can go stale (a friend's folder renamed, or an old
   // build used a different View id) - fall back rather than render garbage.
@@ -104,8 +107,15 @@ function App() {
 
   // Memoized so views can use it as an effect/memo dependency.
   const scoringOptions = useMemo<StatsOptions>(
-    () => ({ includeDuplicates, showLinkedArtists, showBandMembers, showProducers, showDuos }),
-    [includeDuplicates, showLinkedArtists, showBandMembers, showProducers, showDuos]
+    () => ({
+      includeDuplicates,
+      showLinkedArtists,
+      showBandMembers,
+      showProducers,
+      showDuos,
+      useSongGenres,
+    }),
+    [includeDuplicates, showLinkedArtists, showBandMembers, showProducers, showDuos, useSongGenres]
   );
 
   if (wrapped.active) {
@@ -126,32 +136,43 @@ function App() {
       view={activeView}
       onViewChange={setView}
     >
-      {!NO_TOGGLES_VIEWS.includes(activeView) && (
+      {!NO_SONG_GENRES_TOGGLE_VIEWS.includes(activeView) && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginBottom: 16 }}>
+          {/* First in the row, so its hint always has room to the right. */}
           <ToggleCheckbox
-            checked={includeDuplicates}
-            onChange={setIncludeDuplicates}
-            label="Count repeat songs every time they appear"
+            checked={useSongGenres}
+            onChange={setUseSongGenres}
+            label="Song-specific genres"
+            hint="On: songs that have their own genres use those, so two songs by one artist can differ. Off: every song just gets its artist's genres."
           />
-          {/* Artist-identity options are inert once Leaderboard/Timeline/
-              Compare switch into genre mode internally - harmless no-ops
-              there rather than something App.tsx needs to hide per-view. */}
-          <ToggleCheckbox
-            checked={showLinkedArtists}
-            onChange={setShowLinkedArtists}
-            label="Show linked artists"
-          />
-          <ToggleCheckbox
-            checked={showBandMembers}
-            onChange={setShowBandMembers}
-            label="Show band members"
-          />
-          <ToggleCheckbox
-            checked={showProducers}
-            onChange={setShowProducers}
-            label="Show producers"
-          />
-          <ToggleCheckbox checked={showDuos} onChange={setShowDuos} label="Show duos" />
+          {!NO_TOGGLES_VIEWS.includes(activeView) && (
+            <>
+              <ToggleCheckbox
+                checked={includeDuplicates}
+                onChange={setIncludeDuplicates}
+                label="Count repeat songs every time they appear"
+              />
+              {/* Artist-identity options are inert once Leaderboard/Timeline/
+                  Compare switch into genre mode internally - harmless no-ops
+                  there rather than something App.tsx needs to hide per-view. */}
+              <ToggleCheckbox
+                checked={showLinkedArtists}
+                onChange={setShowLinkedArtists}
+                label="Show linked artists"
+              />
+              <ToggleCheckbox
+                checked={showBandMembers}
+                onChange={setShowBandMembers}
+                label="Show band members"
+              />
+              <ToggleCheckbox
+                checked={showProducers}
+                onChange={setShowProducers}
+                label="Show producers"
+              />
+              <ToggleCheckbox checked={showDuos} onChange={setShowDuos} label="Show duos" />
+            </>
+          )}
         </div>
       )}
 
@@ -166,7 +187,9 @@ function App() {
           {activeView === "timeline" && (
             <Timeline dataset={dataset} person={activePerson} scoringOptions={scoringOptions} />
           )}
-          {activeView === "replay" && <Replay dataset={dataset} person={activePerson} />}
+          {activeView === "replay" && (
+            <Replay dataset={dataset} person={activePerson} useSongGenres={useSongGenres} />
+          )}
           {activeView === "shared" && <Shared dataset={dataset} scoringOptions={scoringOptions} />}
           {activeView === "compare" && <Compare dataset={dataset} scoringOptions={scoringOptions} />}
           {activeView === "fight" && <Top25Fight dataset={dataset} />}

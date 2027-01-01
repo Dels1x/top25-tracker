@@ -20,6 +20,9 @@
  * Elverum -> Folk AND Rock across his two projects; Deftones -> Metal AND
  * Shoegaze) - this is NOT a mistake to clean up, it's accurate.
  *
+ * A song whose genres differ from its artists' gets an entry in
+ * songGenres.ts, which adds or removes genres for that song.
+ *
  * This is NOT exhaustive and NOT 100% precise - deliberately so. It only
  * covers artists this dataset's own listeners actually recognize, built by
  * going through the real artist list ordered by song count (most songs
@@ -128,6 +131,49 @@ export const GENRES = [
     "Chamber Pop",
     "Crank Wave",
     "Baggy",
+    "Horrorcore",
+    "Twee Pop",
+    "Electropop",
+  "Lo-Fi",
+    "Doom Metal",
+    "Screamo",
+    "Space Rock Revival",
+    "House",
+    "Power Pop",
+    "Hardcore Hip-Hop",
+    "Glitch Hop",
+    "Nu Metal",
+    "Deathrock",
+    "Post-Metal",
+    "Folktronica",
+    "Garage Rock",
+    "Blues Rock",
+    "Art Rap",
+    "Bitpop",
+  "Sound Collage",
+    "Traditional Doom Metal",
+    "Ambient Pop",
+  "Spoken Word",
+  "Video Game Music",
+  "Dub",
+    "Neo-Soul",
+    "Art Pop",
+    "Contemporary R&B",
+    "Alternative R&B",
+    "Baroque Pop",
+    "Alt-Pop",
+    "Funk",
+    "Hardcore Punk",
+    "Digicore",
+    "Drone Metal",
+    "Neofolk",
+    "Roots Rock",
+    "Funk Rock",
+    "Industrial Rock",
+    "Math Pop",
+    "Glitch",
+    "Vaporwave",
+    "Speed House",
 ] as const;
 
 export type Genre = (typeof GENRES)[number];
@@ -236,6 +282,44 @@ const PARENT_GENRE: Record<string, Genre[]> = {
   "Chamber Pop": ["Pop"],
   "Crank Wave": ["Post-Punk"],
   "Baggy": ["Indie Rock"],
+  "Horrorcore": ["Hip-Hop"],
+  "Twee Pop": ["Indie Pop"],
+  "Electropop": ["Pop"],
+  "Doom Metal": ["Metal"],
+  "Screamo": ["Emo"],
+  "Space Rock Revival": ["Alternative Rock"],
+  "House": ["Electronic"],
+  "Power Pop": ["Pop"],
+  "Hardcore Hip-Hop": ["Hip-Hop"],
+  "Glitch Hop": ["Electronic", "Hip-Hop"],
+  "Nu Metal": ["Alternative Metal"],
+  "Deathrock": ["Gothic Rock"],
+  "Post-Metal": ["Metal"],
+  "Folktronica": ["Electronic", "Folk"],
+  "Garage Rock": ["Rock"],
+  "Blues Rock": ["Rock"],
+  "Art Rap": ["Alternative Hip-Hop"],
+  "Bitpop": ["Pop", "Electronic"],
+  "Traditional Doom Metal": ["Doom Metal"],
+  "Ambient Pop": ["Pop"],
+  "Neo-Soul": ["R&B/Soul"],
+  "Art Pop": ["Pop"],
+  "Contemporary R&B": ["R&B/Soul"],
+  "Alternative R&B": ["R&B/Soul"],
+  "Baroque Pop": ["Pop"],
+  "Alt-Pop": ["Pop"],
+  "Funk": ["R&B/Soul"],
+  "Hardcore Punk": ["Punk"],
+  "Digicore": ["Pop", "Electronic"],
+  "Drone Metal": ["Metal"],
+  "Neofolk": ["Folk"],
+  "Roots Rock": ["Rock"],
+  "Funk Rock": ["Rock"],
+  "Industrial Rock": ["Rock"],
+  "Math Pop": ["Math Rock"],
+  "Glitch": ["Electronic"],
+  "Vaporwave": ["Electronic"],
+  "Speed House": ["House"],
 };
 
 /** Shown for a track with no artist we can classify at all. */
@@ -800,6 +884,16 @@ export function genresForArtists(scoringArtists: string[]): string[] {
   return Array.from(result);
 }
 
+/** The given genres plus every ancestor PARENT_GENRE implies for them. */
+export function withParentGenres(genres: readonly string[]): string[] {
+  const result = new Set<string>();
+  for (const g of genres) {
+    result.add(g);
+    addAncestors(g, result);
+  }
+  return Array.from(result);
+}
+
 /** ARTIST_GENRES entry for a name, guarding against inherited Object keys. */
 function listedGenres(artist: string): Genre[] | undefined {
   return Object.hasOwn(ARTIST_GENRES, artist) ? ARTIST_GENRES[artist] : undefined;
@@ -814,12 +908,7 @@ const closureCache = new Map<string, readonly string[]>();
 function artistGenreClosure(artist: string): readonly string[] {
   let closure = closureCache.get(artist);
   if (!closure) {
-    const result = new Set<string>();
-    for (const g of listedGenres(artist) ?? []) {
-      result.add(g);
-      addAncestors(g, result);
-    }
-    closure = Array.from(result);
+    closure = withParentGenres(listedGenres(artist) ?? []);
     closureCache.set(artist, closure);
   }
   return closure;

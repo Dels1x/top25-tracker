@@ -227,6 +227,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
   const genreOptions: StatsOptions = useMemo(
     () => ({
       includeDuplicates: scoringOptions.includeDuplicates,
+      useSongGenres: scoringOptions.useSongGenres,
       ...rangeOptions,
       genreFilter: selectedGenres,
       genreExcludeFilter: excludedGenres,
@@ -239,6 +240,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
     }),
     [
       scoringOptions.includeDuplicates,
+      scoringOptions.useSongGenres,
       rangeOptions,
       selectedGenres,
       excludedGenres,
@@ -389,10 +391,11 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
   );
   const stableGenreOrder = useMemo(
     () =>
-      genreTotals(dataset, person, { includeDuplicates: scoringOptions.includeDuplicates }).map(
-        (t) => t.genre
-      ),
-    [dataset, person, scoringOptions.includeDuplicates]
+      genreTotals(dataset, person, {
+        includeDuplicates: scoringOptions.includeDuplicates,
+        useSongGenres: scoringOptions.useSongGenres,
+      }).map((t) => t.genre),
+    [dataset, person, scoringOptions.includeDuplicates, scoringOptions.useSongGenres]
   );
   const stableEraOrder = useMemo(
     () =>

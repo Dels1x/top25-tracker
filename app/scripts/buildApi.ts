@@ -30,6 +30,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Dataset } from "../src/data/types.ts";
 import { artistTotals, type StatsOptions } from "../src/lib/stats.ts";
+import { unmatchedSongGenres } from "../src/lib/songGenres.ts";
 
 /**
  * Matches App.tsx's own default checkbox state (includeDuplicates: false,
@@ -180,3 +181,7 @@ console.log(`  data.json`);
 console.log(`  leaderboard/<person>.json for: ${dataset.people.join(", ")}`);
 console.log(`  index.json`);
 console.log(`  index.html`);
+
+for (const song of unmatchedSongGenres(dataset.lists.flatMap((l) => l.tracks))) {
+  console.warn(`Song genres: no song matches "${song}" (src/lib/songGenres.ts)`);
+}
