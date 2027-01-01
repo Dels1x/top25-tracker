@@ -364,7 +364,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "About Last Night...": ["Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
     "PARKER'S FERRY": ["Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
     "ANIMIDNIGHT": ["Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
-    "VIDEO2": ["Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
+    "VIDEO2": ["Cloud Rap", "Jazz Rap", "Lo-Fi Hip-Hop", "Abstract Hip-Hop"],
   },
   "Mount Eerie": {
     "With My Hands Out": ["Indie Folk", "Singer-Songwriter"],
