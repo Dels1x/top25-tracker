@@ -1179,7 +1179,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Free Samples (feat. Cheflee)": ["Conscious Hip-Hop", "Jazz Rap"],
     "an Interlude Called “Circus” (feat. Eryn Allen Kane)": ["Neo-Soul", "Conscious Hip-Hop"],
     "Soldier (feat. Pivot Gang)": ["Conscious Hip-Hop", "Jazz Rap"],
-    "If I Had A Dollar (feat. Benjamin Earl Turner)": ["Conscious Hip-Hop", "Emo", "Trap"],
+    "If I Had A Dollar (feat. Benjamin Earl Turner)": ["Conscious Hip-Hop", "Trap"],
     "Few Good Things (feat. Black Thought and Eryn Allen Kane)": ["Conscious Hip-Hop", "Jazz Rap"],
     "Still (feat. 6LACK and Smino)": ["Conscious Hip-Hop", "Neo-Soul"],
     "2012 (feat. Day Wave)": ["Conscious Hip-Hop", "Dream Pop", "Neo-Soul"],
