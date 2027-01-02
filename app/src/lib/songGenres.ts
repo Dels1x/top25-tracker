@@ -309,7 +309,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Accompanied by a Blazing Solo": ["Drumless", "Post-Rap", "Abstract Hip-Hop"],
     "NOT THAT I'M ANYWHERE": ["Abstract Hip-Hop", "Cloud Rap"],
     "patchwork demo": ["Abstract Hip-Hop", "Drumless", "Sampledelia"],
-    "Url Irl": ["Experimental Hip-Hop", "Post-Punk", "Disco"],
+    "Url Irl": ["Experimental Hip-Hop", "Abstract Hip-Hop", "Cloud Rap"],
     "everythang is everythang": ["Experimental Hip-Hop", "Abstract Hip-Hop"],
     "Head": ["Experimental Hip-Hop", "Abstract Hip-Hop"],
     "SIMULATION": ["Cloud Rap", "Vaporwave"],
