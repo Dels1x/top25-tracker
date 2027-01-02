@@ -213,6 +213,43 @@ export const GENRES = [
     "Acoustic Rock",
     "Deep House",
     "Epic Collage",
+    "Mafioso Rap",
+    "Comedy Rap",
+    "Christian Hip-Hop",
+    "Country Rap",
+    "Stoner Rap",
+    "Frat Rap",
+    "Jerk Rap",
+    "Hyphy",
+    "Snap",
+    "Phonk",
+    "Grime",
+    "Tread",
+    "Sample Drill",
+    "Hip-Hop Soul",
+    "Ethereal Wave",
+    "Proto-Punk",
+    "Post-Punk Revival",
+    "Britpop",
+    "Dance-Rock",
+    "Yacht Rock",
+    "Psychedelic Pop",
+    "Dark Cabaret",
+    "J-Pop",
+    "Chanson",
+    "Loner Folk",
+    "Breakbeat",
+    "Post-Bop",
+    "Jazz Fusion",
+    "Jazz-Funk",
+    "Reggae",
+    "Pop Reggae",
+    "Dancehall",
+    "New Age",
+    "Neoclassical New Age",
+    "Classical",
+    "Chamber Music",
+    "Cinematic Classical",
 ] as const;
 
 export type Genre = (typeof GENRES)[number];
@@ -397,6 +434,40 @@ const PARENT_GENRE: Record<string, Genre[]> = {
   "Acoustic Rock": ["Rock"],
   "Deep House": ["House"],
   "Epic Collage": ["Sound Collage"],
+  "Mafioso Rap": ["Gangsta Rap"],
+  "Comedy Rap": ["Hip-Hop"],
+  "Christian Hip-Hop": ["Hip-Hop"],
+  "Country Rap": ["Hip-Hop", "Country"],
+  "Stoner Rap": ["Hip-Hop"],
+  "Frat Rap": ["Pop Rap"],
+  "Jerk Rap": ["Hip-Hop"],
+  "Hyphy": ["Hip-Hop"],
+  "Snap": ["Hip-Hop"],
+  "Phonk": ["Hip-Hop"],
+  "Grime": ["Hip-Hop"],
+  "Tread": ["Trap"],
+  "Sample Drill": ["Drill"],
+  "Hip-Hop Soul": ["R&B/Soul"],
+  "Ethereal Wave": ["Darkwave"],
+  "Proto-Punk": ["Rock"],
+  "Post-Punk Revival": ["Post-Punk"],
+  "Britpop": ["Alternative Rock"],
+  "Dance-Rock": ["Rock"],
+  "Yacht Rock": ["Soft Rock"],
+  "Psychedelic Pop": ["Pop"],
+  "Dark Cabaret": ["Pop"],
+  "J-Pop": ["Pop"],
+  "Chanson": ["Pop"],
+  "Loner Folk": ["Contemporary Folk"],
+  "Breakbeat": ["Electronic"],
+  "Post-Bop": ["Jazz"],
+  "Jazz Fusion": ["Jazz"],
+  "Jazz-Funk": ["Jazz", "Funk"],
+  "Pop Reggae": ["Reggae", "Pop"],
+  "Dancehall": ["Reggae"],
+  "Neoclassical New Age": ["New Age"],
+  "Chamber Music": ["Classical"],
+  "Cinematic Classical": ["Classical"],
 };
 
 /** Shown for a track with no artist we can classify at all. */
@@ -1041,14 +1112,15 @@ export function directGenresForArtists(scoringArtists: string[]): string[] {
   return Array.from(result);
 }
 
-/** Hip-hop genres that say where an artist is from, not how a song sounds. */
-const REGIONAL_GENRES: ReadonlySet<string> = new Set<Genre>([
+/** Genres that describe the artist (where they're from, writing their own songs), not how a song sounds. */
+const ARTIST_WIDE_GENRES: ReadonlySet<string> = new Set<Genre>([
   "East Coast Hip-Hop",
   "West Coast Hip-Hop",
   "Southern Hip-Hop",
+  "Singer-Songwriter",
 ]);
 
-/** The regional genres of everyone in the list. */
-export function regionalGenresForArtists(scoringArtists: string[]): string[] {
-  return directGenresForArtists(scoringArtists).filter((g) => REGIONAL_GENRES.has(g));
+/** The artist-wide genres of everyone in the list. */
+export function artistWideGenresFor(scoringArtists: string[]): string[] {
+  return directGenresForArtists(scoringArtists).filter((g) => ARTIST_WIDE_GENRES.has(g));
 }
