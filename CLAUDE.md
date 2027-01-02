@@ -100,7 +100,7 @@ There is no test runner configured yet.
   skips songs it already has, and `-- --retry-unmatched` tries the missed ones again. Needs `GENIUS_TOKEN` in
   `app/.env.local` (gitignored). `geniusMatch.ts` picks the right page (title plus one of our artists) and leaves a song
   unmatched rather than guess; its tables cover artists and titles Genius names differently. A missing or wrong song can
-  be corrected by hand in the JSON. `producerCredits.ts` turns the file into `Track.producers` during `build:data`,
+  be corrected by hand in the JSON (with a `source` link when it isn't from Genius; those are never looked up again). `producerCredits.ts` turns the file into `Track.producers` during `build:data`,
   under the same names as the artists. The site itself never contacts Genius.
 - **`app/src/data/types.ts`** — shared shape (`Dataset` / `MonthlyList` / `Track`) for the JSON produced
   by the build script and consumed by the frontend. Each `Track` carries both `creditedArtists` (the

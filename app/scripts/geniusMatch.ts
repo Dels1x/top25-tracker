@@ -75,7 +75,7 @@ export function plainTitle(title: string): string {
 
 /** Words that mean a different recording or page when only one of two titles has them. */
 const VERSION_WORDS =
-  /\b(?:remix|live|instrumental|demo|acoustic|freestyle|mix|cover|translation|traducción|перевод|snippet|reprise|interlude|intro|outro|pt|part)\b/gi;
+  /\b(?:remix|live|instrumental|acapella|mixed|demo|acoustic|freestyle|mix|cover|translation|traducción|перевод|snippet|reprise|interlude|intro|outro|pt|part)\b/gi;
 
 function versionWords(title: string): string {
   return [...new Set((title.toLowerCase().match(VERSION_WORDS) ?? []).map((w) => (w === "part" ? "pt" : w)))]

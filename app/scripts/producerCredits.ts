@@ -13,6 +13,8 @@ export interface ProducerEntry {
   genius: { id: number; title: string; artists: string; url: string } | null;
   /** As Genius spells them. */
   producers: string[];
+  /** Where the producers come from, when not from Genius. */
+  source?: string;
   /** Search results to check by hand, for unmatched songs. */
   candidates?: string[];
 }

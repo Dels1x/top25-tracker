@@ -1241,14 +1241,14 @@
    "Hayley Williams"
   ],
   "title": "Airplanes, Pt. II (feat. Eminem & Hayley Williams of Paramore)",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "fckedupgeek - Original Mixtape II https://genius.com/Fckedupgeek-original-mixtape-ii-lyrics",
-   "Open Mike Eagle - Airplane Boneyard https://genius.com/Open-mike-eagle-airplane-boneyard-lyrics",
-   "Curtis Eller's American Circus - Washtenaw County https://genius.com/Curtis-ellers-american-circus-washtenaw-county-lyrics",
-   "Genius Romanizations - STARKIDS - POP (Romanized) https://genius.com/Genius-romanizations-starkids-pop-romanized-lyrics",
-   "Kyle McGovern (Ft. Craig Jenkins) - All 289 Eminem Songs, Ranked https://genius.com/Kyle-mcgovern-all-289-eminem-songs-ranked-lyrics"
+  "genius": {
+   "id": 722,
+   "title": "Airplanes, Pt. 2",
+   "artists": "B.o.B (Ft. Eminem & Hayley Williams)",
+   "url": "https://genius.com/Bob-airplanes-pt-2-lyrics"
+  },
+  "producers": [
+   "Alex da Kid"
   ]
  },
  "bassline business | oxxxymiron": {
@@ -6696,14 +6696,14 @@
    "Nate Dogg"
   ],
   "title": "Bitch Please II",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Eminem (Ft. Dr. Dre, Nate Dogg, Snoop Dogg & Xzibit) - Bitch Please II (Instrumental) https://genius.com/Eminem-bitch-please-ii-instrumental-lyrics",
-   "1za1ah_I3I - Zay’s Gold Jams https://genius.com/1za1ah-i3i-zays-gold-jams-annotated",
-   "Jonathan (User) - Who Had The Best Verse? https://genius.com/Jonathan-user-who-had-the-best-verse-lyrics",
-   "Paul Edwards (Ft. Del the Funky Homosapien, Jurassic 5 & Shock G) - How to Rap 2 - “Character Voices” (book excerpt) https://genius.com/Paul-edwards-how-to-rap-2-character-voices-book-excerpt-annotated",
-   "MC Moulinette - Super Mouli https://genius.com/Mc-moulinette-super-mouli-lyrics"
+  "genius": {
+   "id": 1927,
+   "title": "Bitch Please 2",
+   "artists": "Eminem (Ft. Dr. Dre, Nate Dogg, Snoop Dogg & Xzibit)",
+   "url": "https://genius.com/Eminem-bitch-please-2-lyrics"
+  },
+  "producers": [
+   "Dr. Dre"
   ]
  },
  "keisha's song (her pain) (feat. ashtro bot) | ashtro bot,kendrick lamar": {
@@ -7832,11 +7832,10 @@
   ],
   "title": "The Stellar Ray Theory",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "JahTalksMusic - Best Songs of 2021 https://genius.com/Jahtalksmusic-best-songs-of-2021-annotated",
-   "Westside Gunn (Ft. Keisha Plum & Mach-Hommy) - EasterGunn Day 4 Freestyle https://genius.com/Westside-gunn-eastergunn-day-4-freestyle-lyrics"
-  ]
+  "producers": [
+   "Conductor Williams"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Pray_for_Haiti"
  },
  "g’z up (with 2 chainz, mike dimes) | 2 chainz,denzel curry,mike dimes": {
   "artists": [
@@ -8546,12 +8545,14 @@
   ],
   "title": "END CREDITS! - OFFLINE",
   "genius": {
-   "id": 11908179,
-   "title": "End Credits! (OFFLINE)",
+   "id": 7270538,
+   "title": "END CREDITS!",
    "artists": "JPEGMAFIA",
-   "url": "https://genius.com/Jpegmafia-end-credits-offline-lyrics"
+   "url": "https://genius.com/Jpegmafia-end-credits-lyrics"
   },
-  "producers": []
+  "producers": [
+   "JPEGMAFIA"
+  ]
  },
  "murdergram deux (feat. eminem) | eminem,ll cool j": {
   "artists": [
@@ -8855,14 +8856,14 @@
    "Dessy Hinds"
   ],
   "title": "Third Eye Sh*t",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Joey Bada$$ (Ft. Capital STEEZ, Chuck Strangers, CJ Fly, Dessy Hinds, Dyemond Lewis, Kirk Knight, Nyck Caution, Pro Era, Rokamouth & T’nah) - Suspect (Third Eye Shit) https://genius.com/Joey-bada-suspect-third-eye-shit-lyrics",
-   "Joey Bada$$ (Ft. Pro Era) - Sorry Bonita https://genius.com/Joey-bada-sorry-bonita-lyrics",
-   "Joey Bada$$ - Day In The Life https://genius.com/Joey-bada-day-in-the-life-lyrics",
-   "XXXTENTACION (Ft. Joey Bada$$ & Kemba) - Daemons https://genius.com/Xxxtentacion-daemons-lyrics",
-   "Joey Bada$$ (Ft. Ab-Soul) - Enter the Void https://genius.com/Joey-bada-enter-the-void-lyrics"
+  "genius": {
+   "id": 77963,
+   "title": "Suspect (Third Eye Shit)",
+   "artists": "Joey Bada$$ (Ft. Capital STEEZ, Chuck Strangers, CJ Fly, Dessy Hinds, Dyemond Lewis, Kirk Knight, Nyck Caution, Pro Era, Rokamouth & T’nah)",
+   "url": "https://genius.com/Joey-bada-suspect-third-eye-shit-lyrics"
+  },
+  "producers": [
+   "Chuck Strangers"
   ]
  },
  "vinyl days (feat. dj premier) | dj premier,logic": {
@@ -9013,14 +9014,14 @@
    "Logic"
   ],
   "title": "No Pressure Intro",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Community Projects - Top To Bottom (7/24/20) https://genius.com/Community-projects-top-to-bottom-7-24-20-annotated",
-   "Logic - Highest To Lowest https://genius.com/Logic-highest-to-lowest-annotated",
-   "AMillz - Ultra Violent https://genius.com/Amillz-ultra-violent-lyrics",
-   "FISPACE - LTFC https://genius.com/Fispace-ltfc-lyrics",
-   "C.T. Butler (Ft. Keith McHenry) - Starting A Food Not Bombs https://genius.com/Ct-butler-starting-a-food-not-bombs-annotated"
+  "genius": {
+   "id": 5525751,
+   "title": "No Pressure",
+   "artists": "Logic",
+   "url": "https://genius.com/Logic-no-pressure-lyrics"
+  },
+  "producers": [
+   "Like"
   ]
  },
  "good kid | kendrick lamar": {
@@ -9748,7 +9749,10 @@
    "artists": "Mach-Hommy",
    "url": "https://genius.com/Mach-hommy-self-luh-og-lyrics"
   },
-  "producers": []
+  "producers": [
+   "Conductor Williams"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Balens_Cho_(Hot_Candles)"
  },
  "hola | kill bill: the rapper": {
   "artists": [
@@ -14589,14 +14593,10 @@
   ],
   "title": "Bardo",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Genius Lists - Songs Based On Stories https://genius.com/Genius-lists-songs-based-on-stories-annotated",
-   "Better77 - R0CK*! https://genius.com/Better77-r0ck-lyrics",
-   "Genius Slovenski Prevod - Halsey - The End (Slovenski Prevod) https://genius.com/Genius-slovenski-prevod-halsey-the-end-slovenski-prevod-lyrics",
-   "James Joyce (Ft. Hervé J. Michel) - Veillée Pinouilles - Chapitre 6 https://genius.com/James-joyce-veillee-pinouilles-chapitre-6-annotated",
-   "evening’s. (POL) - Kultura Gniewu https://genius.com/Evenings-pol-kultura-gniewu-annotated"
-  ]
+  "producers": [
+   "Evidence"
+  ],
+  "source": "https://backwoodzstudioz.com/blogs/news/premrock-lbcf-vinyl-bardo"
  },
  "anatomy angels | cropscropscrops,e l u c i d,vaygrnt": {
   "artists": [
@@ -16150,13 +16150,14 @@
    "MINMI"
   ],
   "title": "Shiki no Uta (Single)",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "MINMI (Ft. TAKAFIN) - You need a… https://genius.com/Minmi-you-need-a-lyrics",
-   "BIP GENIUS - BIPs https://genius.com/Bip-genius-bips-annotated",
-   "Genius Romanizations - NiziU - Chopstick (Romanized) https://genius.com/Genius-romanizations-niziu-chopstick-romanized-lyrics",
-   "Diggz Da Prophecy (Ft. 757shai, AfroLegacy, Astral Fusion, Austin Simmon, Ayothatsmari, Chubbz, Crazy8theGreat, draine., EclypsesDeath, FrivolousShara, Genichris, Gr3ys0n, GXG Wolf, Hari Upfront, Hypotoria, IAMCHRISCRAIG, ItsMarkCooper, ItzSpectrum, Jackson Willey, Jamar Rose, MiMiLock, MIRAKLE, Mir Blackwell, Nina Hope, Omeg@ Redd, Professor Kuro, Rhyce Records, Seis the 6th Element, Sh!nki & TyWeZee) - Mario Kart World Cypher https://genius.com/Diggz-da-prophecy-mario-kart-world-cypher-lyrics"
+  "genius": {
+   "id": 1321321,
+   "title": "四季ノ唄 (Shiki no Uta)",
+   "artists": "MINMI",
+   "url": "https://genius.com/Minmi-shiki-no-uta-lyrics"
+  },
+  "producers": [
+   "Nujabes"
   ]
  },
  "out of sight (feat. 2 chainz) | 2 chainz,el-p,killer mike,run the jewels": {
@@ -19333,8 +19334,10 @@
   ],
   "title": "SEPARATION OF THE SHEEP AND THE GOATS",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "Nicholas Craven"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Balens_Cho_(Hot_Candles)"
  },
  "road of the lonely ones | madlib": {
   "artists": [
@@ -20321,12 +20324,15 @@
   ],
   "title": "Double Trio 2",
   "genius": {
-   "id": 13256788,
-   "title": "Double Trio 2 (acapella)",
-   "artists": "By Storm & Injury Reserve",
-   "url": "https://genius.com/By-storm-and-injury-reserve-double-trio-2-acapella-lyrics"
+   "id": 11684180,
+   "title": "Double Trio 2",
+   "artists": "By Storm",
+   "url": "https://genius.com/By-storm-double-trio-2-lyrics"
   },
-  "producers": []
+  "producers": [
+   "Parker Corey",
+   "RiTchie"
+  ]
  },
  "ours | ka": {
   "artists": [
@@ -20529,12 +20535,14 @@
   ],
   "title": "Dear Summer",
   "genius": {
-   "id": 9988586,
-   "title": "Dear Summer [Mixed]",
-   "artists": "Memphis Bleek (Ft. JAŸ-Z)",
-   "url": "https://genius.com/Memphis-bleek-dear-summer-mixed-lyrics"
+   "id": 13767793,
+   "title": "Dear Summer (Radio Edit)",
+   "artists": "Memphis Bleek & JAŸ-Z",
+   "url": "https://genius.com/Memphis-bleek-and-jay-z-dear-summer-radio-edit-lyrics"
   },
-  "producers": []
+  "producers": [
+   "Just Blaze"
+  ]
  },
  "hunger | mike": {
   "artists": [
@@ -21542,14 +21550,14 @@
    "Kelly Garlick"
   ],
   "title": "i am not your savior",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "The Sidepeices (Ft. yunha) - i am not your savior https://genius.com/The-sidepeices-i-am-not-your-savior-lyrics",
-   "Miguel de Cervantes - Dialogue Between Scipio And Berganza https://genius.com/Miguel-de-cervantes-dialogue-between-scipio-and-berganza-annotated",
-   "James Joyce - Ulysses (Chap. 15 - Circe) https://genius.com/James-joyce-ulysses-chap-15-circe-annotated",
-   "Montague Summers - The Vampire, His Kith And Kin - Chapter 5 https://genius.com/Montague-summers-the-vampire-his-kith-and-kin-chapter-5-annotated",
-   "James Joyce - Finnegans Wake (Chap. 2.2) https://genius.com/James-joyce-finnegans-wake-chap-22-annotated"
+  "genius": {
+   "id": 12543635,
+   "title": "i am not your savior",
+   "artists": "The Sidepeices (Ft. yunha)",
+   "url": "https://genius.com/The-sidepeices-i-am-not-your-savior-lyrics"
+  },
+  "producers": [
+   "heavensouls"
   ]
  },
  "bitch gimme my kicks back | heavensouls,stickerbush": {
@@ -21558,9 +21566,16 @@
    "heavensouls"
   ],
   "title": "bitch gimme my kicks back",
-  "genius": null,
-  "producers": [],
-  "candidates": []
+  "genius": {
+   "id": 12724023,
+   "title": "bitch gimme my kicks back",
+   "artists": "The Sidepeices",
+   "url": "https://genius.com/The-sidepeices-bitch-gimme-my-kicks-back-lyrics"
+  },
+  "producers": [
+   "Stickerbush",
+   "heavensouls"
+  ]
  },
  "benjamin | denzel curry,kenny beats": {
   "artists": [
@@ -22259,14 +22274,14 @@
    "Black Kray"
   ],
   "title": "Hydrocodone",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Sematary - SEMATARY | BOILER ROOM: LA 2026 https://genius.com/Sematary-sematary-boiler-room-la-2026-annotated",
-   "Sickboyrari - BLOCK BURNAH https://genius.com/Sickboyrari-block-burnah-lyrics",
-   "Sickboyrari - HYDR6C0DON$ https://genius.com/Sickboyrari-hydr6c0don-lyrics",
-   "Sickboyrari (Ft. Chris Travis) - Wavy Lyke Africa https://genius.com/Sickboyrari-wavy-lyke-africa-lyrics",
-   "Sickboyrari - LOOK LIKE MAH MOMMA https://genius.com/Sickboyrari-look-like-mah-momma-lyrics"
+  "genius": {
+   "id": 6723727,
+   "title": "HYDR6C0DON$",
+   "artists": "Sickboyrari",
+   "url": "https://genius.com/Sickboyrari-hydr6c0don-lyrics"
+  },
+  "producers": [
+   "Sigmar Delta"
   ]
  },
  "starfall | salem": {
@@ -22339,14 +22354,15 @@
    "Black Kray"
   ],
   "title": "DAYDRE4M $$$ PROD BY SALEM",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Sickboyrari - DAYDREAM https://genius.com/Sickboyrari-daydream-lyrics",
-   "Sickboyrari - IN7RO $$ D4YDR344M https://genius.com/Sickboyrari-in7ro-d4ydr344m-lyrics",
-   "Sickboyrari - 30DOLL4H$$ https://genius.com/Sickboyrari-30doll4h-lyrics",
-   "Sickboyrari - 9 0'CLOCK 10 DIME https://genius.com/Sickboyrari-9-0clock-10-dime-lyrics",
-   "Sickboyrari - $HAKE A$$ & ROLL BLUNT$ https://genius.com/Sickboyrari-hake-a-and-roll-blunt-lyrics"
+  "genius": {
+   "id": 5918648,
+   "title": "DAYDREAM",
+   "artists": "Sickboyrari",
+   "url": "https://genius.com/Sickboyrari-daydream-lyrics"
+  },
+  "producers": [
+   "Jack Donoghue",
+   "John Holland"
   ]
  },
  "dr0wn $$$ prod by 8hvnna | black kray": {
@@ -22354,14 +22370,14 @@
    "Black Kray"
   ],
   "title": "DR0WN $$$ PROD BY 8HVNNA",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Sickboyrari - West Haux Stripclub https://genius.com/Sickboyrari-west-haux-stripclub-lyrics",
-   "Sickboyrari - Thug Luv https://genius.com/Sickboyrari-thug-luv-lyrics",
-   "Sickboyrari - DROWNN https://genius.com/Sickboyrari-drownn-lyrics",
-   "Sickboyrari - LAP 500 VICTORY https://genius.com/Sickboyrari-lap-500-victory-lyrics",
-   "Sickboyrari - Prayed Up https://genius.com/Sickboyrari-prayed-up-lyrics"
+  "genius": {
+   "id": 6723730,
+   "title": "DROWNN",
+   "artists": "Sickboyrari",
+   "url": "https://genius.com/Sickboyrari-drownn-lyrics"
+  },
+  "producers": [
+   "Smitty The BG"
   ]
  },
  "the turning point | roc marciano,the alchemist": {
@@ -22385,9 +22401,15 @@
    "Black Kray"
   ],
   "title": "OUTRO ICECREAM$TONEDSTRIPPAH$ PROD BY SALEM/CHARLIE XCX",
-  "genius": null,
-  "producers": [],
-  "candidates": []
+  "genius": {
+   "id": 6661076,
+   "title": "ICECRE4M $TONED $TRIPP4H$ (OUTRO)",
+   "artists": "Sickboyrari",
+   "url": "https://genius.com/Sickboyrari-icecre4m-stoned-stripp4h-outro-lyrics"
+  },
+  "producers": [
+   "John Holland"
+  ]
  },
  "5130 | black kray": {
   "artists": [
@@ -27646,14 +27668,14 @@
    "ScHoolboy Q"
   ],
   "title": "The Heart Pt3",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "student 1 - ‘boobytraps’ freestyle https://genius.com/Student-1-boobytraps-freestyle-lyrics",
-   "Nas - “The Price i Pay To See My Son” - Open Letter via Instagram https://genius.com/Nas-the-price-i-pay-to-see-my-son-open-letter-via-instagram-annotated",
-   "Marc Zarvox - El Wu-Tang Clan encuentra la bruja de Brooklyn https://genius.com/Marc-zarvox-el-wu-tang-clan-encuentra-la-bruja-de-brooklyn-annotated",
-   "Zuri-Hysan (Ft. Archie the Bandit, Corwry, Hippy D, Masta-Peace, Pierce Love, Red Willy & Saint Nick) - Transit of Train’ed Killers https://genius.com/Zuri-hysan-transit-of-trained-killers-lyrics",
-   "Thomas Moore - Lalla Rookh (Part 3) https://genius.com/Thomas-moore-lalla-rookh-part-3-annotated"
+  "genius": {
+   "id": 93763,
+   "title": "The Heart Pt. 3 (Will You Let It Die?)",
+   "artists": "Kendrick Lamar (Ft. Ab-Soul & Jay Rock)",
+   "url": "https://genius.com/Kendrick-lamar-the-heart-pt-3-will-you-let-it-die-lyrics"
+  },
+  "producers": [
+   "TaeBeast"
   ]
  },
  "barbed wire | ash riser,kendrick lamar": {
@@ -28475,11 +28497,10 @@
   ],
   "title": "No Blood No Sweat",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Tha God Fahim - Constitution Saving Throw https://genius.com/Tha-god-fahim-constitution-saving-throw-lyrics",
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2022 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2022-annotated"
-  ]
+  "producers": [
+   "Camoflauge Monk"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Pray_for_Haiti"
  },
  "double hockey sticks | boldy james,the alchemist": {
   "artists": [
@@ -28869,14 +28890,12 @@
   ],
   "title": "(…)",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Earl Sweatshirt (Ft. Mach-Hommy) - 4N https://genius.com/Earl-sweatshirt-4n-lyrics",
-   "Westside Gunn (Ft. Mach-Hommy) - Margiela Split Toes https://genius.com/Westside-gunn-margiela-split-toes-lyrics",
-   "Mach-Hommy (Ft. Keisha Plum & Westside Gunn) - Folie À Deux https://genius.com/Mach-hommy-folie-a-deux-lyrics",
-   "KAYTRANADA (Ft. Mach-Hommy) - $payforhaiti https://genius.com/Kaytranada-payforhaiti-lyrics",
-   "Mach-Hommy, KAYTRANADA & 03 Greedo - #RICHAXXHAITIAN https://genius.com/Mach-hommy-kaytranada-and-03-greedo-richaxxhaitian-lyrics"
-  ]
+  "producers": [
+   "Elijah Hooks",
+   "Conductor Williams",
+   "Moo Latte"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Richaxxhaitian"
  },
  "surf & turf | boldy james,the alchemist,vince staples": {
   "artists": [
@@ -29878,14 +29897,10 @@
   ],
   "title": "Makrel Jaxon",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "JahTalksMusic - Best Songs of 2021 https://genius.com/Jahtalksmusic-best-songs-of-2021-annotated",
-   "Talib Kweli, J. Rawls & Javotti Media (Ft. Afrika Baby Bam, Black Thought, Busta Rhymes, Maseo, Mike Gee & Posdnuos) - Native Sons (Part 2) https://genius.com/Talib-kweli-j-rawls-and-javotti-media-native-sons-part-2-lyrics",
-   "Mach-Hommy & Tha God Fahim - Chimay Bleues https://genius.com/Mach-hommy-and-tha-god-fahim-chimay-bleues-lyrics",
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2023 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2023-annotated",
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2022 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2022-annotated"
-  ]
+  "producers": [
+   "Conductor Williams"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Pray_for_Haiti"
  },
  "zig zag zig | roc marciano,the alchemist": {
   "artists": [
@@ -30622,10 +30637,10 @@
   ],
   "title": "WOODEN NICKELS",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2018 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2018-annotated"
-  ]
+  "producers": [
+   "Fortes"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Balens_Cho_(Hot_Candles)"
  },
  "route16 | uyama hiroto": {
   "artists": [
@@ -30711,8 +30726,10 @@
   ],
   "title": "Kriminel",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "Nicholas Craven"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Pray_for_Haiti"
  },
  "buck 50 (feat. cappadonna, method man & redman) | cappadonna,ghostface killah,method man,redman": {
   "artists": [
@@ -30879,8 +30896,10 @@
   ],
   "title": "Marie",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "Cee Gee"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Pray_for_Haiti"
  },
  "dean martin steaks (feat. roc marciano) | roc marciano,the alchemist": {
   "artists": [
@@ -31077,14 +31096,10 @@
   ],
   "title": "$",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Robin Thicke (Ft. Pharrell Williams & T.I.) - Blurred Lines https://genius.com/Robin-thicke-blurred-lines-lyrics",
-   "Daft Punk (Ft. Nile Rodgers & Pharrell Williams) - Get Lucky https://genius.com/Daft-punk-get-lucky-lyrics",
-   "Pharrell Williams - Happy https://genius.com/Pharrell-williams-happy-lyrics",
-   "Calvin Harris (Ft. Big Sean, Katy Perry & Pharrell Williams) - Feels https://genius.com/Calvin-harris-feels-lyrics",
-   "Tyler, The Creator (Ft. Pharrell Williams) - IFHY https://genius.com/Tyler-the-creator-ifhy-lyrics"
-  ]
+  "producers": [
+   "Ka"
+  ],
+  "source": "https://en.wikipedia.org/wiki/Honor_Killed_the_Samurai"
  },
  "cold facts | ka": {
   "artists": [
@@ -32204,14 +32219,10 @@
   ],
   "title": "Bey Six",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Talib Kweli, J. Rawls & Javotti Media (Ft. Afrika Baby Bam, Black Thought, Busta Rhymes, Maseo, Mike Gee & Posdnuos) - Native Sons (Part 2) https://genius.com/Talib-kweli-j-rawls-and-javotti-media-native-sons-part-2-lyrics",
-   "Westside Gunn (Ft. Keisha Plum & Mach-Hommy) - EasterGunn Day 4 Freestyle https://genius.com/Westside-gunn-eastergunn-day-4-freestyle-lyrics",
-   "Conway the Machine, Mach-Hommy & Westside Gunn - StoveTops https://genius.com/Conway-the-machine-mach-hommy-and-westside-gunn-stovetops-lyrics",
-   "Mach-Hommy, Westside Gunn & Conway the Machine - Visionware https://genius.com/Mach-hommy-westside-gunn-and-conway-the-machine-visionware-lyrics",
-   "Conway the Machine (Ft. Mach-Hommy) - Laundromat Rap https://genius.com/Conway-the-machine-laundromat-rap-lyrics"
-  ]
+  "producers": [
+   "Xavier Alexander"
+  ],
+  "source": "https://www.xxlmag.com/mach-hommy-haitian-body-order/"
  },
  "moochie | boldy james": {
   "artists": [
@@ -32823,11 +32834,10 @@
   ],
   "title": "1080p",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Tha God Fahim (Ft. Mach-Hommy) - The Sheikh Pull Up U Shake the Masjid https://genius.com/Tha-god-fahim-the-sheikh-pull-up-u-shake-the-masjid-lyrics",
-   "1wp_ - Album ratings https://genius.com/1wp-album-ratings-annotated"
-  ]
+  "producers": [
+   "August Fanon"
+  ],
+  "source": "https://www.xxlmag.com/mach-hommy-haitian-body-order/"
  },
  "thank god | mach-hommy": {
   "artists": [
@@ -32835,14 +32845,10 @@
   ],
   "title": "Thank God",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Mach-Hommy (Ft. Big Cheeko & Left Lane Didon) - Wellness Cheques https://genius.com/Mach-hommy-wellness-cheques-lyrics",
-   "Ross Why - Some Thoughts https://genius.com/Ross-why-some-thoughts-lyrics",
-   "Rock Genius (Ft. Spinelli) - #5 Queens of the Stone Age - ...Like Clockwork https://genius.com/Rock-genius-5-queens-of-the-stone-age-like-clockwork-annotated",
-   "[Noel] sxlemn. - Torch From The Underground Outro https://genius.com/Noel-sxlemn-torch-from-the-underground-outro-lyrics",
-   "Big Cheeko (Ft. Mach-Hommy) - Spin Off https://genius.com/Big-cheeko-spin-off-lyrics"
-  ]
+  "producers": [
+   "August Fanon"
+  ],
+  "source": "https://www.xxlmag.com/mach-hommy-haitian-body-order/"
  },
  "the 26th letter | mach-hommy": {
   "artists": [
@@ -33573,11 +33579,10 @@
   ],
   "title": "HBO",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Mach-Hommy (Ft. billy woods) - 383 Myrtle (feat. billy woods) https://genius.com/Mach-hommy-383-myrtle-feat-billy-woods-lyrics",
-   "Spotify - New Music Friday 01/21/22 https://genius.com/Spotify-new-music-friday-01-21-22-annotated"
-  ]
+  "producers": [
+   "August Fanon"
+  ],
+  "source": "https://www.xxlmag.com/mach-hommy-haitian-body-order/"
  },
  "60 days | larry june,the alchemist": {
   "artists": [
@@ -34755,9 +34760,15 @@
    "Estee Nack"
   ],
   "title": "Legendary Excellence",
-  "genius": null,
-  "producers": [],
-  "candidates": []
+  "genius": {
+   "id": 11577241,
+   "title": "LEGENDARYEXELLENCE",
+   "artists": "Estee Nack",
+   "url": "https://genius.com/Estee-nack-legendaryexellence-lyrics"
+  },
+  "producers": [
+   "Vago (USA)"
+  ]
  },
  "godhead gog & magog feat. ankhlejohn | estee nack": {
   "artists": [
@@ -34996,13 +35007,14 @@
    "Estee Nack"
   ],
   "title": "Altares A Las Orishas",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Noiseferatu - Sincretismo https://genius.com/Noiseferatu-sincretismo-lyrics",
-   "Machado de Assis - Memórias Póstumas de Brás Cubas https://genius.com/Machado-de-assis-memorias-postumas-de-bras-cubas-annotated",
-   "Lord Byron - Childe Harold’s Pilgrimage (Canto 4) https://genius.com/Lord-byron-childe-harolds-pilgrimage-canto-4-annotated",
-   "Euclides da Cunha - Os Sertões https://genius.com/Euclides-da-cunha-os-sertoes-annotated"
+  "genius": {
+   "id": 11577238,
+   "title": "ALTARESALASORISHAS",
+   "artists": "Estee Nack",
+   "url": "https://genius.com/Estee-nack-altaresalasorishas-lyrics"
+  },
+  "producers": [
+   "Jon Glass"
   ]
  },
  "let the money stay | willie the kid": {
@@ -35070,9 +35082,15 @@
    "al.divino"
   ],
   "title": "Ouiji Dice (Deja Vu)",
-  "genius": null,
-  "producers": [],
-  "candidates": []
+  "genius": {
+   "id": 12085504,
+   "title": "wijidice",
+   "artists": "al.divino",
+   "url": "https://genius.com/Aldivino-wijidice-lyrics"
+  },
+  "producers": [
+   "al.divino"
+  ]
  },
  "adenaddearrivals | al.divino,estee nack,grubby pawz": {
   "artists": [
@@ -35311,14 +35329,14 @@
    "al.divino"
   ],
   "title": "DROP (bonus) prod. HaNN11",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Estee Nack (Ft. al.divino) - FETTYGUERRERO https://genius.com/Estee-nack-fettyguerrero-lyrics",
-   "al.divino & Estee Nack (Ft. Erg One) - TANGIBILEM https://genius.com/Aldivino-and-estee-nack-tangibilem-lyrics",
-   "al.divino (Ft. Estee Nack) - ALL OUT https://genius.com/Aldivino-all-out-lyrics",
-   "BoriRock, Bone Weso & Estee Nack (Ft. al.divino) - EUROGWITTY https://genius.com/Borirock-bone-weso-and-estee-nack-eurogwitty-lyrics",
-   "young van gundy (Ft. al.divino & Tha God Fahim) - Fuyu no sensō https://genius.com/Young-van-gundy-fuyu-no-senso-lyrics"
+  "genius": {
+   "id": 8694375,
+   "title": "DROP",
+   "artists": "al.divino",
+   "url": "https://genius.com/Aldivino-drop-lyrics"
+  },
+  "producers": [
+   "HaNN_11"
   ]
  },
  "victory | al.divino": {

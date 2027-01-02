@@ -91,7 +91,7 @@ const todo = new Map<string, Track>();
 for (const track of dataset.lists.flatMap((list) => list.tracks)) {
   const key = producerEntryKey(track);
   const known = entries[key];
-  if (known && (known.genius || !retryUnmatched)) continue;
+  if (known && (known.genius || known.source || !retryUnmatched)) continue;
   if (genresForSong(track).includes("Hip-Hop")) todo.set(key, track);
 }
 
@@ -112,6 +112,6 @@ try {
 
 const all = Object.values(entries);
 console.log(
-  `Wrote ${PRODUCERS_PATH}: ${all.length} songs, ${all.filter((e) => !e.genius).length} unmatched, ` +
+  `Wrote ${PRODUCERS_PATH}: ${all.length} songs, ${all.filter((e) => !e.genius && !e.source).length} unmatched, ` +
     `${all.filter((e) => e.genius && e.producers.length === 0).length} matched without producers`
 );
