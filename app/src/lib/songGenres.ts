@@ -1632,7 +1632,7 @@ export const SONG_GENRES: Record<string, Record<string, SongGenreEntry>> = {
     "Tribe (with J. Cole)": ["Pop Rap", "Trap"],
   },
   "Drake": {
-    "What’s Next": ["Rage", "Pop Rap"],
+    "What’s Next": ["Trap", "Pop Rap"],
     "Jimmy Cooks (feat. 21 Savage)": ["Trap", "Gangsta Rap"],
   },
   "21 Savage": {
