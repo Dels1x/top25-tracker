@@ -12207,14 +12207,10 @@
   ],
   "title": "You Fuckers Were Asking for This One - Boin Edit",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "The Blink-155 Nation - The Fallen Interlude (Posse Cut) https://genius.com/The-blink-155-nation-the-fallen-interlude-posse-cut-lyrics",
-   "URLtv (Ft. Charlie Clips & Hollow Da Don) - Charlie Clips vs. Hollow Da Don https://genius.com/Urltv-charlie-clips-vs-hollow-da-don-lyrics",
-   "Roger Williams (Author) - Chapter 2: Lawrence Builds a Computer https://genius.com/Roger-williams-author-chapter-2-lawrence-builds-a-computer-annotated",
-   "Movie Scripts - Scream (Script) https://genius.com/Movie-scripts-scream-script-annotated",
-   "Hunter S. Thompson (Ft. Ralph Steadman) - The Kentucky Derby is Decadent and Depraved https://genius.com/Hunter-s-thompson-the-kentucky-derby-is-decadent-and-depraved-annotated"
-  ]
+  "producers": [
+   "Ljones"
+  ],
+  "source": "https://exociety.fandom.com/wiki/YOU_FUCKERS_WERE_ASKING_FOR_THIS_ONE"
  },
  "ensalada (feat. anderson .paak) | anderson .paak,freddie gibbs,the alchemist": {
   "artists": [
@@ -15371,7 +15367,10 @@
    "artists": "R.A.P. Ferreira, Nahhphet & Rhys Langston",
    "url": "https://genius.com/Rap-ferreira-nahhphet-and-rhys-langston-sound-of-horns-lyrics"
   },
-  "producers": []
+  "producers": [
+   "God.Damn.Chan"
+  ],
+  "source": "https://recordsonrepeat.com/news/r-a-p-ferreira-nahhphet-and-rhys-langston-unite-for-sound-of-horns/"
  },
  "power approaches | cities aviv": {
   "artists": [
@@ -18117,7 +18116,10 @@
    "artists": "Badge Époque Ensemble, Lammping & Boldy James (Ft. Roshin)",
    "url": "https://genius.com/Badge-epoque-ensemble-lammping-and-boldy-james-naturally-conspiring-lyrics"
   },
-  "producers": []
+  "producers": [
+   "Lammping"
+  ],
+  "source": "https://exclaim.ca/music/article/badge_poque_ensemble_plot_remix_album_chance_of_reign_with_lammping_boldy_james"
  },
  "shattered dreams | earl sweatshirt": {
   "artists": [
@@ -21090,8 +21092,10 @@
   ],
   "title": "Mittrom",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "Navy Blue"
+  ],
+  "source": "https://www.discogs.com/release/14218996-Mach-Hommy-Wap-Konn-J%C3%B2j"
  },
  "embarrasment of riches (choops) | mach-hommy": {
   "artists": [
@@ -21099,8 +21103,10 @@
   ],
   "title": "Embarrasment of Riches (Choops)",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "Navy Blue"
+  ],
+  "source": "https://www.discogs.com/release/17722747-Mach-Hommy-Fete-Des-Morts-aka-Dia-De-Los-Muertos"
  },
  "jukebox joints (feat. joe fox & kanye west) | a$ap rocky,joe fox,kanye west": {
   "artists": [
@@ -21389,14 +21395,10 @@
   ],
   "title": "Down Gorgeous",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2020 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2020-annotated",
-   "Drop Dead, Gorgeous - I Wanna Master Life and Death https://genius.com/Drop-dead-gorgeous-i-wanna-master-life-and-death-lyrics",
-   "The Palmer Squares - Klassic Cypher 2 https://genius.com/The-palmer-squares-klassic-cypher-2-lyrics",
-   "‏‏‎jordanisdead - ‏‎may we see peace before eternal rest https://genius.com/Jordanisdead-may-we-see-peace-before-eternal-rest-lyrics",
-   "Trigue - Flavor https://genius.com/Trigue-flavor-lyrics"
-  ]
+  "producers": [
+   "Mike Ladd"
+  ],
+  "source": "https://shrapknel.bandcamp.com/album/saisir-le-feu"
  },
  "tender greens | durag dynasty,killer ben,planet asia,the alchemist,tristate": {
   "artists": [
@@ -28113,7 +28115,10 @@
    "artists": "Your Old Droog, Mach-Hommy & MF DOOM",
    "url": "https://genius.com/Your-old-droog-mach-hommy-and-mf-doom-bde-lyrics"
   },
-  "producers": []
+  "producers": [
+   "Preservation"
+  ],
+  "source": "https://www.okayplayer.com/video/mf-doom-droog-mach-hommy-bde.html"
  },
  "the 6th sense | common": {
   "artists": [
@@ -29349,11 +29354,14 @@
    "Nas"
   ],
   "title": "Big Nas (Original Song from MasterClass)",
-  "genius": null,
-  "producers": [],
-  "candidates": [
-   "Spotify - New Music Friday 10/08/21 https://genius.com/Spotify-new-music-friday-10-08-21-annotated",
-   "Genius Korea - Genius Korea Community’s Favorite Albums Of 2020 https://genius.com/Genius-korea-genius-korea-communitys-favorite-albums-of-2020-annotated"
+  "genius": {
+   "id": 7266256,
+   "title": "Big Nas",
+   "artists": "Nas",
+   "url": "https://genius.com/songs/7266256"
+  },
+  "producers": [
+   "Hit-Boy"
   ]
  },
  "nightrider | freddie gibbs,tom misch,yussef dayes": {
@@ -30960,7 +30968,10 @@
    "artists": "Uyama Hiroto",
    "url": "https://genius.com/Uyama-hiroto-together-lyrics"
   },
-  "producers": []
+  "producers": [
+   "Uyama Hiroto"
+  ],
+  "source": "https://rophrecordings.bandcamp.com/album/breath-of-love"
  },
  "time | free nationals,kali uchis,mac miller": {
   "artists": [
@@ -31456,14 +31467,10 @@
   ],
   "title": "Chiney Brush",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2019 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2019-annotated",
-   "Marcel Proust - The Verdurins Quarrel (Chap. 2) https://genius.com/Marcel-proust-the-verdurins-quarrel-chap-2-lyrics",
-   "Laurence Sterne - A Sentimental Journey Through France and Italy https://genius.com/Laurence-sterne-a-sentimental-journey-through-france-and-italy-annotated",
-   "Wall of Music - Wall of Music Artist Directory https://genius.com/Wall-of-music-wall-of-music-artist-directory-lyrics",
-   "James Joyce (Ft. Hervé J. Michel) - Veillée Pinouilles - Chapitre 5 https://genius.com/James-joyce-veillee-pinouilles-chapitre-5-annotated"
-  ]
+  "producers": [
+   "The Alchemist"
+  ],
+  "source": "https://www.discogs.com/release/14218996-Mach-Hommy-Wap-Konn-J%C3%B2j"
  },
  "goin truuu | mike": {
   "artists": [
@@ -31921,14 +31928,10 @@
   ],
   "title": "VII",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Genius Brasil Traduções - Westside Gunn - Best Dressed Demons ft. Mach-Hommy (Tradução em Português) https://genius.com/Genius-brasil-traducoes-westside-gunn-best-dressed-demons-ft-mach-hommy-traducao-em-portugues-lyrics",
-   "Genius Svenska Översättningar - Westside Gunn - Margiela Split Toes ft. Mach-Hommy (Svensk Översättning) https://genius.com/Genius-svenska-oversattningar-westside-gunn-margiela-split-toes-ft-mach-hommy-svensk-oversattning-lyrics",
-   "Nico Miseria (Ft. N-Wise Allah) - Todo Sobre Mi https://genius.com/Nico-miseria-todo-sobre-mi-lyrics",
-   "Saske, Ergo Pro & Ill Pekeño (Ft. Bigla The Kid & Gese da O) - 5HOMIEZ https://genius.com/Saske-ergo-pro-and-ill-pekeno-5homiez-lyrics",
-   "Gjenfødt Kultur - 2016. https://genius.com/Gjenfdt-kultur-2016-lyrics"
-  ]
+  "producers": [
+   "AbnormL Injustice"
+  ],
+  "source": "https://rateyourmusic.com/release/album/mach-hommy/the-g-a-t-/"
  },
  "afro blue - 9th wonder's blue light basement remix | 9th wonder,erykah badu,phonte,robert glasper": {
   "artists": [
@@ -32017,14 +32020,10 @@
   ],
   "title": "II",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Tha God Fahim & Camoflauge Monk (Ft. Mach-Hommy & Your Old Droog) - SAGA CITY https://genius.com/Tha-god-fahim-and-camoflauge-monk-saga-city-lyrics",
-   "Genius - January 2022 Album Release Calendar https://genius.com/Genius-january-2022-album-release-calendar-annotated",
-   "Rolling Stone - Top 200 Greatest Hip-Hop Albums of All Time https://genius.com/Rolling-stone-top-200-greatest-hip-hop-albums-of-all-time-annotated",
-   "CCMT - CCMT’s 2019 Listening Log https://genius.com/Ccmt-ccmts-2019-listening-log-annotated",
-   "1wp_ - Album ratings https://genius.com/1wp-album-ratings-annotated"
-  ]
+  "producers": [
+   "August Fanon"
+  ],
+  "source": "https://rateyourmusic.com/release/album/mach-hommy/the-g-a-t-/"
  },
  "iron age (feat. roc marci) | ka,roc marciano": {
   "artists": [
@@ -32592,8 +32591,10 @@
   ],
   "title": "Baas-Key-Yacht (feat. JuJu Gotti & Melanin 9)",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "The Prxspect"
+  ],
+  "source": "https://www.discogs.com/release/11356633-Dumpmeister-Dumpmeister"
  },
  "fall in love | slum village": {
   "artists": [
@@ -33518,14 +33519,10 @@
   ],
   "title": "Human Form",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Heath McNease - First Person Shooter https://genius.com/Heath-mcnease-first-person-shooter-lyrics",
-   "Double Negative - GoodBye https://genius.com/Double-negative-goodbye-lyrics",
-   "Silentium - Embrace The Storm https://genius.com/Silentium-embrace-the-storm-lyrics",
-   "Isaac Rosenberg - Dead Man’s Dump https://genius.com/Isaac-rosenberg-dead-mans-dump-annotated",
-   "Apathy, Celph Titled & Takbir Bashir - All Night https://genius.com/Apathy-celph-titled-and-takbir-bashir-all-night-lyrics"
-  ]
+  "producers": [
+   "Controller 7"
+  ],
+  "source": "https://shrapknel.bandcamp.com/album/nobody-planning-to-leave"
  },
  "spider hole | billy woods,kenny segal": {
   "artists": [
@@ -33853,7 +33850,13 @@
    "artists": "Teller Bank$",
    "url": "https://genius.com/Teller-bank-niggas-thought-it-was-autotune-lol-lyrics"
   },
-  "producers": []
+  "producers": [
+   "q no rap name",
+   "Philth Spector",
+   "Killer Kane",
+   "ayashi[!]"
+  ],
+  "source": "https://tellerbanks.bandcamp.com/album/hate-island"
  },
  "corniche (feat. action bronson) | action bronson,roc marciano": {
   "artists": [
@@ -34421,14 +34424,10 @@
   ],
   "title": "NY Essco",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Billie Essco & Jae Skeese (Ft. BREAD (NY)) - Miami Beach https://genius.com/Billie-essco-and-jae-skeese-miami-beach-lyrics",
-   "Grünt (Ft. Mairo) - Grünt #68 https://genius.com/Grunt-grunt-68-lyrics",
-   "Westwood (Unsorted) & Pop Smoke (Ft. Abra Cadabra, Clavish, Dave East, Don Andre, French Montana, Headie One, K-Trap, Nicki Minaj, Russ Millions & Skepta) - Welcome to the Party (Version Excursion) https://genius.com/Westwood-unsorted-and-pop-smoke-welcome-to-the-party-version-excursion-lyrics",
-   "Beeyoudee (Ft. asthma (FRA), B.K. (DEU), B-Med, Booyah, Breeze (US rapper), Brka, Butter, C-Drik, Chele, Daddy Rushy, DJ Fade Wizard, DJ Horg, Dj Metodh, DJ Nerve, Dj Olegg, Dj Phak, Filon d'Art, FL-How, FMU, Fresh Corleone, Genocide, G.O.D. Pt. III, Hlmé, Inf, Junior Makhno, Kefyr, KNLO, Koopsala, Lateb, Leveq, Lénième, One Dae, Paranoize, Pat k7, Radio, RD (USA), Riopel, Ritso, Ross, Ruste Juxx, Samm, Samy Elmousif, Schlackus, Scynikal, Seif, Shinobi, Showme, Slyfh, Webster, W.M.D. (Rap) & Woodman) - ILS / THEY - 50 MCS 6 DJS - INTERNATIONAL POSSE CUT https://genius.com/Beeyoudee-ils-they-50-mcs-6-djs-international-posse-cut-lyrics",
-   "James Joyce (Ft. Hervé J. Michel) - Veillée Pinouilles - Chapitre 5 https://genius.com/James-joyce-veillee-pinouilles-chapitre-5-annotated"
-  ]
+  "producers": [
+   "P Souloist"
+  ],
+  "source": "https://soundcloud.com/billieessco"
  },
  "d.c.f babiez | al.divino,estee nack": {
   "artists": [
@@ -34559,8 +34558,10 @@
   ],
   "title": "Shadrakmischak&Abednego",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "Futurewave"
+  ],
+  "source": "https://www.discogs.com/release/26277842-Aldivino-Estee-Nack-Triple-Black-Diamonds-2"
  },
  "red roses | navy blue": {
   "artists": [
@@ -34584,8 +34585,10 @@
   ],
   "title": "Pizelle Powder",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "Graymatter"
+  ],
+  "source": "https://www.discogs.com/release/26277842-Aldivino-Estee-Nack-Triple-Black-Diamonds-2"
  },
  "john $tarks | roc marciano,stove god cooks": {
   "artists": [
@@ -34622,14 +34625,10 @@
   ],
   "title": "Knowledge God",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "al.divino - D’AATH https://genius.com/Aldivino-daath-lyrics",
-   "al.divino & Estee Nack (Ft. ??? (THEHIDDENCHARACTER)) - SUPREMEWISDOM https://genius.com/Aldivino-and-estee-nack-supremewisdom-lyrics",
-   "al.divino & Estee Nack - Windchill https://genius.com/Aldivino-and-estee-nack-windchill-lyrics",
-   "al.divino - ANYTHING POSSIBLE https://genius.com/Aldivino-anything-possible-lyrics",
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2023 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2023-annotated"
-  ]
+  "producers": [
+   "Futurewave"
+  ],
+  "source": "https://www.discogs.com/release/26277842-Aldivino-Estee-Nack-Triple-Black-Diamonds-2"
  },
  "total recall | armand hammer,billy woods,e l u c i d": {
   "artists": [
@@ -34839,14 +34838,10 @@
   ],
   "title": "Look Beyond",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Cookin Soul & ANKHLEJOHN - Rump With Me https://genius.com/Cookin-soul-and-ankhlejohn-rump-with-me-lyrics",
-   "ANKHLEJOHN (Ft. Reign Supreme (ANKHLEJOHN)) - As a Man Thinketh https://genius.com/Ankhlejohn-as-a-man-thinketh-lyrics",
-   "Rome Streetz & ANKHLEJOHN - Stove Top Serenade https://genius.com/Rome-streetz-and-ankhlejohn-stove-top-serenade-lyrics",
-   "ANKHLEJOHN - The Congressman https://genius.com/Ankhlejohn-the-congressman-lyrics",
-   "Fly Anakin & Foisey (Ft. ANKHLEJOHN) - Blockstory https://genius.com/Fly-anakin-and-foisey-blockstory-lyrics"
-  ]
+  "producers": [
+   "Navy Blue"
+  ],
+  "source": "https://www.whosampled.com/Ankhlejohn/Look-Beyond/"
  },
  "ugandan betrayal | estee nack": {
   "artists": [
@@ -35377,10 +35372,10 @@
   ],
   "title": "Gourmandise (feat. Mach-Hommy)",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Alkpote (Ft. Norsacce Berlusconi) - Camouflage militaire https://genius.com/Alkpote-camouflage-militaire-lyrics"
-  ]
+  "producers": [
+   "Camoflauge Monk"
+  ],
+  "source": "https://lorettarecordsusa.bandcamp.com/album/madguru"
  },
  "sufi sorcery | al.divino": {
   "artists": [
@@ -35388,10 +35383,10 @@
   ],
   "title": "Sufi Sorcery",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "DarienBernardini - Every Hip Hop Album I’ve Listened to in 2018 https://genius.com/Darienbernardini-every-hip-hop-album-ive-listened-to-in-2018-annotated"
-  ]
+  "producers": [
+   "al.divino"
+  ],
+  "source": "https://rateyourmusic.com/release/album/al_divino/monumentality/"
  },
  "2 whom this may concern / tomorrow's not promised | al.divino": {
   "artists": [
@@ -35430,8 +35425,10 @@
   ],
   "title": "Sauer Suite",
   "genius": null,
-  "producers": [],
-  "candidates": []
+  "producers": [
+   "August Fanon"
+  ],
+  "source": "https://rateyourmusic.com/release/album/mach-hommy/f_y_i/"
  },
  "luminous | al.divino": {
   "artists": [
@@ -35713,14 +35710,10 @@
   ],
   "title": "BADABING!",
   "genius": null,
-  "producers": [],
-  "candidates": [
-   "Estee Nack & V Don (Ft. ??? (THEHIDDENCHARACTER)) - Gatpackin’ https://genius.com/Estee-nack-and-v-don-gatpackin-lyrics",
-   "DJ Mickey Knox, Estee Nack & Chubs (Rap) - Sazon Gun Powder https://genius.com/Dj-mickey-knox-estee-nack-and-chubs-rap-sazon-gun-powder-lyrics",
-   "Estee Nack & SadhuGold (Ft. Jay NiCE) - UNDENIABLETYPASPLASH https://genius.com/Estee-nack-and-sadhugold-undeniabletypasplash-lyrics",
-   "Rap Genius - Ad-libs Explained https://genius.com/Rap-genius-ad-libs-explained-annotated",
-   "Barry Kramer/JonTron - Hey, Beowulf https://genius.com/Barry-kramer-jontron-hey-beowulf-annotated"
-  ]
+  "producers": [
+   "DJ Mastamind"
+  ],
+  "source": "https://aldotdivino.bandcamp.com/track/badabing"
  },
  "rage bait | roc marciano": {
   "artists": [
