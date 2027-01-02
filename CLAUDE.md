@@ -218,7 +218,7 @@ There is no test runner configured yet.
   `genresForSong`/`directGenresForSong`/`genresOfArtistOnSong`, never `genresForArtists` directly.
   The "Song-specific genres" checkbox (`StatsOptions.useSongGenres`, default on) turns this table off on the main site, so every
   song gets its artists' genres; every genre option object must pass it on. Replay shows only this checkbox. Wrapped and Guess
-  the Song always use the table. Scene labels that aren't a sound of their own (Shimokita-kei, Yakousei) become the plain genre (Indie Rock). `build:api` warns about
+  the Song always use the table. "Post-Rap" is the owner's own category, not an established genre, so never judge it by RYM: a hip-hop song that is very unconventional and pushes the boundaries of a rap song, including in how it's rapped (references: Armand Hammer "Doves", E L U C I D "She'd Rather Be a Cyborg Than a Goddess", Cities Aviv "Standing by the 260"), not experimental the way JPEGMAFIA is. Scene labels that aren't a sound of their own (Shimokita-kei, Yakousei) become the plain genre (Indie Rock). `build:api` warns about
   entries matching no song.
 - **`app/src/lib/colors.ts`** — assigns each artist a fixed categorical color slot by stable rank order
   (see the dataviz skill's "color follows the entity, never its rank" rule) — a toggled-off artist must
