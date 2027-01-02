@@ -242,6 +242,7 @@ export const GENRES = [
     "Post-Bop",
     "Jazz Fusion",
     "Jazz-Funk",
+    "Spiritual Jazz",
     "Reggae",
     "Pop Reggae",
     "Dancehall",
@@ -322,7 +323,6 @@ const PARENT_GENRE: Record<string, Genre[]> = {
   "Psychedelic Folk": ["Folk"],
   "Slacker Rock": ["Alternative Rock"],
   "Chamber Folk": ["Folk"],
-  "Singer-Songwriter": ["Folk"],
   "Stoner Rock": ["Rock"],
   Punk: ["Rock"],
   "Pop Punk": ["Punk"],
@@ -463,6 +463,7 @@ const PARENT_GENRE: Record<string, Genre[]> = {
   "Post-Bop": ["Jazz"],
   "Jazz Fusion": ["Jazz"],
   "Jazz-Funk": ["Jazz", "Funk"],
+  "Spiritual Jazz": ["Jazz"],
   "Pop Reggae": ["Reggae", "Pop"],
   "Dancehall": ["Reggae"],
   "Neoclassical New Age": ["New Age"],
@@ -549,11 +550,13 @@ export const GENRE_HIERARCHY: GenreNode[] = (() => {
  * subgenres" would hide a genre people actually want to see at a glance - a
  * product call, not a correction to PARENT_GENRE's own scoring hierarchy
  * (genresForArtists/PARENT_GENRE are untouched; this set only controls which
- * rows the Leaderboard displays when the toggle is on).
+ * rows the Leaderboard displays when the toggle is on). "Singer-Songwriter" is
+ * left out although it has no parent: it describes the artist, not a sound.
+ * Wrapped's top genres use this set too.
  */
 export const MAIN_GENRES: Set<string> = (() => {
   const isSubgenre = new Set(Object.keys(PARENT_GENRE));
-  const topLevel = GENRES.filter((g) => !isSubgenre.has(g));
+  const topLevel = GENRES.filter((g) => !isSubgenre.has(g) && g !== "Singer-Songwriter");
   return new Set<string>([...topLevel, UNTAGGED_GENRE, "Metal"]);
 })();
 

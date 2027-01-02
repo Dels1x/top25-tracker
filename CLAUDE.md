@@ -170,7 +170,7 @@ There is no test runner configured yet.
   **The "Jazz" major genre is reserved for actual jazz musicians only** (Robert Glasper, Miles Davis,
   Thundercat, etc.) - a hip-hop artist whose sound samples/evokes jazz (Madlib, Nujabes, A Tribe
   Called Quest, Logic, Blu & Exile, McKinley Dixon, Saba, ...) gets the "Jazz Rap" SUBGENRE instead,
-  which rolls up to "Hip-Hop" only, never to "Jazz" - don't blur this line, it was deliberately drawn
+  which rolls up to "Hip-Hop" only, never to "Jazz" (this is about `ARTIST_GENRES`; a single song in `songGenres.ts` can have a jazz genre if it genuinely sounds like one, e.g. Uyama Hiroto's "Yin And Yang") - don't blur this line, it was deliberately drawn
   this way so the Jazz bucket stays reliable (same reasoning as dropping Spotify's noisy "jazz rap"
   tag earlier). Similarly, "Abstract Hip-Hop" and "Experimental Hip-Hop" are related but distinct -
   an artist can have one, the other, or both (Danny Brown has both; JPEGMAFIA and redveil are
@@ -212,9 +212,9 @@ There is no test runner configured yet.
   artist on the song and in everyone's lists. An entry is either a full genre list (an array, main genre first), which replaces the artists'
   `ARTIST_GENRES`, or `{ include?, exclude? }`, applied on top of them. Excluding a genre also excludes its subgenres; `include` is applied after `exclude`. Unlisted songs just use their
   artists' genres. Matched by any credited artist (canonical name, as shown in song lists, e.g. "Natural Snow Buildings", never "Laurie Bird") + `normalizeTitle`d title,
-  case-insensitive. List only the most specific genres, parents are added. Regional genres (East Coast, West Coast, Southern Hip-Hop) and Singer-Songwriter belong to the artist (`ARTIST_WIDE_GENRES`, owner's call): list them only in `ARTIST_GENRES`. A full list leaves them out, and `applyEntry` adds those of every artist on the song. Owner's naming rules: never "Sadcore" (it's Slowcore), and "Lo-Fi Indie" is two genres, "Lo-Fi" (top-level) plus the
+  case-insensitive. List only the most specific genres, parents are added. Regional genres (East Coast, West Coast, Southern Hip-Hop) and Singer-Songwriter (no parent genre, so it doesn't count as Folk) belong to the artist (`ARTIST_WIDE_GENRES`, owner's call): list them only in `ARTIST_GENRES`. A full list leaves them out, and `applyEntry` adds those of every artist on the song. Owner's naming rules: never "Sadcore" (it's Slowcore), and "Lo-Fi Indie" is two genres, "Lo-Fi" (top-level) plus the
   fitting indie genre. Pasted Google AI genres can be wrong, so
-  review them before adding, but keep its specific genres by adding new ones (owner's call), not by folding them into broader ones; a genre it read on the song's own RYM page outranks a review. RYM's song page gives only one genre (per the owner), so a genre missing there isn't evidence against it; if the song was a single, the single's own RYM page lists several, so check that too. Every per-song genre lookup must go through
+  review them before adding, but keep its specific genres by adding new ones (owner's call), not by folding them into broader ones; a genre it read on the song's own RYM page outranks a review. RYM's song page gives only one genre (per the owner), so a genre missing there isn't evidence against it; if the song was a single, the single's own RYM page lists several, so check that too. Judge the song, not the artist. Ka and Roc Marciano mostly rap over drumless beats (owner's knowledge), so a "Drumless" guess for them is fine unless the song clearly has drums. Every per-song genre lookup must go through
   `genresForSong`/`directGenresForSong`/`genresOfArtistOnSong`, never `genresForArtists` directly.
   The "Song-specific genres" checkbox (`StatsOptions.useSongGenres`, default on) turns this table off on the main site, so every
   song gets its artists' genres; every genre option object must pass it on. Replay shows only this checkbox. Wrapped and Guess
