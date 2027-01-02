@@ -282,6 +282,20 @@
   overflow: hidden;
 }
 
+.cardProducers {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.producedBy {
+  color: var(--text-muted);
+}
+
 .cardMeta {
   font-size: 12px;
   color: var(--text-muted);
@@ -350,14 +364,9 @@
   border-radius: 12px;
 }
 
-/* The "fun stats" panel: 5 small breakdowns (Artists/Genres/Decades/Years/
+/* The "fun stats" panel: 6 small breakdowns (Artists/Producers/Genres/Decades/Years/
    Length) of the currently displayed month's 25 tracks, below the card
-   grid. A compact reflow grid (not a fixed column count like .grid above) -
-   unlike the song cards, which all need the same prominence, these blocks
-   are secondary context and naturally vary in row count (Artists can have
-   up to 25 rows if every song is a different artist's only pick that month,
-   Decades rarely more than 4-5), so letting them wrap at whatever width
-   fits reads better than forcing a uniform 2-column split. */
+   grid. 3, 2 or 1 columns, so the 6 blocks always fill whole rows. */
 .statsPanel {
   margin-top: 28px;
   padding-top: 24px;
@@ -373,8 +382,20 @@
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .statBlock {

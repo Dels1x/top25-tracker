@@ -91,6 +91,10 @@ There is no test runner configured yet.
   see the scoring rules below.
 - **`app/src/lib/producers.ts`** — `KNOWN_PRODUCERS` (people who only produce) and the "<name> (producer)" names that
   producer credits count under; see the "Show producers" scoring rule below.
+  The Leaderboard's "Producers" mode (next to "Artists") shows only those rows, whatever the checkbox says. Replay
+  always shows producers: `songCredits` splits each card into an artist line and a "Produced by" line, so someone in
+  `KNOWN_PRODUCERS` moves off the artist line unless nobody else is credited. Its "Copy top 25" text keeps the plain
+  credits.
 - **`app/scripts/fetchProducers.ts`** (`npm run fetch:producers`) — looks up the producers of every hip-hop song on the
   Genius API and saves them, as Genius spells them, in `top25/producers.json`. Run it by hand after adding lists: it
   skips songs it already has, and `-- --retry-unmatched` tries the missed ones again. Needs `GENIUS_TOKEN` in
@@ -852,11 +856,11 @@ There is no test runner configured yet.
   `track.creditedArtists`/`track.durationMs`/`track.releaseDate` already on the `Track` - no new
   data-pipeline work needed.
   **Below the card grid, a "This month at a glance" stats panel breaks the current month's 25 tracks
-  down 5 ways**: Artists, Genres, Decades, Years, and Length (duration) - the same 5 dimensions
+  down 6 ways**: Artists, Producers, Genres, Decades, Years, and Length (duration) - the same dimensions
   Leaderboard/Timeline/Shared/Compare's own mode switch covers, but scoped to just the one currently
   displayed month rather than a person's whole history, and shown side by side rather than toggled.
   A new `buildMonthStats` in `Replay.tsx` (not `stats.ts` - these aren't reusable aggregate functions
-  the other components call, just a small per-call helper scoped to this one view) computes all 5 in
+  the other components call, just a small per-call helper scoped to this one view) computes them all in
   a single pass over `current.tracks`, deliberately bucketing by each track's
   `creditedArtists` rather than `scoringArtists` - Replay has never looked at the artist-identity
   toggles at all (see `NO_TOGGLES_VIEWS` in `App.tsx`; it always shows the per-track credit),

@@ -95,6 +95,21 @@ export function artistCountLabel(names: string[]): string {
 }
 
 /**
+ * Who performs a song and who produced it, as plain names, for showing them
+ * apart. A song credited only to producers keeps them as its artists.
+ */
+export function songCredits(song: { creditedArtists: string[]; producers: string[] }): {
+  artists: string[];
+  producers: string[];
+} {
+  const { artists, producers } = splitProducers(song.creditedArtists, song.producers);
+  return {
+    artists: artists.length > 0 ? artists : song.creditedArtists,
+    producers: producers.map(producerName),
+  };
+}
+
+/**
  * Splits a track's credits into artists and producers. Names in
  * KNOWN_PRODUCERS never count as artists, only as producers, whether Spotify
  * credits them on the track or not.

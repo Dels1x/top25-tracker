@@ -18,7 +18,7 @@ import {
   type StatsOptions,
 } from "../lib/stats";
 import { buildArtistColorMap } from "../lib/colors";
-import { artistCountLabel } from "../lib/producers";
+import { artistCountLabel, isProducerCredit, producerName } from "../lib/producers";
 import { MAIN_GENRES } from "../lib/artistGenres";
 import { formatReleaseDate, yearBucketForTrack, decadeBucketForTrack } from "../lib/releaseEra";
 import { formatDuration, formatTotalDuration } from "../lib/durationBuckets";
@@ -48,7 +48,7 @@ interface LeaderboardProps {
   scoringOptions: StatsOptions;
 }
 
-type Mode = "artists" | "genres" | "years" | "decades" | "duration" | "albums";
+type Mode = "artists" | "producers" | "genres" | "years" | "decades" | "duration" | "albums";
 
 const PAGE_SIZE = 20;
 
@@ -100,9 +100,17 @@ const SONG_SORT_COLUMNS: Array<{ key: SongSortKey; label: string }> = [
  * alongside `total` (mirroring `ArtistTotal.count`) so the value column can
  * show "`N`pts (`count`)" in every mode once weighting is on, not just
  * artists mode.
+ *
+ * "producers" mode is artists mode narrowed to the "(producer)" rows. It
+ * always counts producers, whatever the "Show producers" checkbox says.
  */
-export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProps) {
+export function Leaderboard({ dataset, person, scoringOptions: sharedOptions }: LeaderboardProps) {
   const [mode, setMode] = usePersistedState<Mode>("top25tracker:leaderboardMode", "artists");
+  const isProducerMode = mode === "producers";
+  const scoringOptions = useMemo<StatsOptions>(
+    () => (isProducerMode ? { ...sharedOptions, showProducers: true } : sharedOptions),
+    [isProducerMode, sharedOptions]
+  );
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [expanded, setExpanded] = useState<string | null>(null);
   // A "jump to" search, NOT a filter - typing suggests matching row names
@@ -150,8 +158,8 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
   // artists" case pagination was built for), unlike genres/eras/duration's
   // small fixed bucket counts - so Albums mode paginates too, alongside
   // artists mode, rather than joining genre/era/duration's "show everything"
-  // treatment.
-  const isPaginatedMode = isArtistMode || isAlbumMode;
+  // treatment. Producers number in the hundreds as well.
+  const isPaginatedMode = isArtistMode || isProducerMode || isAlbumMode;
   // RankFilter / "weight by placement" / GenreFilter are all per-TRACK or
   // per-ARTIST filters (see StatsOptions.maxRank/weightByRank/genreFilter) -
   // none of them care what the ROWS are grouped by, so all three apply
@@ -329,10 +337,10 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
     });
   }, [filterPickerTracks]);
 
-  const artistRows = useMemo(
-    () => artistTotals(dataset, person, combinedOptions),
-    [dataset, person, combinedOptions]
-  );
+  const artistRows = useMemo(() => {
+    const rows = artistTotals(dataset, person, combinedOptions);
+    return isProducerMode ? rows.filter((r) => isProducerCredit(r.artist)) : rows;
+  }, [dataset, person, combinedOptions, isProducerMode]);
   const genreRows = useMemo(
     () => genreTotals(dataset, person, genreOptions),
     [dataset, person, genreOptions]
@@ -387,10 +395,10 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
   // this, swapping the range or turning on "weight by placement" would
   // reshuffle bar colors right along with the rows, which defeats the point
   // of color-coding by entity.
-  const stableArtistOrder = useMemo(
-    () => artistTotals(dataset, person, scoringOptions).map((t) => t.artist),
-    [dataset, person, scoringOptions]
-  );
+  const stableArtistOrder = useMemo(() => {
+    const names = artistTotals(dataset, person, scoringOptions).map((t) => t.artist);
+    return isProducerMode ? names.filter(isProducerCredit) : names;
+  }, [dataset, person, scoringOptions, isProducerMode]);
   const stableGenreOrder = useMemo(
     () =>
       genreTotals(dataset, person, {
@@ -648,7 +656,14 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
             ? "album"
             : isGenreMode
               ? "genre"
-              : "artist";
+              : isProducerMode
+                ? "producer"
+                : "artist";
+
+  // Every row is a producer in producers mode, so the tag would say nothing.
+  function rowLabel(name: string) {
+    return isProducerMode ? producerName(name) : <ArtistName name={name} />;
+  }
 
   return (
     <div className={styles.wrap}>
@@ -693,6 +708,14 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
                 {weightSuffix} &middot; click a genre to see its
                 songs
               </>
+            ) : isProducerMode ? (
+              <>
+                {totals.length} producers &middot; only looked up for hip-hop songs
+                {scoringOptions.includeDuplicates === false && " · repeat songs counted once"}
+                {maxRank !== 25 && ` · only counting #1-${maxRank} each month`}
+                {weightSuffix} &middot; click a producer to see their
+                songs
+              </>
             ) : (
               <>
                 {artistCountLabel(totals.map((row) => row.name))} &middot; counts include feature credits and group/member
@@ -709,6 +732,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
           value={mode}
           options={[
             { value: "artists", label: "Artists" },
+            { value: "producers", label: "Producers" },
             { value: "genres", label: "Genres" },
             { value: "years", label: "Years" },
             { value: "decades", label: "Decades" },
@@ -845,7 +869,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
                     jumpTo(s.name);
                   }}
                 >
-                  <ArtistName name={s.name} />
+                  {rowLabel(s.name)}
                 </button>
               </li>
             ))}
@@ -876,8 +900,11 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
                 aria-expanded={isOpen}
               >
                 <span className={styles.rank}>{index + 1}</span>
-                <span className={styles.name} title={row.name}>
-                  <ArtistName name={row.name} />
+                <span
+                  className={styles.name}
+                  title={isProducerMode ? producerName(row.name) : row.name}
+                >
+                  {rowLabel(row.name)}
                 </span>
                 <div className={styles.barTrack}>
                   <motion.div

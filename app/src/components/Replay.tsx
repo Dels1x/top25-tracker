@@ -8,6 +8,7 @@ import { directGenresForSong, genresForSong } from "../lib/songGenres";
 import { decadeBucketForTrack, formatReleaseDate, yearBucketForTrack } from "../lib/releaseEra";
 import { DURATION_BUCKETS, durationBucketForTrack, formatDuration, formatTotalDurationWords } from "../lib/durationBuckets";
 import { buildArtistColorMap } from "../lib/colors";
+import { songCredits } from "../lib/producers";
 import { PlayableArt } from "./PlayableArt";
 import styles from "./Replay.module.css";
 import { formatMonthLong } from "../lib/monthFormat";
@@ -95,12 +96,12 @@ interface MonthStatRow {
 }
 
 /**
- * One month's top 25, broken down 5 ways for the "fun stats" panel under the
- * card grid - Artists/Genres/Decades/Years/Duration, the same dimensions
+ * One month's top 25, broken down 6 ways for the "fun stats" panel under the
+ * card grid - Artists/Producers/Genres/Decades/Years/Duration, the same dimensions
  * Leaderboard/Timeline/Shared/Compare's own mode switch already covers, but
  * scoped to just the 25 tracks in the currently displayed month rather than
  * a person's whole history. Deliberately buckets by each track's
- * creditedArtists, never scoringArtists - Replay has never looked at the
+ * creditedArtists (split by songCredits, like the cards), never scoringArtists - Replay has never looked at the
  * artist-identity toggles (see NO_TOGGLES_VIEWS in App.tsx) and always shows
  * the per-track credit, so these breakdowns stay consistent with that: "who
  * does the card actually say", with groups not expanded into members.
@@ -114,18 +115,23 @@ interface MonthStatRow {
  * ranked by which band happens to have the most songs this month).
  */
 function buildMonthStats(tracks: Track[], useSongGenres: boolean): Record<
-  "artists" | "genres" | "decades" | "years" | "duration",
+  "artists" | "producers" | "genres" | "decades" | "years" | "duration",
   MonthStatRow[]
 > {
   const artists = new Map<string, number>();
+  const producers = new Map<string, number>();
   const genres = new Map<string, number>();
   const decades = new Map<string, number>();
   const years = new Map<string, number>();
   const duration = new Map<string, number>();
 
   for (const track of tracks) {
-    for (const artist of track.creditedArtists) {
+    const credits = songCredits(track);
+    for (const artist of credits.artists) {
       artists.set(artist, (artists.get(artist) ?? 0) + 1);
+    }
+    for (const producer of credits.producers) {
+      producers.set(producer, (producers.get(producer) ?? 0) + 1);
     }
     // Parent genres count too, once per song: a Baggy song is also Indie Rock, Alternative Rock and Rock.
     for (const genre of genresForSong(track, useSongGenres)) {
@@ -147,6 +153,7 @@ function buildMonthStats(tracks: Track[], useSongGenres: boolean): Record<
 
   return {
     artists: byCountDesc(artists),
+    producers: byCountDesc(producers),
     genres: byCountDesc(genres),
     decades: byCountDesc(decades),
     years: byCountDesc(years),
@@ -436,6 +443,7 @@ export function Replay({ dataset, person, useSongGenres }: ReplayProps) {
           {current.tracks.map((track) => {
             const cardKey = `${current.month}-${track.rank}`;
             const isOpen = openPreview === cardKey;
+            const credits = songCredits(track);
             return (
               <motion.li
                 key={cardKey}
@@ -452,9 +460,15 @@ export function Replay({ dataset, person, useSongGenres }: ReplayProps) {
                   <span className={styles.cardTitle} title={track.title}>
                     {track.title}
                   </span>
-                  <span className={styles.cardArtist} title={track.creditedArtists.join(", ")}>
-                    {track.creditedArtists.join(", ")}
+                  <span className={styles.cardArtist} title={credits.artists.join(", ")}>
+                    {credits.artists.join(", ")}
                   </span>
+                  {credits.producers.length > 0 && (
+                    <span className={styles.cardProducers} title={credits.producers.join(", ")}>
+                      <span className={styles.producedBy}>Produced by</span>{" "}
+                      {credits.producers.join(", ")}
+                    </span>
+                  )}
                   {(track.album || track.releaseDate || track.durationMs) && (
                     <span className={styles.cardMeta} title={track.album}>
                       {[track.album, formatReleaseDate(track.releaseDate), formatDuration(track.durationMs)]
@@ -509,6 +523,7 @@ export function Replay({ dataset, person, useSongGenres }: ReplayProps) {
         <h3 className={styles.statsPanelHeading}>This month at a glance</h3>
         <div className={styles.statsGrid}>
           <MonthStatList title="Artists" rows={monthStats.artists} colorMap={monthArtistColors} />
+          <MonthStatList title="Producers" rows={monthStats.producers} />
           <MonthStatList title="Genres" rows={monthStats.genres} />
           <MonthStatList title="Decades" rows={monthStats.decades} />
           <MonthStatList title="Years" rows={monthStats.years} />
