@@ -8,7 +8,7 @@ import { directGenresForSong, genresForSong } from "../lib/songGenres";
 import { decadeBucketForTrack, formatReleaseDate, yearBucketForTrack } from "../lib/releaseEra";
 import { DURATION_BUCKETS, durationBucketForTrack, formatDuration, formatTotalDurationWords } from "../lib/durationBuckets";
 import { buildArtistColorMap } from "../lib/colors";
-import { AlbumArt } from "./AlbumArt";
+import { PlayableArt } from "./PlayableArt";
 import styles from "./Replay.module.css";
 import { formatMonthLong } from "../lib/monthFormat";
 
@@ -447,11 +447,7 @@ export function Replay({ dataset, person, useSongGenres }: ReplayProps) {
                 transition={{ duration: 0.3, delay: (25 - track.rank) * 0.01 }}
               >
                 <span className={styles.rank}>#{track.rank}</span>
-                <AlbumArt
-                  spotifyId={track.spotifyId}
-                  alt={track.album || track.title}
-                  className={styles.cardArt}
-                />
+                <PlayableArt song={track} className={styles.cardArt} />
                 <div className={styles.cardBody}>
                   <span className={styles.cardTitle} title={track.title}>
                     {track.title}

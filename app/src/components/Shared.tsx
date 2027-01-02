@@ -18,6 +18,7 @@ import {
   type StatsOptions,
 } from "../lib/stats";
 import { buildArtistColorMap } from "../lib/colors";
+import { artistCountLabel } from "../lib/producers";
 import { formatReleaseDate, yearBucketForTrack, decadeBucketForTrack } from "../lib/releaseEra";
 import { formatDuration, formatTotalDuration } from "../lib/durationBuckets";
 import { useGenreFilter } from "../lib/useGenreFilter";
@@ -26,6 +27,7 @@ import { useEraFilter } from "../lib/useEraFilter";
 import { usePersistedSetState, usePersistedState } from "../lib/usePersistedState";
 import { usePresenceFilter } from "../lib/usePresenceFilter";
 import { useWeightByLength } from "../lib/useWeightByLength";
+import { ArtistName } from "./ArtistName";
 import { GenreFilter } from "./GenreFilter";
 import { RankFilter } from "./RankFilter";
 import { EraFilter } from "./EraFilter";
@@ -33,7 +35,7 @@ import { ArtistFilter } from "./ArtistFilter";
 import { ModeSwitch } from "./ModeSwitch";
 import { PresenceFilter } from "./PresenceFilter";
 import { ToggleCheckbox } from "./ToggleCheckbox";
-import { AlbumArt } from "./AlbumArt";
+import { PlayableArt } from "./PlayableArt";
 import leaderboardStyles from "./Leaderboard.module.css";
 import styles from "./Shared.module.css";
 import { formatMonthShort } from "../lib/monthFormat";
@@ -511,7 +513,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
           </h3>
           <p className={styles.sectionSub}>
             {isArtistMode
-              ? `${totals.length} artists · counts include feature credits and group/member attribution`
+              ? `${artistCountLabel(totals.map((row) => row.name))} · counts include feature credits and group/member attribution`
               : `${totals.length} ${noun}s`} &middot; click a {noun} to see its shared songs
             {weightByLength && " · weighted by length"}
             {isEraMode &&
@@ -614,7 +616,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
               >
                 <span className={leaderboardStyles.rank}>{index + 1}</span>
                 <span className={leaderboardStyles.name} title={row.name}>
-                  {row.name}
+                  <ArtistName name={row.name} />
                 </span>
                 <div className={leaderboardStyles.barTrack}>
                   <motion.div
@@ -665,11 +667,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
                       <ul className={styles.artistSongList}>
                         {expandedSongs.map((song) => (
                           <li key={song.trackKey} className={styles.artistSongRow}>
-                            <AlbumArt
-                              spotifyId={song.spotifyId}
-                              alt={song.album || song.title}
-                              className={styles.artistSongArt}
-                            />
+                            <PlayableArt song={song} className={styles.artistSongArt} />
                             <span className={styles.artistSongDate}>
                               {formatMonthShort(earliestAppearance(song))}
                             </span>
@@ -735,11 +733,7 @@ export function Shared({ dataset, scoringOptions }: SharedProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, delay: Math.min(index * 0.02, 0.4) }}
             >
-              <AlbumArt
-                spotifyId={song.spotifyId}
-                alt={song.album || song.title}
-                className={styles.songListArt}
-              />
+              <PlayableArt song={song} className={styles.songListArt} />
               <div className={styles.songInfo}>
                 <span className={styles.title}>{song.title}</span>
                 <span className={styles.artists}>{song.creditedArtists.join(", ")}</span>

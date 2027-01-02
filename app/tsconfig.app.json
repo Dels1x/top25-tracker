@@ -23,5 +23,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "scripts/buildApi.ts"]
+  "include": ["src", "scripts/buildApi.ts", "scripts/buildData.ts", "scripts/fetchProducers.ts"]
 }

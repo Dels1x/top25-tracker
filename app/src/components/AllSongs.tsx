@@ -6,7 +6,7 @@ import { formatDuration } from "../lib/durationBuckets";
 import { useGenreFilter } from "../lib/useGenreFilter";
 import { useRankFilter } from "../lib/useRankFilter";
 import { usePersistedSetState } from "../lib/usePersistedState";
-import { AlbumArt } from "./AlbumArt";
+import { PlayableArt } from "./PlayableArt";
 import { GenreFilter } from "./GenreFilter";
 import { RankFilter } from "./RankFilter";
 import { ArtistFilter } from "./ArtistFilter";
@@ -400,11 +400,7 @@ export function AllSongs({ dataset, person, scoringOptions }: AllSongsProps) {
           <ul className={leaderboardStyles.songList}>
             {visible.map((track, i) => (
               <li key={`${track.month}-${track.rank}-${i}`} className={leaderboardStyles.songRow}>
-                <AlbumArt
-                  spotifyId={track.spotifyId}
-                  alt={track.album || track.title}
-                  className={leaderboardStyles.songArt}
-                />
+                <PlayableArt song={track} className={leaderboardStyles.songArt} />
                 <span className={leaderboardStyles.songMonth}>
                   {formatMonthShort(track.firstMonth ?? track.month)}
                 </span>

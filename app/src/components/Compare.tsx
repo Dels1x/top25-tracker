@@ -33,6 +33,7 @@ import {
 import { buildArtistColorMap } from "../lib/colors";
 import { usePersistedSetState, usePersistedState } from "../lib/usePersistedState";
 import { useMonthRange } from "../lib/useMonthRange";
+import { ArtistName } from "./ArtistName";
 import { RangePicker } from "./RangePicker";
 import { ModeSwitch } from "./ModeSwitch";
 import { ToggleCheckbox } from "./ToggleCheckbox";
@@ -412,7 +413,9 @@ export function Compare({ dataset, scoringOptions }: CompareProps) {
                     checked={selected.has(t.name)}
                     onChange={() => toggleName(t.name)}
                   />
-                  <span className={styles.optionName}>{t.name}</span>
+                  <span className={styles.optionName}>
+                    <ArtistName name={t.name} />
+                  </span>
                   <span className={styles.optionCount}>{t.total}</span>
                 </label>
               </li>
@@ -430,7 +433,7 @@ export function Compare({ dataset, scoringOptions }: CompareProps) {
                 onClick={() => toggleName(name)}
                 title="Remove"
               >
-                {name}
+                <ArtistName name={name} />
                 <span className={styles.chipX} aria-hidden="true">
                   ×
                 </span>

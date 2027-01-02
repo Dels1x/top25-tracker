@@ -11,6 +11,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import Papa from "papaparse";
 import { canonicalArtists, expandCreditedArtists, GROUP_MEMBERS } from "./artistAttribution.ts";
+import { producerLookup } from "./producerCredits.ts";
 import { correctedReleaseDate } from "./releaseDateCorrections.ts";
 import type { Dataset, MonthlyList, Track } from "../src/data/types.ts";
 
@@ -112,6 +113,7 @@ function parseMonthFile(person: string, filename: string, csvText: string): Mont
         title: row["Track Name"].trim(),
         creditedArtists,
         scoringArtists: expandCreditedArtists(creditedArtists),
+        producers: [], // filled in by buildDataset, once every artist name is known
         album,
         releaseDate: correctedReleaseDate(
           rawArtists[0] ?? "",
@@ -171,6 +173,10 @@ function buildDataset(): Dataset {
       lists.push(parseMonthFile(person, filename, csvText));
     }
   }
+
+  const tracks = lists.flatMap((list) => list.tracks);
+  const producersOf = producerLookup(tracks.flatMap((track) => track.scoringArtists));
+  for (const track of tracks) track.producers = producersOf(track);
 
   lists.sort((a, b) => a.person.localeCompare(b.person) || a.month.localeCompare(b.month));
 

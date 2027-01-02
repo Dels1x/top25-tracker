@@ -33,6 +33,7 @@ import { useMonthRange } from "../lib/useMonthRange";
 import { useGenreFilter } from "../lib/useGenreFilter";
 import { useRankFilter } from "../lib/useRankFilter";
 import { useEraFilter } from "../lib/useEraFilter";
+import { ArtistName } from "./ArtistName";
 import { RangePicker } from "./RangePicker";
 import { GenreFilter } from "./GenreFilter";
 import { RankFilter } from "./RankFilter";
@@ -682,7 +683,7 @@ export function Timeline({ dataset, person, scoringOptions }: TimelineProps) {
                 className={styles.swatch}
                 style={{ background: active ? color : "var(--axis)" }}
               />
-              {name}
+              <ArtistName name={name} />
             </button>
           );
         })}

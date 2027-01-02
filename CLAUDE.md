@@ -22,6 +22,8 @@ All commands run from `app/`:
   manually any time you edit/add a CSV and want fresh data without a full dev-server restart.
 - `npm run build:api` — regenerate the static JSON files under `public/api/` from `src/data/data.json`
   (run `build:data` first, or just use `npm run dev`/`npm run build`, which already chain both).
+- `npm run fetch:producers` — look up producers on Genius for newly added hip-hop songs (see
+  `fetchProducers.ts` below).
 - `npm run lint` — oxlint.
 - `npm run preview` — serve the production build locally.
 
@@ -87,9 +89,15 @@ There is no test runner configured yet.
   data.json): `LINKED_ARTISTS` behind "Show linked artists" (merges a person's projects into one
   name) and `BAND_MEMBERS` behind "Show band members" (adds a band's key member alongside the band) -
   see the scoring rules below.
-- **`app/src/lib/knownProducers.ts`** — the `KNOWN_PRODUCERS` set behind the "show producers" checkbox
-  (opt-in, default OFF), also applied at runtime - see the scoring rules below for why this can't be
-  derived from the CSV and has to be a hand-maintained allowlist.
+- **`app/src/lib/producers.ts`** — `KNOWN_PRODUCERS` (people who only produce) and the "<name> (producer)" names that
+  producer credits count under; see the "Show producers" scoring rule below.
+- **`app/scripts/fetchProducers.ts`** (`npm run fetch:producers`) — looks up the producers of every hip-hop song on the
+  Genius API and saves them, as Genius spells them, in `top25/producers.json`. Run it by hand after adding lists: it
+  skips songs it already has, and `-- --retry-unmatched` tries the missed ones again. Needs `GENIUS_TOKEN` in
+  `app/.env.local` (gitignored). `geniusMatch.ts` picks the right page (title plus one of our artists) and leaves a song
+  unmatched rather than guess; its tables cover artists and titles Genius names differently. A missing or wrong song can
+  be corrected by hand in the JSON. `producerCredits.ts` turns the file into `Track.producers` during `build:data`,
+  under the same names as the artists. The site itself never contacts Genius.
 - **`app/src/data/types.ts`** — shared shape (`Dataset` / `MonthlyList` / `Track`) for the JSON produced
   by the build script and consumed by the frontend. Each `Track` carries both `creditedArtists` (the
   credited names after misspellings, aliases and joint credits are resolved by `canonicalArtists`; what every song list,
@@ -127,7 +135,7 @@ There is no test runner configured yet.
   `App.tsx` builds for every other view) change who gets credit on a shared song exactly like they
   change the regular per-person Leaderboard: toggling "Show duos" on adds a group's own name (e.g.
   "Armand Hammer") back onto a shared song's `scoringArtists` alongside its already-expanded members,
-  and toggling "Show producers" on stops silently dropping a `KNOWN_PRODUCERS` name from the same
+  and toggling "Show producers" on adds the song's producers, as "<name> (producer)", to the same
   song. This only affects WHO gets counted, never WHICH songs qualify as "shared" - that membership
   test is still keyed by the raw `trackKey` (title + credited artists) and was verified
   unchanged (identical song count and `trackKey` set) across every toggle combination before relying
@@ -943,9 +951,16 @@ There is no test runner configured yet.
   instead of silently placing the new month last. The Top 100 intro slide has "Change ranking" (edit the saved order) and "Reset ranking" (after a confirm, deletes the saved order, so the gate slide asks again). After that, the whole Top 100 is one slide: a scrollable countdown, #100 at the top to #1 at the bottom, with covers on the top 10; it waits for a tap. On the ranking screen, hovering a month card with a mouse shows that month's whole list (rank, cover, artist - title) in a compact panel, beside the list at 1100px+ and over it below that; each card's "All 25" button pins the same panel for touch and keyboard (Escape or its close button closes it). `Cover` lives in `WrappedCover.tsx` so both
   files can use it. Elements marked `data-no-nav` (the #100-#11 scroll box) don't trigger
   tap-to-advance.
+- **`app/src/components/PlayableArt.tsx`** + **`app/src/lib/songPlayer.ts`** — the play/stop button on song covers
+  in All Songs, Replay, Shared and the Leaderboard's opened rows. It plays the song from the start in the
+  viewer's Spotify app through the same sign-in as Wrapped (`spotify.ts`). `songPlayer.ts` is one shared
+  store, so only one song shows as playing. The site isn't told what happens in Spotify itself: a song
+  stops showing as playing when it's stopped here, when its length has passed, or when Wrapped or Guess
+  the Song plays something (`forgetSong`). `PlayerNotice` (rendered in `App.tsx`) shows why a song didn't
+  play, including the "Connect Spotify" prompt; its texts are shared with Wrapped in `spotifyProblems.ts`.
 - **`app/src/components/Calendar.tsx`** + **`app/src/lib/releaseCalendar.ts`** — the "Calendar" tab: songs from
   everyone's top 25s placed on their RELEASE date (not the month they were picked), by Days (a month
-  grid, Monday first), Months (a year) or Years. Each cell shows the song count, the album with the most
+  grid, Monday first), Months (a year) or Years (every year from the oldest with a song, empty ones too). Each cell shows the song count, the album with the most
   songs, and a strip colored by whose songs they are (`buildArtistColorMap(dataset.people)`, as in
   Compare); the list below shows the clicked cell, or the whole page when nothing is clicked, grouped by
   album with every placement each person gave a song. Spans everyone, with per-person on/off buttons of
@@ -1186,20 +1201,14 @@ There is no test runner configured yet.
   Merging runs first, then band members are added; a `Set` keeps any name from being credited twice
   on one track. Verified on delsix: linked on → Phil Elverum 41, no Mount Eerie/The Microphones rows;
   band members on → Chino Moreno 22 alongside Deftones 20 and Team Sleep 2.
-- **"Show producers" toggle** (opt-in, runtime, **default OFF** — `showProducers` option in
-  `src/lib/stats.ts`, set in `src/lib/knownProducers.ts`): the Spotify/Exportify CSV schema has no
-  dedicated producer column, so a producer only ever shows up because they happen to also be listed
-  in `Artist Name(s)`, the same field a track's rapper/singer is listed in - and whether a given track
-  credits its producer at all is inconsistent (most don't). Because of that, producer counts can't be
-  trusted the way other artist counts can, so `KNOWN_PRODUCERS` is a hand-maintained allowlist of
-  names that are unambiguously producer-only in this data (Kenny Segal, The Alchemist, Madlib, DJ
-  Premier, etc.) - when the checkbox is off, those names are dropped from `scoringArtists` entirely
-  (zero points, invisible in Leaderboard/Timeline), and restored when it's on. This never touches
-  `creditedArtists` - the raw per-track list (song dropdown, Replay) always shows the producer
-  regardless of the setting. Deliberately excludes anyone who is ALSO a legitimate lead artist
-  somewhere in the data - e.g. J Dilla (sole credited artist on his own instrumental album, "Donuts")
-  and El-P (a vocalist in Run The Jewels, already in `GROUP_MEMBERS`) - check for a dual-role case like
-  that before adding a new name here.
+- **"Show producers" toggle** (opt-in, runtime, **default OFF** — `showProducers` in `src/lib/stats.ts`): adds a point
+  for everyone who produced a hip-hop song (`Track.producers`, from Genius), on a row of its own, e.g. "Kanye West
+  (producer)" next to "Kanye West", shown with a small "producer" tag (`ArtistName.tsx`). Self-produced songs count for
+  both rows (owner's call). People who only produce (`KNOWN_PRODUCERS`) never count as artists, on or off, because Spotify
+  credits them on some songs and not on others. Someone who is the only credited artist on their own music (J Dilla,
+  Nujabes) or who also raps or sings (El-P, RZA) stays out of that list and counts as both. Aliases used only for
+  producing (Metal Fingers, randomblackdude, dj blackpower) are merged in `producerCredits.ts`. The "Unique artists" and
+  "Top artist" tiles, Wrapped and the API never count producers. Never touches `creditedArtists`.
 - **"Show duos" toggle** (opt-in, runtime, **default OFF** — `showDuos` option in `src/lib/stats.ts`):
   since a group/duo's members already get full credit via `GROUP_MEMBERS` expansion (see "Group/duo
   attribution" above), the group's OWN name showing up as a separate leaderboard/timeline entry too is

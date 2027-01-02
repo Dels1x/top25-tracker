@@ -18,6 +18,7 @@ import {
   type StatsOptions,
 } from "../lib/stats";
 import { buildArtistColorMap } from "../lib/colors";
+import { artistCountLabel } from "../lib/producers";
 import { MAIN_GENRES } from "../lib/artistGenres";
 import { formatReleaseDate, yearBucketForTrack, decadeBucketForTrack } from "../lib/releaseEra";
 import { formatDuration, formatTotalDuration } from "../lib/durationBuckets";
@@ -28,6 +29,7 @@ import { useRankFilter } from "../lib/useRankFilter";
 import { useEraFilter } from "../lib/useEraFilter";
 import { useWeightByRank } from "../lib/useWeightByRank";
 import { useWeightByLength } from "../lib/useWeightByLength";
+import { ArtistName } from "./ArtistName";
 import { RangePicker } from "./RangePicker";
 import { GenreFilter } from "./GenreFilter";
 import { RankFilter } from "./RankFilter";
@@ -36,7 +38,7 @@ import { ArtistFilter } from "./ArtistFilter";
 import { ToggleCheckbox } from "./ToggleCheckbox";
 import { ModeSwitch } from "./ModeSwitch";
 import { StatsRow } from "./StatsRow";
-import { AlbumArt } from "./AlbumArt";
+import { PlayableArt } from "./PlayableArt";
 import styles from "./Leaderboard.module.css";
 import { formatMonthShort } from "../lib/monthFormat";
 
@@ -693,7 +695,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
               </>
             ) : (
               <>
-                {totals.length} artists &middot; counts include feature credits and group/member
+                {artistCountLabel(totals.map((row) => row.name))} &middot; counts include feature credits and group/member
                 attribution{scoringOptions.includeDuplicates === false &&
                   " · repeat songs counted once"}
                 {maxRank !== 25 && ` · only counting #1-${maxRank} each month`}
@@ -843,7 +845,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
                     jumpTo(s.name);
                   }}
                 >
-                  {s.name}
+                  <ArtistName name={s.name} />
                 </button>
               </li>
             ))}
@@ -875,7 +877,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
               >
                 <span className={styles.rank}>{index + 1}</span>
                 <span className={styles.name} title={row.name}>
-                  {row.name}
+                  <ArtistName name={row.name} />
                 </span>
                 <div className={styles.barTrack}>
                   <motion.div
@@ -930,11 +932,7 @@ export function Leaderboard({ dataset, person, scoringOptions }: LeaderboardProp
                       <ul className={styles.songList}>
                         {expandedTracks.map((track, i) => (
                           <li key={`${track.month}-${track.rank}-${i}`} className={styles.songRow}>
-                            <AlbumArt
-                              spotifyId={track.spotifyId}
-                              alt={track.album || track.title}
-                              className={styles.songArt}
-                            />
+                            <PlayableArt song={track} className={styles.songArt} />
                             <span className={styles.songMonth}>
                               {formatMonthShort(track.firstMonth ?? track.month)}
                             </span>

@@ -8,6 +8,7 @@ import {
   type Genre,
 } from "./artistGenres";
 import { normalizeTitle } from "./normalizeTitle";
+import { isProducerCredit } from "./producers";
 
 /** How one song's genres differ from its artists' ARTIST_GENRES. */
 export interface SongGenreChange {
@@ -3365,9 +3366,13 @@ export function directGenresForSong(song: SongWithArtists, useSongGenres = true)
   return entry ? applyEntry(song, entry) : directGenresForArtists(song.scoringArtists);
 }
 
-/** One artist's genres on one song, for the per-artist genre filters. */
+/**
+ * One artist's genres on one song, for the per-artist genre filters. A
+ * producer credit has the genres of the whole song.
+ */
 export function genresOfArtistOnSong(artist: string, song: SongIdentity, useSongGenres = true): string[] {
-  return genresForSong({ ...song, scoringArtists: [artist] }, useSongGenres);
+  const scoringArtists = isProducerCredit(artist) ? song.creditedArtists : [artist];
+  return genresForSong({ ...song, scoringArtists }, useSongGenres);
 }
 
 /** SONG_GENRES entries that match none of the given songs, as "Artist - Title". */

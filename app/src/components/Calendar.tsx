@@ -248,12 +248,14 @@ export function Calendar({ dataset }: CalendarProps) {
   const colors = useMemo(() => buildArtistColorMap(people), [people]);
   const all = useMemo(() => releasedSongs(dataset), [dataset]);
 
-  // Every year anyone has a song from, so the calendar's range doesn't move
-  // when a person is switched off.
-  const years = useMemo(
-    () => [...new Set(all.songs.map((s) => s.date.slice(0, 4)))].sort().reverse(),
-    [all]
-  );
+  // Every year from the newest to the oldest anyone has a song from, including
+  // years without songs. Hidden people count, so the range doesn't move when
+  // one is switched off.
+  const years = useMemo(() => {
+    const withSongs = all.songs.map((s) => Number(s.date.slice(0, 4)));
+    const newest = Math.max(...withSongs);
+    return Array.from({ length: newest - Math.min(...withSongs) + 1 }, (_, i) => String(newest - i));
+  }, [all]);
   const newestMonth = useMemo(
     () => all.songs.reduce((max, s) => (s.date.length > 4 && s.date > max ? s.date : max), "").slice(0, 7),
     [all]
@@ -399,8 +401,8 @@ export function Calendar({ dataset }: CalendarProps) {
               value={year}
               onChange={(e) => goTo(activeMode, `${e.target.value}-${month.slice(5)}`)}
             >
-              {Array.from({ length: Number(lastYear) - Number(firstYear) + 1 }, (_, i) => (
-                <option key={i}>{Number(lastYear) - i}</option>
+              {years.map((y) => (
+                <option key={y}>{y}</option>
               ))}
             </select>
             <button

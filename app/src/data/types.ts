@@ -15,6 +15,8 @@ export interface Track {
    * list stats/charts should use when counting "songs per artist".
    */
   scoringArtists: string[];
+  /** Who produced it, from Genius (top25/producers.json). Hip-hop songs only. */
+  producers: string[];
   album: string;
   releaseDate: string | null;
   /** Straight from the CSV's "Duration (ms)" column; null if missing/unparseable. */

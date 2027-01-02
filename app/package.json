@@ -8,6 +8,7 @@
     "dev": "vite",
     "build:data": "tsx scripts/buildData.ts",
     "build:api": "tsx scripts/buildApi.ts",
+    "fetch:producers": "tsx scripts/fetchProducers.ts",
     "prebuild": "npm run build:data && npm run build:api",
     "build": "tsc -b && vite build",
     "lint": "oxlint",

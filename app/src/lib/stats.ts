@@ -1,6 +1,6 @@
 import type { Dataset, MonthlyList, Track } from "../data/types";
 import { bandMembersFor, linkedArtistFor } from "./relatedProjects";
-import { isKnownProducer } from "./knownProducers";
+import { splitProducers } from "./producers";
 import { genresForSong, genresOfArtistOnSong } from "./songGenres";
 import { normalizeTitle } from "./normalizeTitle";
 import { isDistinctRecording } from "./trackDisambiguation";
@@ -83,13 +83,11 @@ export interface StatsOptions {
    */
   showBandMembers?: boolean;
   /**
-   * When false (default - "show producers" checkbox OFF), credited names in
-   * KNOWN_PRODUCERS (src/lib/knownProducers.ts) are dropped from
-   * scoringArtists entirely - no points, invisible in Leaderboard/Timeline -
-   * since whether a given track credits its producer at all is inconsistent
-   * in this data, making producer counts unreliable by default. Does NOT
-   * touch `creditedArtists` - the raw per-track credit list (song dropdown,
-   * Replay) always shows the producer regardless of this setting.
+   * When true (default false), everyone who produced a track (Track.producers,
+   * from Genius) also gets a point, under a separate "<name> (producer)" name -
+   * see src/lib/producers.ts. People who only produce (KNOWN_PRODUCERS) never
+   * count as artists, whatever this is set to. Does NOT touch
+   * `creditedArtists`, which every song list shows. "Show producers" checkbox.
    */
   showProducers?: boolean;
   /**
@@ -319,6 +317,20 @@ function applyOptionalIdentities(names: string[], options?: StatsOptions): strin
   return Array.from(result);
 }
 
+/** Who gets a point for a track, after every "Show ..." checkbox. */
+function scoringNames(
+  track: Track,
+  groupNames: ReadonlySet<string>,
+  options?: StatsOptions
+): string[] {
+  const { artists, producers } = splitProducers(
+    applyOptionalIdentities(track.scoringArtists, options),
+    track.producers
+  );
+  const shown = options?.showDuos ? artists : artists.filter((a) => !groupNames.has(a));
+  return options?.showProducers ? [...shown, ...producers] : shown;
+}
+
 /** Sort key helper: "YYYY-MM" strings sort correctly as plain strings already. */
 export function sortedMonths(dataset: Dataset, person?: string, options?: StatsOptions): string[] {
   const months = new Set<string>();
@@ -346,7 +358,7 @@ export function allTracks(
   person?: string,
   options?: StatsOptions
 ): Array<Track & { month: string; person: string; points: number; firstMonth?: string }> {
-  const groupNames = options?.showDuos ? null : new Set(dataset.groupNames);
+  const groupNames = new Set(dataset.groupNames);
 
   const out: Array<Track & { month: string; person: string; points: number }> = [];
   for (const list of dataset.lists) {
@@ -372,14 +384,7 @@ export function allTracks(
         !track.creditedArtists.some((a) => options.artistFilter!.has(a))
       )
         continue;
-      let scoringArtists = track.scoringArtists;
-      scoringArtists = applyOptionalIdentities(scoringArtists, options);
-      if (!options?.showProducers) {
-        scoringArtists = scoringArtists.filter((a) => !isKnownProducer(a));
-      }
-      if (groupNames) {
-        scoringArtists = scoringArtists.filter((a) => !groupNames.has(a));
-      }
+      let scoringArtists = scoringNames(track, groupNames, options);
       if (
         options?.genreExcludeFilter &&
         options.genreExcludeFilter.size > 0 &&
@@ -1476,14 +1481,13 @@ export function songsByPresence(
   presence: Map<string, PresenceRequirement>,
   options?: StatsOptions
 ): SharedSong[] {
-  // scoringArtists is resolved the same way allTracks does (add linked
-  // artists / drop known producers / drop group names if those options are
-  // on), so the "Show linked artists", "Show producers", and "Show duos"
+  // scoringArtists is resolved the same way allTracks does (see
+  // scoringNames), so the "Show linked artists", "Show producers", and "Show duos"
   // checkboxes affect who gets credit on a song exactly like they affect the
   // regular per-person Leaderboard. This never changes WHICH songs qualify
   // though - that's still keyed by trackKey (title + raw credited artists),
   // identical to how includeDuplicates only affects counting, not identity.
-  const groupNames = options?.showDuos ? null : new Set(dataset.groupNames);
+  const groupNames = new Set(dataset.groupNames);
 
   const byKey = new Map<string, SharedSong>();
 
@@ -1512,20 +1516,12 @@ export function songsByPresence(
       const key = trackKey(track);
       let entry = byKey.get(key);
       if (!entry) {
-        let scoringArtists = track.scoringArtists;
-        scoringArtists = applyOptionalIdentities(scoringArtists, options);
-        if (!options?.showProducers) {
-          scoringArtists = scoringArtists.filter((a) => !isKnownProducer(a));
-        }
-        if (groupNames) {
-          scoringArtists = scoringArtists.filter((a) => !groupNames.has(a));
-        }
         entry = {
           trackKey: key,
           title: track.title,
           album: track.album,
           creditedArtists: track.creditedArtists,
-          scoringArtists,
+          scoringArtists: scoringNames(track, groupNames, options),
           releaseDate: track.releaseDate,
           durationMs: track.durationMs,
           spotifyId: track.spotifyId,

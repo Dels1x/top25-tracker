@@ -8,6 +8,7 @@ import {
   startSpotifyLogin,
   type PlayResult,
 } from "./spotify";
+import { forgetSong } from "./songPlayer";
 import { usePersistedState } from "./usePersistedState";
 
 /** Wait this long on a slide before switching tracks, so tapping through quickly doesn't spam Spotify. */
@@ -69,6 +70,7 @@ export function useSpotifyPlayback(
     if (!connected || !enabled || !track || track === lastSent.current) return;
     const timer = setTimeout(() => {
       lastSent.current = track;
+      forgetSong();
       void playOnSpotify(track, positionMs).then((result) => {
         if (result !== "ok") lastSent.current = null;
         if (result === "signed-out") setConnected(false);

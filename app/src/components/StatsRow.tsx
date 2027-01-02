@@ -22,7 +22,8 @@ export function StatsRow({ dataset, person, options }: StatsRowProps) {
   const stats = useMemo(() => {
     const months = sortedMonths(dataset, person, options);
     const tracks = allTracks(dataset, person, options);
-    const totals = artistTotals(dataset, person, options);
+    // These two tiles are about artists, not "(producer)" rows.
+    const totals = artistTotals(dataset, person, { ...options, showProducers: false });
     const uniqueTitles = new Set(tracks.map((t) => `${t.title}\u0000${t.creditedArtists.join(",")}`));
     const topArtist = totals[0];
     return {

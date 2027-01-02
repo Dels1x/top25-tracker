@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import rawData from "./data/data.json";
 import type { Dataset } from "./data/types";
 import { Layout } from "./components/Layout";
+import { PlayerNotice } from "./components/PlayerNotice";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ToggleCheckbox } from "./components/ToggleCheckbox";
 import { ViewLoading } from "./components/ViewLoading";
@@ -201,6 +202,7 @@ function App() {
           {activeView === "guess" && <GuessTheSong dataset={dataset} />}
         </Suspense>
       </ErrorBoundary>
+      <PlayerNotice />
     </Layout>
   );
 }

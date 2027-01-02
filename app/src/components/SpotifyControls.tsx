@@ -1,11 +1,5 @@
-import type { Problem, SpotifyPlayback } from "../lib/useSpotifyPlayback";
-
-const PROBLEM_TEXT: Record<Problem, string> = {
-  "no-device": "No open Spotify app found. Open Spotify on any device, then retry.",
-  forbidden: "Spotify refused to play. It needs Premium, and your account added to this site's Spotify app.",
-  error: "Couldn't reach Spotify.",
-  localhost: "Open this page at 127.0.0.1 instead of localhost to connect Spotify.",
-};
+import { PROBLEM_TEXT } from "../lib/spotifyProblems";
+import type { SpotifyPlayback } from "../lib/useSpotifyPlayback";
 
 /** Unstyled so Wrapped and the main site can each pass their own look. */
 export function SpotifyButton({ playback, className }: { playback: SpotifyPlayback; className: string }) {
