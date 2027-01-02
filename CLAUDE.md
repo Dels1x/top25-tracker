@@ -943,7 +943,20 @@ There is no test runner configured yet.
   instead of silently placing the new month last. The Top 100 intro slide has "Change ranking" (edit the saved order) and "Reset ranking" (after a confirm, deletes the saved order, so the gate slide asks again). After that, the whole Top 100 is one slide: a scrollable countdown, #100 at the top to #1 at the bottom, with covers on the top 10; it waits for a tap. On the ranking screen, hovering a month card with a mouse shows that month's whole list (rank, cover, artist - title) in a compact panel, beside the list at 1100px+ and over it below that; each card's "All 25" button pins the same panel for touch and keyboard (Escape or its close button closes it). `Cover` lives in `WrappedCover.tsx` so both
   files can use it. Elements marked `data-no-nav` (the #100-#11 scroll box) don't trigger
   tap-to-advance.
-- **`app/src/components/GuessTheSong.tsx`** — an 8th view, "Guess the Song": a timed (30s)
+- **`app/src/components/Calendar.tsx`** + **`app/src/lib/releaseCalendar.ts`** — the "Calendar" tab: songs from
+  everyone's top 25s placed on their RELEASE date (not the month they were picked), by Days (a month
+  grid, Monday first), Months (a year) or Years. Each cell shows the song count, the album with the most
+  songs, and a strip colored by whose songs they are (`buildArtistColorMap(dataset.people)`, as in
+  Compare); the list below shows the clicked cell, or the whole page when nothing is clicked, grouped by
+  album with every placement each person gave a song. Spans everyone, with per-person on/off buttons of
+  its own, and is in `NO_TOGGLES_VIEWS`. Each song (`trackKey`) appears once, on its earliest release
+  date across all versions anyone picked, or the more exact date when one is a prefix of the other. That
+  date is worked out from everyone's picks, so hiding a person never moves a song. Songs dated only to a
+  month or year get no day/month cell, only the list, with a note saying so; songs with no date are
+  counted in a note on Years. `groupByAlbum` joins songs with the same album name when they share a date
+  or a main artist (a bonus track can be dated later); the chosen month is stored as `""` while it's the
+  newest one, like `useMonthRange`'s open range edges.
+- **`app/src/components/GuessTheSong.tsx`** — a view, "Guess the Song": a timed (30s)
   multiple-choice quiz. A random Spotify-matched track from the selected people/time range plays in
   a height-clipped Spotify embed (title/artist hidden), or in the viewer's own Spotify app when they've connected (the same `useSpotifyPlayback` Wrapped uses, with its own on/off setting, paused when the game ends or the tab is left; falls back to the embed if Spotify can't play); 3 fake options prefer the same artist, then
   the same genre, then random. A correct answer scores 10-100 points by time left; wrong/timeout

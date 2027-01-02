@@ -21,6 +21,7 @@ const Timeline = lazy(() => import("./components/Timeline").then((m) => ({ defau
 const Replay = lazy(() => import("./components/Replay").then((m) => ({ default: m.Replay })));
 const Shared = lazy(() => import("./components/Shared").then((m) => ({ default: m.Shared })));
 const Compare = lazy(() => import("./components/Compare").then((m) => ({ default: m.Compare })));
+const Calendar = lazy(() => import("./components/Calendar").then((m) => ({ default: m.Calendar })));
 const Top25Fight = lazy(() =>
   import("./components/Top25Fight").then((m) => ({ default: m.Top25Fight }))
 );
@@ -54,6 +55,7 @@ type View =
   | "replay"
   | "shared"
   | "compare"
+  | "calendar"
   | "fight"
   | "guess";
 const VALID_VIEWS: View[] = [
@@ -63,6 +65,7 @@ const VALID_VIEWS: View[] = [
   "replay",
   "shared",
   "compare",
+  "calendar",
   "fight",
   "guess",
 ];
@@ -72,9 +75,10 @@ const VALID_VIEWS: View[] = [
 // Fight/Guess don't use scoringArtists either - they play raw, individual
 // tracks (head-to-head or as multiple-choice quiz rounds), not an
 // aggregated/attributed stat, so the toggles have nothing to affect there.
-const NO_TOGGLES_VIEWS: View[] = ["replay", "fight", "guess"];
+// Calendar lists each song once with every time it was picked.
+const NO_TOGGLES_VIEWS: View[] = ["replay", "calendar", "fight", "guess"];
 // Replay shows genres, so it still gets the song genres toggle.
-const NO_SONG_GENRES_TOGGLE_VIEWS: View[] = ["fight", "guess"];
+const NO_SONG_GENRES_TOGGLE_VIEWS: View[] = ["calendar", "fight", "guess"];
 
 function App() {
   const wrapped = wrappedRoute(useLocationHash());
@@ -192,6 +196,7 @@ function App() {
           )}
           {activeView === "shared" && <Shared dataset={dataset} scoringOptions={scoringOptions} />}
           {activeView === "compare" && <Compare dataset={dataset} scoringOptions={scoringOptions} />}
+          {activeView === "calendar" && <Calendar dataset={dataset} />}
           {activeView === "fight" && <Top25Fight dataset={dataset} />}
           {activeView === "guess" && <GuessTheSong dataset={dataset} />}
         </Suspense>

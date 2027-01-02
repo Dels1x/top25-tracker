@@ -10,6 +10,7 @@ type View =
   | "replay"
   | "shared"
   | "compare"
+  | "calendar"
   | "fight"
   | "guess";
 
@@ -29,6 +30,7 @@ const VIEWS: Array<{ id: View; label: string }> = [
   { id: "replay", label: "Replay" },
   { id: "shared", label: "Shared" },
   { id: "compare", label: "Compare" },
+  { id: "calendar", label: "Calendar" },
   { id: "fight", label: "Top 25 Fight" },
   { id: "guess", label: "Guess the Song" },
 ];
