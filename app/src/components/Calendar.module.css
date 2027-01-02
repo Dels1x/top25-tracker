@@ -288,16 +288,44 @@ button.cell:hover {
 
 .song {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 4px 16px;
-  padding: 6px 0;
+  grid-template-columns: 28px minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(28px, auto);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 0;
   border-top: 1px solid var(--border);
   font-size: 13px;
 }
 
+.playButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.playButton:hover,
+.playButton[data-playing="true"] {
+  background: var(--border);
+  color: var(--text-primary);
+}
+
+/* Fixed columns, so a song that is not on Spotify (no play button) still lines up. */
 .songTitle {
+  grid-column: 2;
   color: var(--text-primary);
   overflow-wrap: anywhere;
+}
+
+.songPicks {
+  grid-column: 3;
 }
 
 .songArtists {
@@ -368,6 +396,10 @@ button.cell:hover {
   }
 
   .song {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .songPicks {
+    grid-column: 2;
   }
 }

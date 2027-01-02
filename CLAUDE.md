@@ -956,7 +956,8 @@ There is no test runner configured yet.
   files can use it. Elements marked `data-no-nav` (the #100-#11 scroll box) don't trigger
   tap-to-advance.
 - **`app/src/components/PlayableArt.tsx`** + **`app/src/lib/songPlayer.ts`** — the play/stop button on song covers
-  in All Songs, Replay, Shared and the Leaderboard's opened rows. It plays the song from the start in the
+  in All Songs, Replay, Shared and the Leaderboard's opened rows. The button itself is `PlayButton.tsx`, which the
+  Calendar's song rows use on its own. It plays the song from the start in the
   viewer's Spotify app through the same sign-in as Wrapped (`spotify.ts`). `songPlayer.ts` is one shared
   store, so only one song shows as playing. The site isn't told what happens in Spotify itself: a song
   stops showing as playing when it's stopped here, when its length has passed, or when Wrapped or Guess

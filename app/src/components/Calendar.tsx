@@ -15,6 +15,7 @@ import { formatReleaseDate } from "../lib/releaseEra";
 import { usePersistedState } from "../lib/usePersistedState";
 import { AlbumArt } from "./AlbumArt";
 import { ModeSwitch } from "./ModeSwitch";
+import { PlayButton } from "./PlayButton";
 import styles from "./Calendar.module.css";
 
 type Mode = "days" | "months" | "years";
@@ -144,6 +145,7 @@ function AlbumBlock({ album, showDate, people, colors }: AlbumBlockProps) {
             );
             return (
               <li key={song.key} className={styles.song}>
+                <PlayButton song={song.track} className={styles.playButton} />
                 <span className={styles.songTitle}>
                   {song.track.title}
                   {others.length > 0 && <span className={styles.songArtists}> {others.join(", ")}</span>}
@@ -151,7 +153,7 @@ function AlbumBlock({ album, showDate, people, colors }: AlbumBlockProps) {
                     <span className={styles.songArtists}> ({formatReleaseDate(song.date)})</span>
                   )}
                 </span>
-                <span className={styles.picks}>
+                <span className={`${styles.picks} ${styles.songPicks}`}>
                   {people.map((person) => {
                     const picks = song.picks.filter((p) => p.person === person);
                     if (picks.length === 0) return null;
