@@ -284,7 +284,7 @@ const OFF_TASTE_MAX_SHARE = 0.05;
 const OFF_TASTE_ARTISTS = 3;
 /** Artists always on the off-taste slide, whatever their songs' genres: person -> artists as credited. */
 const OFF_TASTE_PICKS: Record<string, string[]> = {
-  delsix: ["100 gecs"],
+  delsix: ["Kero Kero Bonito", "Jane Remover", "100 gecs"],
 };
 
 /**
